@@ -135,6 +135,11 @@ export function startStage(chapter: Chapter, stage: Stage) {
   function log(text: string, cls = '') {
     consoleEl.className = cls;
     consoleEl.textContent = text;
+    // 세로 화면에서는 수정구슬이 화면 밖에 있을 수 있어 결과가 나오면 보이게 스크롤
+    if (cls && window.innerWidth < 760) {
+      const r = consoleEl.getBoundingClientRect();
+      if (r.top > window.innerHeight - 60 || r.bottom < 0) consoleEl.closest('.orb')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   }
 
   function showNextHint() {
@@ -276,7 +281,7 @@ export function startStage(chapter: Chapter, stage: Stage) {
   function buildBlank(p: Problem): WorkArea {
     const pieces = (p.code ?? '').split('___');
     const html = pieces
-      .map((piece, i) => escapeHtml(piece) + (i < pieces.length - 1 ? `<input class="blank" data-i="${i}" size="4" spellcheck="false" />` : ''))
+      .map((piece, i) => escapeHtml(piece) + (i < pieces.length - 1 ? `<input class="blank" data-i="${i}" size="4" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" />` : ''))
       .join('');
     workEl.innerHTML = `<div class="work-title">주문서</div><pre class="code-view">${html}</pre>${castButtons(false)}`;
     const inputs = Array.from(workEl.querySelectorAll<HTMLInputElement>('input.blank'));
@@ -298,7 +303,7 @@ export function startStage(chapter: Chapter, stage: Stage) {
       ${
         p.choices
           ? `<div class="choices">${p.choices.map((c) => `<button class="btn choice">${escapeHtml(c)}</button>`).join('')}</div>`
-          : `<div class="work-title">예측한 출력</div><textarea class="predict-input" rows="3" spellcheck="false" placeholder="출력될 내용을 그대로 적으세요"></textarea>${castButtons(false)}`
+          : `<div class="work-title">예측한 출력</div><textarea class="predict-input" rows="3" spellcheck="false" placeholder="출력될 내용을 그대로 적으세요" autocapitalize="off" autocorrect="off"></textarea>${castButtons(false)}`
       }`;
     createEditor($(workEl, '#ed'), { doc: p.code ?? '', readOnly: true });
     let picked = '';
@@ -317,8 +322,20 @@ export function startStage(chapter: Chapter, stage: Stage) {
   }
 
   function buildEditor(doc: string, title: string): WorkArea {
-    workEl.innerHTML = `<div class="work-title">${title}</div><div class="editor-host" id="ed"></div>${castButtons(true)}`;
+    const keys = ['⇥', '(', ')', ':', '"', "'", '[', ']', '=', '+', '-', '*', '_', ',', '.', '{', '}'];
+    workEl.innerHTML = `<div class="work-title">${title}</div><div class="editor-host" id="ed"></div>
+      <div class="keybar">${keys.map((k) => `<button class="key" data-k="${escapeHtml(k)}">${escapeHtml(k)}</button>`).join('')}</div>
+      ${castButtons(true)}`;
     const view: EditorView = createEditor($(workEl, '#ed'), { doc });
+    // 휴대폰 키보드에서 찾기 힘든 기호를 한 번에 입력하는 막대
+    workEl.querySelectorAll<HTMLButtonElement>('.key').forEach((b) => {
+      b.addEventListener('pointerdown', (e) => e.preventDefault());
+      b.addEventListener('click', () => {
+        const k = b.dataset.k === '⇥' ? '    ' : b.dataset.k ?? '';
+        view.dispatch(view.state.replaceSelection(k));
+        view.focus();
+      });
+    });
     bindButtons();
     return {
       answer: () => view.state.doc.toString(),

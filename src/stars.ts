@@ -327,7 +327,7 @@ export function gloom(x: number, y: number, count = 24) {
 
 export function startSky() {
   window.addEventListener('resize', resize);
-  window.addEventListener('mousemove', (e) => {
+  window.addEventListener('pointermove', (e) => {
     mouseX = e.clientX / w;
     mouseY = e.clientY / h;
     // 마우스를 따라 작은 별가루가 흩날린다

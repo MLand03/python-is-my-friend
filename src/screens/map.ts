@@ -6,15 +6,34 @@ import { startStage } from './stage';
 import { magicCircle } from '../fx/magicCircle';
 
 // 별자리 위 스테이지 위치 (화면 비율 %)
-const POINTS = [
+const POINTS_WIDE = [
   [12, 70],
   [30, 38],
   [50, 62],
   [70, 30],
   [88, 55],
 ];
+// 세로 화면: 탑을 아래에서 위로 오르는 지그재그
+const POINTS_TALL = [
+  [28, 82],
+  [72, 65],
+  [28, 48],
+  [72, 31],
+  [40, 12],
+];
+const isTall = () => window.innerWidth < 760 || window.innerHeight > window.innerWidth;
+let resizeHooked = false;
 
 export function showMap() {
+  const POINTS = isTall() ? POINTS_TALL : POINTS_WIDE;
+  const tallNow = isTall();
+  if (!resizeHooked) {
+    resizeHooked = true;
+    window.addEventListener('resize', () => {
+      const m = document.querySelector<HTMLElement>('.map-screen');
+      if (m && m.dataset.tall !== String(isTall())) showMap();
+    });
+  }
   const chapter = chapters[0];
   const stages = chapter.stages;
   const unlocked = (i: number) => i === 0 || (progress.stars[stages[i - 1].id] ?? 0) > 0;
@@ -51,7 +70,7 @@ export function showMap() {
     .join('');
 
   const el = mount(`
-    <div class="map-screen">
+    <div class="map-screen" data-tall="${tallNow}">
       <header class="map-header">
         <button class="btn btn-ghost" id="back">← 타이틀</button>
         <div>
@@ -60,7 +79,7 @@ export function showMap() {
         </div>
         <label class="toggle">
           <input type="checkbox" id="practice" ${progress.practice ? 'checked' : ''} />
-          <span>연습 모드 (타이머 없음, 별 최대 1개)</span>
+          <span>연습 모드 <small>(타이머 없음, 별 최대 1개)</small></span>
         </label>
       </header>
       <div class="map-circle">${magicCircle()}</div>

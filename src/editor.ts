@@ -32,6 +32,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
     astraTheme,
     keymap.of([indentWithTab]),
     EditorState.tabSize.of(4),
+    EditorView.contentAttributes.of({ autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }),
   ];
   if (opts.readOnly) extensions.push(EditorState.readOnly.of(true), EditorView.editable.of(false));
   if (opts.onSubmit) {

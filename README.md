@@ -30,3 +30,8 @@ src/style.css       신비로운 밤하늘 테마
 ## 문제 추가하기
 
 `content/problems/chapter01.json` 형식을 그대로 따라 새 문제를 넣으면 된다. 형식 설명은 기획서 7절 참고.
+
+## 웹 배포 (Vercel)
+
+`vercel.json`에 빌드 설정이 들어 있어서, Vercel에 저장소를 연결하면 별도 설정 없이 `npm run build` → `dist/`가 배포된다.
+Production 주소에는 **main 브랜치**가 배포되므로, 작업 브랜치는 PR을 머지해야 반영된다 (PR마다 Preview 주소는 따로 생긴다).

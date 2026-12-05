@@ -1,0 +1,73 @@
+import { chapters, TYPE_LABEL } from '../content';
+import { progress, saveProgress } from '../progress';
+import { mount, $, starText } from './ui';
+import { showTitle } from './title';
+import { startStage } from './stage';
+
+// 별자리 위 스테이지 위치 (화면 비율 %)
+const POINTS = [
+  [12, 70],
+  [30, 38],
+  [50, 62],
+  [70, 30],
+  [88, 55],
+];
+
+export function showMap() {
+  const chapter = chapters[0];
+  const stages = chapter.stages;
+  const unlocked = (i: number) => i === 0 || (progress.stars[stages[i - 1].id] ?? 0) > 0;
+
+  const lines = stages
+    .slice(1)
+    .map((_, i) => {
+      const [x1, y1] = POINTS[i];
+      const [x2, y2] = POINTS[i + 1];
+      const lit = (progress.stars[stages[i].id] ?? 0) > 0;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${lit ? 'lit' : ''}" />`;
+    })
+    .join('');
+
+  const nodes = stages
+    .map((s, i) => {
+      const [x, y] = POINTS[i];
+      const stars = progress.stars[s.id] ?? 0;
+      const state = !unlocked(i) ? 'locked' : stars > 0 ? 'cleared' : 'open';
+      return `
+        <button class="star-node ${state}" style="left:${x}%;top:${y}%" data-i="${i}" ${state === 'locked' ? 'disabled' : ''}>
+          <span class="core"></span>
+          <span class="label"><b>${s.id}</b> ${TYPE_LABEL[s.type]}</span>
+          <span class="rating">${starText(stars)}</span>
+        </button>`;
+    })
+    .join('');
+
+  const el = mount(`
+    <div class="map-screen">
+      <header class="map-header">
+        <button class="btn btn-ghost" id="back">← 타이틀</button>
+        <div>
+          <div class="floor">제 ${chapter.chapter}장 · ${chapter.title}</div>
+          <h2>${chapter.floorName}</h2>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="practice" ${progress.practice ? 'checked' : ''} />
+          <span>연습 모드 (타이머 없음, 별 최대 1개)</span>
+        </label>
+      </header>
+      <div class="constellation">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>
+        ${nodes}
+      </div>
+      <p class="map-hint">밝게 빛나는 별을 눌러 의뢰를 시작하세요. 별을 하나 이상 얻으면 다음 별이 깨어납니다.</p>
+    </div>`);
+
+  $(el, '#back').addEventListener('click', showTitle);
+  $<HTMLInputElement>(el, '#practice').addEventListener('change', (e) => {
+    progress.practice = (e.target as HTMLInputElement).checked;
+    saveProgress();
+  });
+  el.querySelectorAll<HTMLButtonElement>('.star-node').forEach((btn) =>
+    btn.addEventListener('click', () => startStage(chapter, stages[Number(btn.dataset.i)])),
+  );
+}

@@ -1,0 +1,423 @@
+import type { EditorView } from 'codemirror';
+import type { Chapter, Problem, Stage } from '../content';
+import { TYPE_GUIDE, TYPE_LABEL } from '../content';
+import { grader } from '../grader/instance';
+import { judge, type JudgeReport } from '../grader/grader';
+import { createEditor } from '../editor';
+import { escapeHtml, md } from '../md';
+import { burst } from '../stars';
+import { progress } from '../progress';
+import { mount, $ } from './ui';
+import { showMap } from './map';
+import { showResult, type StageOutcome } from './result';
+
+const MAX_SHADOW = 6;
+const HINT_PENALTY = [0, 10, 25, 50];
+
+type Status = 'pending' | 'current' | 'done' | 'fail';
+
+interface WorkArea {
+  /** 현재 입력을 채점용 코드(또는 예측 답)로 돌려준다. */
+  answer(): string;
+  focus?(): void;
+}
+
+export function startStage(chapter: Chapter, stage: Stage) {
+  const practice = progress.practice;
+  const statuses: Status[] = stage.problems.map(() => 'pending');
+  const wrongIds = new Set<string>();
+  let idx = 0;
+  let score = 0;
+  let combo = 0;
+  let maxCombo = 0;
+  let shadow = 0;
+  let usedHints = false;
+  let hintLevel = 0;
+  let remaining = stage.timeLimitSec;
+  let timer: number | undefined;
+  let token = 0; // 문제가 바뀌면 증가: 늦게 도착한 채점 결과를 무시하기 위함
+  let busy = false;
+  let ended = false;
+  let work: WorkArea | null = null;
+
+  const el = mount(`
+    <div class="stage-screen">
+      <header class="hud">
+        <button class="btn btn-ghost" id="quit">← 별자리로</button>
+        <div class="hud-title">
+          <span class="badge">${stage.id}</span>
+          <span>${TYPE_LABEL[stage.type]}</span>
+          ${practice ? '<span class="badge practice">연습</span>' : ''}
+        </div>
+        <div class="hud-stats">
+          <span>점수 <b id="score">0</b></span>
+          <span class="combo" id="combo"></span>
+        </div>
+      </header>
+      <div class="rail" id="rail"></div>
+      <div class="stage-main">
+        <section class="panel prompt-panel">
+          <div class="guide">${TYPE_GUIDE[stage.type]}</div>
+          <div class="prompt" id="prompt"></div>
+          <div class="hints" id="hints"></div>
+          <button class="btn btn-ghost btn-small" id="hint-btn">힌트 보기</button>
+        </section>
+        <section class="panel work-panel" id="work"></section>
+      </div>
+      <footer class="bottom">
+        <div class="panel orb">
+          <div class="orb-title">수정구슬</div>
+          <pre id="console">파이썬 엔진을 깨우는 중…</pre>
+        </div>
+        <div class="panel gauge-panel">
+          <div class="orb-title">그림자 결정</div>
+          <div class="gauge" id="gauge">${'<span class="slot"></span>'.repeat(MAX_SHADOW)}</div>
+        </div>
+      </footer>
+      <div class="loading" id="loading"><div class="sigil small"></div><p>마나를 모으는 중… (파이썬 엔진 로딩)</p></div>
+    </div>`);
+
+  const railEl = $(el, '#rail');
+  const promptEl = $(el, '#prompt');
+  const hintsEl = $(el, '#hints');
+  const hintBtn = $<HTMLButtonElement>(el, '#hint-btn');
+  const workEl = $(el, '#work');
+  const consoleEl = $(el, '#console');
+  const loadingEl = $(el, '#loading');
+
+  // Ctrl+Enter: 화면에 시전 버튼이 있으면 어디서든 시전
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
+    const btn = workEl.querySelector<HTMLButtonElement>('[data-act="cast"]');
+    if (!btn) return;
+    e.preventDefault();
+    cast();
+  };
+  document.addEventListener('keydown', onKey);
+
+  $(el, '#quit').addEventListener('click', () => {
+    stopTimer();
+    ended = true;
+    document.removeEventListener('keydown', onKey);
+    showMap();
+  });
+  hintBtn.addEventListener('click', showNextHint);
+
+  // ---------- 화면 갱신 ----------
+  function renderRail() {
+    railEl.innerHTML = stage.problems
+      .map((_, i) => {
+        const pct = statuses[i] === 'current' && !practice ? (remaining / stage.timeLimitSec) * 100 : 0;
+        return `<div class="scroll ${statuses[i]}">
+          <span>의뢰 ${i + 1}</span>
+          ${statuses[i] === 'current' && !practice ? `<div class="timebar"><i style="width:${pct}%"></i></div><small>${Math.ceil(remaining)}초</small>` : ''}
+          ${statuses[i] === 'done' ? '<small>완료 ✦</small>' : ''}
+          ${statuses[i] === 'fail' ? '<small>실패</small>' : ''}
+        </div>`;
+      })
+      .join('');
+  }
+
+  function renderHud() {
+    $(el, '#score').textContent = String(score);
+    $(el, '#combo').textContent = combo >= 2 ? `콤보 ×${combo}` : '';
+    el.querySelectorAll('#gauge .slot').forEach((s, i) => s.classList.toggle('filled', i < shadow));
+  }
+
+  function log(text: string, cls = '') {
+    consoleEl.className = cls;
+    consoleEl.textContent = text;
+  }
+
+  function showNextHint() {
+    const p = stage.problems[idx];
+    if (hintLevel >= p.hints.length) return;
+    hintLevel++;
+    usedHints = true;
+    hintsEl.innerHTML = p.hints
+      .slice(0, hintLevel)
+      .map((h, i) => `<div class="hint"><b>힌트 ${i + 1}</b> ${md(h)}</div>`)
+      .join('');
+    hintBtn.textContent = hintLevel < p.hints.length ? `힌트 ${hintLevel + 1} 보기 (-${HINT_PENALTY[hintLevel + 1]}점)` : '힌트 없음';
+    hintBtn.disabled = hintLevel >= p.hints.length;
+  }
+
+  // ---------- 타이머 ----------
+  function startTimer() {
+    stopTimer();
+    if (practice) return;
+    const startedAt = performance.now();
+    const startRemaining = remaining;
+    timer = window.setInterval(() => {
+      remaining = Math.max(0, startRemaining - (performance.now() - startedAt) / 1000);
+      renderRail();
+      if (remaining <= 0) onTimeout();
+    }, 200);
+  }
+
+  function stopTimer() {
+    if (timer !== undefined) clearInterval(timer);
+    timer = undefined;
+  }
+
+  function onTimeout() {
+    stopTimer();
+    token++;
+    statuses[idx] = 'fail';
+    wrongIds.add(stage.problems[idx].id);
+    combo = 0;
+    addShadow(2);
+    log('시간이 다 되어 의뢰 두루마리가 사라졌어요. 그림자 결정 2개가 쌓였습니다.', 'bad');
+    if (!ended) setTimeout(nextProblem, 1400);
+  }
+
+  // ---------- 판정 ----------
+  function addShadow(n: number) {
+    shadow = Math.min(MAX_SHADOW, shadow + n);
+    renderHud();
+    workEl.classList.remove('shake');
+    void workEl.offsetWidth;
+    workEl.classList.add('shake');
+    if (shadow >= MAX_SHADOW) finish(false);
+  }
+
+  function reportText(rep: JudgeReport): string {
+    return rep.cases
+      .map((c, i) => {
+        if (c.passed) return `✦ 시험 ${i + 1} 통과`;
+        if (c.error) return `✗ 시험 ${i + 1}: 오류\n${c.error}`;
+        return `✗ 시험 ${i + 1}\n  기대한 결과: ${c.expected || '(빈 출력)'}\n  나온 결과:   ${c.actual || '(빈 출력)'}`;
+      })
+      .join('\n');
+  }
+
+  async function cast() {
+    if (busy || ended || !work) return;
+    const myToken = token;
+    busy = true;
+    log('주문 시전 중…');
+    const p = stage.problems[idx];
+    const rep = await judge(grader, stage.type, p, work.answer());
+    busy = false;
+    if (myToken !== token || ended) return;
+
+    if (rep.passed) {
+      stopTimer();
+      token++;
+      combo++;
+      maxCombo = Math.max(maxCombo, combo);
+      const mult = combo >= 6 ? 2 : combo >= 4 ? 1.5 : combo >= 2 ? 1.2 : 1;
+      const bonus = practice ? 0 : Math.floor(remaining) * 2;
+      const gained = Math.max(10, Math.round((100 + bonus - HINT_PENALTY[hintLevel]) * mult));
+      score += gained;
+      statuses[idx] = 'done';
+      renderHud();
+      renderRail();
+      log(`${stage.type === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}`, 'good');
+      workEl.classList.add('cast-success');
+      const r = workEl.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, 90);
+      setTimeout(nextProblem, 1300);
+    } else {
+      combo = 0;
+      wrongIds.add(p.id);
+      log(stage.type === 'predict' ? '✗ 아쉬워요. 코드를 한 줄씩 다시 따라가 보세요.' : reportText(rep), 'bad');
+      addShadow(1);
+    }
+  }
+
+  async function trialRun() {
+    if (busy || !work) return;
+    const p = stage.problems[idx];
+    const t = p.tests[0];
+    busy = true;
+    log('시험 시전 중…');
+    const r = await grader.run({
+      code: work.answer(),
+      stdin: t.stdin ?? '',
+      entry: stage.type === 'block' ? p.entry : undefined,
+      args: stage.type === 'block' ? t.args : undefined,
+    });
+    busy = false;
+    let text = stage.type === 'block' ? `${p.entry}(${(t.args ?? []).map((a) => JSON.stringify(a)).join(', ')}) 호출\n` : '첫 번째 예제 입력으로 실행\n';
+    if (r.stdout) text += `\n${r.stdout}`;
+    if (stage.type === 'block' && !r.error) text += `\n반환값: ${JSON.stringify(r.result)}`;
+    if (r.error) text += `\n${r.error}`;
+    log(text.trim(), r.error ? 'bad' : '');
+  }
+
+  // ---------- 유형별 작업 화면 ----------
+  function castButtons(withTrial: boolean) {
+    return `<div class="actions">
+      ${withTrial ? '<button class="btn btn-ghost" data-act="trial">시험 시전</button>' : ''}
+      <button class="btn btn-primary" data-act="cast">시전 ✦ <small>Ctrl+Enter</small></button>
+    </div>`;
+  }
+
+  function bindButtons() {
+    workEl.querySelector('[data-act="cast"]')?.addEventListener('click', cast);
+    workEl.querySelector('[data-act="trial"]')?.addEventListener('click', trialRun);
+  }
+
+  function buildBlank(p: Problem): WorkArea {
+    const pieces = (p.code ?? '').split('___');
+    const html = pieces
+      .map((piece, i) => escapeHtml(piece) + (i < pieces.length - 1 ? `<input class="blank" data-i="${i}" size="4" spellcheck="false" />` : ''))
+      .join('');
+    workEl.innerHTML = `<div class="work-title">주문서</div><pre class="code-view">${html}</pre>${castButtons(false)}`;
+    const inputs = Array.from(workEl.querySelectorAll<HTMLInputElement>('input.blank'));
+    inputs.forEach((inp) => {
+      inp.addEventListener('input', () => (inp.size = Math.max(4, inp.value.length + 1)));
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') cast();
+      });
+    });
+    bindButtons();
+    return {
+      answer: () => pieces.map((piece, i) => piece + (i < inputs.length ? inputs[i].value : '')).join(''),
+      focus: () => inputs[0]?.focus(),
+    };
+  }
+
+  function buildPredict(p: Problem): WorkArea {
+    workEl.innerHTML = `<div class="work-title">주문서 (읽기 전용)</div><div class="editor-host short" id="ed"></div>
+      ${
+        p.choices
+          ? `<div class="choices">${p.choices.map((c) => `<button class="btn choice">${escapeHtml(c)}</button>`).join('')}</div>`
+          : `<div class="work-title">예측한 출력</div><textarea class="predict-input" rows="3" spellcheck="false" placeholder="출력될 내용을 그대로 적으세요"></textarea>${castButtons(false)}`
+      }`;
+    createEditor($(workEl, '#ed'), { doc: p.code ?? '', readOnly: true });
+    let picked = '';
+    if (p.choices) {
+      workEl.querySelectorAll<HTMLButtonElement>('.choice').forEach((b) =>
+        b.addEventListener('click', () => {
+          picked = b.textContent ?? '';
+          cast();
+        }),
+      );
+      return { answer: () => picked };
+    }
+    const ta = $<HTMLTextAreaElement>(workEl, '.predict-input');
+    bindButtons();
+    return { answer: () => ta.value, focus: () => ta.focus() };
+  }
+
+  function buildEditor(doc: string, title: string): WorkArea {
+    workEl.innerHTML = `<div class="work-title">${title}</div><div class="editor-host" id="ed"></div>${castButtons(true)}`;
+    const view: EditorView = createEditor($(workEl, '#ed'), { doc });
+    bindButtons();
+    return {
+      answer: () => view.state.doc.toString(),
+      focus: () => {
+        view.focus();
+        view.dispatch({ selection: { anchor: view.state.doc.length } });
+      },
+    };
+  }
+
+  function buildDebug(p: Problem): WorkArea {
+    const lines = (p.code ?? '').split('\n');
+    const picked = new Set<number>();
+    workEl.innerHTML = `<div class="work-title">1. 저주받은 줄을 모두 눌러 지목하세요</div>
+      <div class="line-picker">${lines
+        .map((l, i) => `<button class="line" data-n="${i + 1}"><span class="ln">${i + 1}</span><code>${escapeHtml(l) || ' '}</code></button>`)
+        .join('')}</div>
+      <div class="actions"><button class="btn btn-primary" id="accuse">저주 지목 ✦</button></div>`;
+    workEl.querySelectorAll<HTMLButtonElement>('.line').forEach((b) =>
+      b.addEventListener('click', () => {
+        const n = Number(b.dataset.n);
+        if (picked.has(n)) picked.delete(n);
+        else picked.add(n);
+        b.classList.toggle('picked', picked.has(n));
+      }),
+    );
+    const area: WorkArea = { answer: () => '' };
+    $(workEl, '#accuse').addEventListener('click', () => {
+      if (ended) return;
+      const want = new Set(p.bugLines ?? []);
+      const right = picked.size === want.size && [...picked].every((n) => want.has(n));
+      if (!right) {
+        combo = 0;
+        wrongIds.add(p.id);
+        log(`✗ 저주는 다른 곳에 숨어 있어요. (저주받은 줄: ${want.size}개)`, 'bad');
+        addShadow(1);
+        return;
+      }
+      log('✦ 저주를 찾아냈어요! 이제 주문을 고쳐서 시전하세요.', 'good');
+      const fixed = buildEditor(p.code ?? '', '2. 저주를 풀어 주문을 고치세요');
+      area.answer = fixed.answer;
+      fixed.focus?.();
+    });
+    return area;
+  }
+
+  // ---------- 진행 ----------
+  function loadProblem() {
+    const p = stage.problems[idx];
+    statuses[idx] = 'current';
+    remaining = stage.timeLimitSec;
+    hintLevel = 0;
+    hintsEl.innerHTML = '';
+    hintBtn.disabled = p.hints.length === 0;
+    hintBtn.textContent = `힌트 1 보기 (-${HINT_PENALTY[1]}점)`;
+    workEl.classList.remove('cast-success', 'shake');
+    promptEl.innerHTML = md(p.prompt);
+    log('준비되면 시전하세요.');
+    switch (stage.type) {
+      case 'blank':
+        work = buildBlank(p);
+        break;
+      case 'predict':
+        work = buildPredict(p);
+        break;
+      case 'block':
+        work = buildEditor(p.starter ?? '', '주문서');
+        break;
+      case 'full':
+        work = buildEditor(p.starter ?? '', '빈 주문서');
+        break;
+      case 'debug':
+        work = buildDebug(p);
+        break;
+    }
+    renderRail();
+    renderHud();
+    work?.focus?.();
+    startTimer();
+  }
+
+  function nextProblem() {
+    if (ended) return;
+    idx++;
+    if (idx >= stage.problems.length) finish(true);
+    else loadProblem();
+  }
+
+  function finish(cleared: boolean) {
+    if (ended) return;
+    ended = true;
+    stopTimer();
+    document.removeEventListener('keydown', onKey);
+    let stars = 0;
+    if (cleared) {
+      stars = 1;
+      if (shadow <= MAX_SHADOW / 2) stars = 2;
+      if (shadow === 0 && !usedHints) stars = 3;
+      if (practice) stars = Math.min(stars, 1);
+    }
+    const outcome: StageOutcome = { chapter, stage, cleared, stars, score, maxCombo, shadow, wrongIds: [...wrongIds] };
+    setTimeout(() => showResult(outcome), cleared ? 400 : 1200);
+  }
+
+  renderRail();
+  renderHud();
+  grader.ready
+    .then(() => {
+      if (ended) return;
+      loadingEl.remove();
+      loadProblem();
+    })
+    .catch((err) => {
+      loadingEl.innerHTML = `<p>파이썬 엔진을 불러오지 못했어요.<br><small>${escapeHtml(String(err))}</small></p>`;
+    });
+}

@@ -1,2 +1,32 @@
-# python-is-my-friend
-to practice python as a flash game
+# 아스트라 서고 (python-is-my-friend)
+
+파이썬을 주문처럼 시전하며 배우는 학습 게임. 빈칸 채우기 → 결과 예측 → 블럭 작성 → 전체 작성 → 디버깅 순서로 실력을 쌓는다.
+기획서: [docs/DESIGN.md](docs/DESIGN.md)
+
+## 실행 방법 (Windows / macOS 공통)
+
+처음 한 번만 [Node.js LTS](https://nodejs.org/)를 설치한다. 그 다음 저장소 폴더에서:
+
+```bash
+npm install        # 필요한 라이브러리 내려받기 (처음 한 번, 또는 package.json이 바뀌었을 때)
+npm run dev        # 웹으로 실행 → 터미널에 나오는 http://localhost:5173 을 브라우저로 연다
+npm run app        # 데스크톱 창(Electron)으로 실행
+```
+
+- 파이썬은 따로 설치하지 않아도 된다. 게임 안에 들어 있는 Pyodide(브라우저용 파이썬)가 코드를 실행한다.
+- 진행도(별, 점수)는 브라우저/앱 저장소에 자동 저장된다.
+
+## 폴더 구조
+
+```
+content/problems/   문제 JSON (chapterNN.json)
+docs/DESIGN.md      게임 기획서
+electron/main.cjs   데스크톱 앱 창
+src/grader/         파이썬 채점 엔진 (Web Worker + Pyodide, 무한 반복 시 3초 후 중단)
+src/screens/        타이틀, 별자리 맵, 스테이지, 결과 화면
+src/style.css       신비로운 밤하늘 테마
+```
+
+## 문제 추가하기
+
+`content/problems/chapter01.json` 형식을 그대로 따라 새 문제를 넣으면 된다. 형식 설명은 기획서 7절 참고.

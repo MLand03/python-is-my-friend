@@ -3,6 +3,7 @@ import { progress, saveProgress } from '../progress';
 import { mount, $, starText } from './ui';
 import { showTitle } from './title';
 import { startStage } from './stage';
+import { magicCircle } from '../fx/magicCircle';
 
 // 별자리 위 스테이지 위치 (화면 비율 %)
 const POINTS = [
@@ -24,7 +25,7 @@ export function showMap() {
       const [x1, y1] = POINTS[i];
       const [x2, y2] = POINTS[i + 1];
       const lit = (progress.stars[stages[i].id] ?? 0) > 0;
-      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${lit ? 'lit' : ''}" />`;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${lit ? 'lit' : ''}" style="animation-delay:${i * 0.25}s" pathLength="1" />`;
     })
     .join('');
 
@@ -35,7 +36,14 @@ export function showMap() {
       const state = !unlocked(i) ? 'locked' : stars > 0 ? 'cleared' : 'open';
       return `
         <button class="star-node ${state}" style="left:${x}%;top:${y}%" data-i="${i}" ${state === 'locked' ? 'disabled' : ''}>
-          <span class="core"></span>
+          <span class="core">
+            <svg viewBox="-20 -20 40 40" aria-hidden="true">
+              <circle r="15" class="halo" />
+              <path d="M0,-16 L3.5,-3.5 L16,0 L3.5,3.5 L0,16 L-3.5,3.5 L-16,0 L-3.5,-3.5Z" class="spark" />
+              <circle r="3" class="dot" />
+            </svg>
+            ${state === 'open' ? '<span class="orbit"><i></i><i></i><i></i></span>' : ''}
+          </span>
           <span class="label"><b>${s.id}</b> ${TYPE_LABEL[s.type]}</span>
           <span class="rating">${starText(stars)}</span>
         </button>`;
@@ -55,6 +63,7 @@ export function showMap() {
           <span>연습 모드 (타이머 없음, 별 최대 1개)</span>
         </label>
       </header>
+      <div class="map-circle">${magicCircle()}</div>
       <div class="constellation">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>
         ${nodes}

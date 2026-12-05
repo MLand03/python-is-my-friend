@@ -1,86 +1,352 @@
-// 배경 밤하늘: 반짝이는 별, 천천히 흐르는 별가루, 정답 시 터지는 빛 입자.
-interface Star { x: number; y: number; r: number; phase: number; speed: number; drift: number }
-interface Spark { x: number; y: number; vx: number; vy: number; life: number; max: number; hue: number }
+// 배경 밤하늘: 성운, 3겹 별(시차), 십자 광채 별, 희미한 별자리 선, 떠오르는 빛먼지, 유성, 마우스 별가루.
+// 외부 그림 없이 캔버스만으로 그린다.
+
+interface Star { x: number; y: number; r: number; phase: number; speed: number; layer: number; bright: boolean; hue: number }
+interface Mote { x: number; y: number; r: number; vy: number; vx: number; phase: number; hue: number }
+interface Spark { x: number; y: number; vx: number; vy: number; life: number; max: number; hue: number; size: number; gravity: number; star: boolean }
+interface Meteor { x: number; y: number; vx: number; vy: number; life: number; max: number }
+interface Ring { x: number; y: number; life: number; max: number; hue: number }
 
 const canvas = document.getElementById('sky') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d')!;
+let nebula: HTMLCanvasElement | null = null;
 let stars: Star[] = [];
+let links: [Star, Star][] = [];
+let motes: Mote[] = [];
 const sparks: Spark[] = [];
+const meteors: Meteor[] = [];
+const rings: Ring[] = [];
 let w = 0;
 let h = 0;
+let t = 0;
+let mouseX = 0.5;
+let mouseY = 0.5;
+let nextMeteor = 200;
+let lastTrail = 0;
+
+const LAYER_DEPTH = [6, 14, 26]; // 마우스 시차(px)
+
+function makeNebula(): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(w * 1.1);
+  c.height = Math.ceil(h * 1.1);
+  const g = c.getContext('2d')!;
+  const blobs = [
+    { x: 0.75, y: 0.18, r: 0.55, color: [120, 70, 220], a: 0.32 },
+    { x: 0.2, y: 0.85, r: 0.5, color: [30, 110, 170], a: 0.3 },
+    { x: 0.55, y: 0.55, r: 0.35, color: [190, 70, 170], a: 0.12 },
+    { x: 0.1, y: 0.2, r: 0.3, color: [60, 50, 160], a: 0.18 },
+    { x: 0.9, y: 0.75, r: 0.32, color: [92, 225, 230], a: 0.08 },
+  ];
+  for (const b of blobs) {
+    // 성운 하나를 작은 구름 여러 개로 쌓아 질감을 만든다
+    for (let i = 0; i < 14; i++) {
+      const cx = (b.x + (Math.random() - 0.5) * b.r * 0.6) * c.width;
+      const cy = (b.y + (Math.random() - 0.5) * b.r * 0.6) * c.height;
+      const rr = b.r * Math.max(c.width, c.height) * (0.25 + Math.random() * 0.35);
+      const grad = g.createRadialGradient(cx, cy, 0, cx, cy, rr);
+      const [r, gg, bb] = b.color;
+      grad.addColorStop(0, `rgba(${r},${gg},${bb},${(b.a / 3).toFixed(3)})`);
+      grad.addColorStop(0.5, `rgba(${r},${gg},${bb},${(b.a / 8).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, c.width, c.height);
+    }
+  }
+  return c;
+}
 
 function resize() {
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   w = window.innerWidth;
   h = window.innerHeight;
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const count = Math.round((w * h) / 5500);
-  stars = Array.from({ length: count }, () => ({
+  nebula = makeNebula();
+
+  const count = Math.round((w * h) / 2600);
+  stars = Array.from({ length: count }, () => {
+    const layer = Math.random() < 0.6 ? 0 : Math.random() < 0.75 ? 1 : 2;
+    const bright = layer === 2 && Math.random() < 0.35;
+    return {
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: [0.5, 0.9, 1.4][layer] * (0.6 + Math.random() * 0.6) * (bright ? 1.4 : 1),
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.03 + 0.006,
+      layer,
+      bright,
+      hue: Math.random() < 0.7 ? 230 : Math.random() < 0.5 ? 45 : 185,
+    };
+  });
+
+  // 가까운 밝은 별끼리 희미한 별자리 선으로 잇는다
+  const brights = stars.filter((s) => s.bright);
+  links = [];
+  for (const a of brights) {
+    let best: Star | null = null;
+    let bestD = 200;
+    for (const b of brights) {
+      if (a === b) continue;
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < bestD) {
+        bestD = d;
+        best = b;
+      }
+    }
+    if (best && !links.some(([p, q]) => (p === best && q === a))) links.push([a, best]);
+  }
+
+  motes = Array.from({ length: Math.round((w * h) / 45000) }, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
-    r: Math.random() * 1.4 + 0.2,
+    r: Math.random() * 18 + 6,
+    vy: -(Math.random() * 0.15 + 0.05),
+    vx: (Math.random() - 0.5) * 0.1,
     phase: Math.random() * Math.PI * 2,
-    speed: Math.random() * 0.02 + 0.005,
-    drift: Math.random() * 0.08 + 0.01,
+    hue: Math.random() < 0.5 ? 270 : 185,
   }));
 }
 
+function starPos(s: Star) {
+  const d = LAYER_DEPTH[s.layer];
+  return { x: s.x - (mouseX - 0.5) * d, y: s.y - (mouseY - 0.5) * d };
+}
+
+function drawFlare(x: number, y: number, size: number, alpha: number, hue: number) {
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, size * 4);
+  glow.addColorStop(0, `hsla(${hue}, 100%, 90%, ${alpha * 0.8})`);
+  glow.addColorStop(1, `hsla(${hue}, 100%, 70%, 0)`);
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, size * 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = `hsla(${hue}, 100%, 92%, ${alpha * 0.7})`;
+  ctx.lineWidth = 0.7;
+  const len = size * 7 * (0.7 + alpha * 0.3);
+  ctx.beginPath();
+  ctx.moveTo(x - len, y);
+  ctx.lineTo(x + len, y);
+  ctx.moveTo(x, y - len);
+  ctx.lineTo(x, y + len);
+  ctx.stroke();
+}
+
+function drawStarShape(x: number, y: number, r: number) {
+  // 네 갈래 별 모양
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (Math.PI / 4) * i;
+    const rr = i % 2 === 0 ? r : r * 0.32;
+    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
 function frame() {
+  t++;
   ctx.clearRect(0, 0, w, h);
-  for (const s of stars) {
-    s.phase += s.speed;
-    s.y -= s.drift;
-    if (s.y < -2) {
-      s.y = h + 2;
-      s.x = Math.random() * w;
+
+  // 성운: 천천히 흔들리며 숨쉬듯 밝기 변화
+  if (nebula) {
+    ctx.globalAlpha = 0.85 + Math.sin(t * 0.004) * 0.15;
+    const ox = Math.sin(t * 0.0007) * w * 0.03 - w * 0.05 - (mouseX - 0.5) * 4;
+    const oy = Math.cos(t * 0.0005) * h * 0.03 - h * 0.05 - (mouseY - 0.5) * 4;
+    ctx.drawImage(nebula, ox, oy, w * 1.1, h * 1.1);
+    ctx.globalAlpha = 1;
+  }
+
+  // 빛먼지 (보케)
+  for (const m of motes) {
+    m.y += m.vy;
+    m.x += m.vx + Math.sin(t * 0.01 + m.phase) * 0.1;
+    if (m.y < -40) {
+      m.y = h + 40;
+      m.x = Math.random() * w;
     }
-    const a = 0.35 + Math.sin(s.phase) * 0.35;
-    ctx.fillStyle = `rgba(220, 225, 255, ${a})`;
+    const a = 0.04 + Math.sin(t * 0.02 + m.phase) * 0.025;
+    const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
+    g.addColorStop(0, `hsla(${m.hue}, 80%, 75%, ${a})`);
+    g.addColorStop(1, `hsla(${m.hue}, 80%, 60%, 0)`);
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  // 별자리 선
+  ctx.lineWidth = 0.6;
+  for (const [a, b] of links) {
+    const pa = starPos(a);
+    const pb = starPos(b);
+    const al = 0.07 + Math.sin(t * 0.01 + a.phase) * 0.04;
+    ctx.strokeStyle = `rgba(232, 196, 106, ${al})`;
+    ctx.beginPath();
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.stroke();
+  }
+
+  // 별
+  for (const s of stars) {
+    s.phase += s.speed;
+    const { x, y } = starPos(s);
+    const a = 0.45 + Math.sin(s.phase) * 0.4;
+    if (s.bright) {
+      drawFlare(x, y, s.r, Math.max(0.15, a), s.hue);
+    }
+    ctx.fillStyle = `hsla(${s.hue}, 70%, 90%, ${Math.max(0.1, a)})`;
+    ctx.beginPath();
+    ctx.arc(x, y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 유성
+  if (--nextMeteor <= 0) {
+    nextMeteor = 300 + Math.random() * 500;
+    const fromLeft = Math.random() < 0.5;
+    meteors.push({
+      x: fromLeft ? Math.random() * w * 0.5 : w * 0.5 + Math.random() * w * 0.5,
+      y: Math.random() * h * 0.4,
+      vx: (fromLeft ? 1 : -1) * (7 + Math.random() * 5),
+      vy: 3 + Math.random() * 3,
+      life: 0,
+      max: 45 + Math.random() * 30,
+    });
+  }
+  for (let i = meteors.length - 1; i >= 0; i--) {
+    const m = meteors[i];
+    m.life++;
+    m.x += m.vx;
+    m.y += m.vy;
+    const k = 1 - m.life / m.max;
+    if (k <= 0) {
+      meteors.splice(i, 1);
+      continue;
+    }
+    const tail = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 14, m.y - m.vy * 14);
+    tail.addColorStop(0, `rgba(255, 245, 220, ${0.9 * k})`);
+    tail.addColorStop(0.3, `rgba(232, 196, 106, ${0.4 * k})`);
+    tail.addColorStop(1, 'rgba(155, 123, 255, 0)');
+    ctx.strokeStyle = tail;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(m.x, m.y);
+    ctx.lineTo(m.x - m.vx * 14, m.y - m.vy * 14);
+    ctx.stroke();
+  }
+
+  // 충격파 고리
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i];
+    r.life++;
+    const k = r.life / r.max;
+    if (k >= 1) {
+      rings.splice(i, 1);
+      continue;
+    }
+    if (k < 0) continue;
+    ctx.strokeStyle = `hsla(${r.hue}, 90%, 75%, ${(1 - k) * 0.8})`;
+    ctx.lineWidth = 3 * (1 - k) + 0.5;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, 20 + k * 220, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 불꽃 입자
+  ctx.globalCompositeOperation = 'lighter';
   for (let i = sparks.length - 1; i >= 0; i--) {
     const p = sparks[i];
     p.life++;
     p.x += p.vx;
     p.y += p.vy;
-    p.vy += 0.03;
-    p.vx *= 0.98;
-    const t = 1 - p.life / p.max;
-    if (t <= 0) {
+    p.vy += p.gravity;
+    p.vx *= 0.97;
+    p.vy *= 0.99;
+    const k = 1 - p.life / p.max;
+    if (k <= 0) {
       sparks.splice(i, 1);
       continue;
     }
-    ctx.fillStyle = `hsla(${p.hue}, 90%, 75%, ${t})`;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 2.2 * t + 0.4, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillStyle = `hsla(${p.hue}, 95%, 72%, ${k})`;
+    if (p.star) drawStarShape(p.x, p.y, p.size * (0.5 + k));
+    else {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * k + 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
+  ctx.globalCompositeOperation = 'source-over';
+
   requestAnimationFrame(frame);
 }
 
-/** (x, y) 위치에서 별가루를 터뜨린다. */
+/** (x, y) 위치에서 별가루와 빛의 고리를 터뜨린다. */
 export function burst(x: number, y: number, count = 60) {
+  rings.push({ x, y, life: 0, max: 50, hue: 45 }, { x, y, life: -8, max: 55, hue: 183 });
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
-    const speed = Math.random() * 4 + 1;
+    const speed = Math.random() * 5 + 1;
     sparks.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 1.5,
+      vy: Math.sin(angle) * speed - 1.2,
       life: 0,
-      max: 50 + Math.random() * 40,
-      hue: Math.random() < 0.5 ? 45 : 183,
+      max: 50 + Math.random() * 50,
+      hue: [45, 183, 270][Math.floor(Math.random() * 3)],
+      size: Math.random() * 3 + 1.5,
+      gravity: 0.035,
+      star: Math.random() < 0.35,
+    });
+  }
+}
+
+/** 그림자 기운: 어두운 자주색 입자가 가라앉는다. */
+export function gloom(x: number, y: number, count = 24) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 2 + 0.5;
+    sparks.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 0,
+      max: 40 + Math.random() * 30,
+      hue: 320,
+      size: Math.random() * 2 + 1,
+      gravity: 0.06,
+      star: false,
     });
   }
 }
 
 export function startSky() {
   window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX / w;
+    mouseY = e.clientY / h;
+    // 마우스를 따라 작은 별가루가 흩날린다
+    if (t - lastTrail >= 2) {
+      lastTrail = t;
+      sparks.push({
+        x: e.clientX,
+        y: e.clientY,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: Math.random() * 0.4 + 0.1,
+        life: 0,
+        max: 35,
+        hue: Math.random() < 0.6 ? 45 : 183,
+        size: Math.random() * 1.6 + 0.8,
+        gravity: 0.01,
+        star: Math.random() < 0.3,
+      });
+    }
+  });
   resize();
   requestAnimationFrame(frame);
 }

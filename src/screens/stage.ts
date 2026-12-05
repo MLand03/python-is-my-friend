@@ -5,11 +5,19 @@ import { grader } from '../grader/instance';
 import { judge, type JudgeReport } from '../grader/grader';
 import { createEditor } from '../editor';
 import { escapeHtml, md } from '../md';
-import { burst } from '../stars';
+import { burst, gloom } from '../stars';
+import { magicCircle } from '../fx/magicCircle';
 import { progress } from '../progress';
 import { mount, $ } from './ui';
 import { showMap } from './map';
 import { showResult, type StageOutcome } from './result';
+
+const CRYSTAL = `<span class="slot"><svg viewBox="0 0 40 48" aria-hidden="true">
+  <polygon points="20,1 37,14 31,46 9,46 3,14" class="c-body" />
+  <polygon points="20,1 37,14 20,20 3,14" class="c-top" />
+  <polygon points="20,20 31,46 9,46" class="c-front" />
+  <path d="M3,14 L20,20 L37,14 M20,20 L20,46" class="c-edge" />
+</svg></span>`;
 
 const MAX_SHADOW = 6;
 const HINT_PENALTY = [0, 10, 25, 50];
@@ -71,10 +79,10 @@ export function startStage(chapter: Chapter, stage: Stage) {
         </div>
         <div class="panel gauge-panel">
           <div class="orb-title">그림자 결정</div>
-          <div class="gauge" id="gauge">${'<span class="slot"></span>'.repeat(MAX_SHADOW)}</div>
+          <div class="gauge" id="gauge">${CRYSTAL.repeat(MAX_SHADOW)}</div>
         </div>
       </footer>
-      <div class="loading" id="loading"><div class="sigil small"></div><p>마나를 모으는 중… (파이썬 엔진 로딩)</p></div>
+      <div class="loading" id="loading"><div class="loading-circle">${magicCircle()}</div><p>마나를 모으는 중… (파이썬 엔진 로딩)</p></div>
     </div>`);
 
   const railEl = $(el, '#rail');
@@ -178,6 +186,8 @@ export function startStage(chapter: Chapter, stage: Stage) {
     workEl.classList.remove('shake');
     void workEl.offsetWidth;
     workEl.classList.add('shake');
+    const g = $(el, '#gauge').getBoundingClientRect();
+    gloom(g.left + g.width / 2, g.top + g.height / 2, 30 * n);
     if (shadow >= MAX_SHADOW) finish(false);
   }
 
@@ -215,8 +225,12 @@ export function startStage(chapter: Chapter, stage: Stage) {
       renderRail();
       log(`${stage.type === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}`, 'good');
       workEl.classList.add('cast-success');
+      const fx = document.createElement('div');
+      fx.className = 'cast-circle';
+      fx.innerHTML = magicCircle({ code: true });
+      workEl.appendChild(fx);
       const r = workEl.getBoundingClientRect();
-      burst(r.left + r.width / 2, r.top + r.height / 2, 90);
+      setTimeout(() => burst(r.left + r.width / 2, r.top + r.height / 2, 120), 450);
       setTimeout(nextProblem, 1300);
     } else {
       combo = 0;

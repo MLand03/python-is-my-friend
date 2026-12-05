@@ -3,7 +3,8 @@ import { TYPE_LABEL } from '../content';
 import { md, escapeHtml } from '../md';
 import { recordStage } from '../progress';
 import { burst } from '../stars';
-import { mount, $, starText } from './ui';
+import { mount, $ } from './ui';
+import { magicCircle } from '../fx/magicCircle';
 import { showMap } from './map';
 import { startStage } from './stage';
 
@@ -43,7 +44,10 @@ export function showResult(o: StageOutcome) {
       <div class="panel result-panel">
         <div class="floor">${o.stage.id} · ${TYPE_LABEL[o.stage.type]}</div>
         <h2>${o.cleared ? '의뢰 완수' : '그림자에 잠식당했어요'}</h2>
-        <div class="big-stars">${starText(o.stars)}</div>
+        <div class="result-emblem">
+          <div class="result-circle ${o.cleared ? '' : 'dim'}">${magicCircle()}</div>
+          <div class="big-stars">${[0, 1, 2].map((i) => `<span class="${i < o.stars ? 'on' : ''}" style="animation-delay:${0.3 + i * 0.35}s">★</span>`).join('')}</div>
+        </div>
         <div class="result-stats">
           <div><small>점수</small><b>${o.score}</b></div>
           <div><small>최대 콤보</small><b>${o.maxCombo}</b></div>

@@ -168,7 +168,7 @@ export function showMap(chapterIndex?: number) {
         <button class="floor-arrow prev" id="prev" ${prevOpen ? '' : 'disabled'} aria-label="아래 층">‹</button>
         <button class="floor-arrow next" id="next" ${nextOpen ? '' : 'disabled'} aria-label="위 층">›</button>
       </div>
-      <p class="map-hint">밝게 빛나는 별을 눌러 의뢰를 시작하세요. 별을 하나 이상 얻으면 다음 별이 깨어납니다.</p>
+      <p class="map-hint">밝게 빛나는 별을 눌러 의뢰를 시작하세요. 별을 하나 이상 얻으면 다음 별이 깨어납니다.<span class="key-hint"> · 키보드: <kbd>←</kbd><kbd>→</kbd> 층 이동, <kbd>1</kbd>~<kbd>${Math.min(9, stages.length)}</kbd> 별 고르기</span></p>
     </div>`);
 
   $(el, '#back').addEventListener('click', showTitle);
@@ -204,6 +204,7 @@ export function showMap(chapterIndex?: number) {
   }
 
   parallax(el);
+  mapKeys(el, chapter, prevOpen, nextOpen);
   starPeek(el, chapter);
 
   // 새로 깨어난 별: 선이 이어지고 별이 불붙듯 켜진다
@@ -345,4 +346,42 @@ function starPeek(el: HTMLElement, chapter: Chapter) {
     if (node && node.matches(':focus-visible')) show(node);
   });
   field.addEventListener('focusout', hide);
+}
+
+// ---------- 키보드: ←/→ 층 이동, 숫자 키로 별 고르기 ----------
+let mapKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+function mapKeys(el: HTMLElement, chapter: Chapter, prevOpen: boolean, nextOpen: boolean) {
+  if (mapKeyHandler) document.removeEventListener('keydown', mapKeyHandler);
+  const handler = (e: KeyboardEvent) => {
+    if (!el.isConnected || el.classList.contains('leaving')) {
+      document.removeEventListener('keydown', handler);
+      if (mapKeyHandler === handler) mapKeyHandler = null;
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.modal-backdrop, .floor-card.long')) return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowLeft' && prevOpen) {
+      e.preventDefault();
+      showMap(current - 1);
+    } else if (e.key === 'ArrowRight' && nextOpen) {
+      e.preventDefault();
+      showMap(current + 1);
+    } else if (/^[1-9]$/.test(e.key)) {
+      const node = el.querySelector<HTMLButtonElement>(`.star-node[data-i="${Number(e.key) - 1}"]`);
+      if (!node) return;
+      e.preventDefault();
+      if (node.disabled) {
+        node.classList.remove('shake');
+        void node.offsetWidth;
+        node.classList.add('shake');
+        return;
+      }
+      node.focus();
+      node.classList.add('chosen');
+      setTimeout(() => node.isConnected && startStage(chapter, chapter.stages[Number(node.dataset.i)]), 220);
+    }
+  };
+  mapKeyHandler = handler;
+  document.addEventListener('keydown', handler);
 }

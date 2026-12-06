@@ -282,6 +282,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   let typingRaf = 0;
   const cheered = new Set<string>();
   let fastest: { n: number; sec: number } | undefined;
+  /** 직접 써서 통과한 주문 (결과 화면에서 모범 주문과 나란히 보여 준다) */
+  const mySpells: Record<string, string> = {};
   /** 의뢰인 아이콘이 결과에 반응한다: 기쁘면 폴짝, 아쉬우면 고개를 젓는다 */
   function reactRequester(kind: 'glad' | 'sad') {
     const ic = el.querySelector<HTMLElement>('.requester .rq-icon');
@@ -548,7 +550,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     log('주문 시전 중…');
     const stopCharge = chargeCast(true);
     const p = stage.problems[idx];
-    const rep = await judge(grader, typeOf(p), p, work.answer());
+    const submitted = work.answer();
+    const rep = await judge(grader, typeOf(p), p, submitted);
     stopCharge();
     busy = false;
     if (myToken !== token || ended) return;
@@ -569,6 +572,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       const gained = Math.max(10, Math.round((100 + bonus - HINT_PENALTY[hintLevel]) * mult));
       score += gained;
       statuses[idx] = 'done';
+      if (['block', 'full', 'debug'].includes(typeOf(p))) mySpells[p.id] = submitted;
       sfx.success(combo);
       if (review && progress.wrong.includes(p.id)) {
         progress.wrong = progress.wrong.filter((id) => id !== p.id);
@@ -1026,7 +1030,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       setTimeout(() => showRushResult({ chapter, score, solved: solvedN, total: stage.problems.length, maxCombo, cleared, wrongIds: [...wrongIds] }), wait);
       return;
     }
-    const outcome: StageOutcome = { chapter, stage, cleared, stars, score, maxCombo, shadow, wrongIds: [...wrongIds], practice, fastest };
+    const outcome: StageOutcome = { chapter, stage, cleared, stars, score, maxCombo, shadow, wrongIds: [...wrongIds], practice, fastest, mySpells };
     setTimeout(() => showResult(outcome), wait);
   }
 

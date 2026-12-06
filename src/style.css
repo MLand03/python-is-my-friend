@@ -1383,3 +1383,16 @@ input.blank:focus { border-bottom-color: #ffe6a0; }
 .predict-input:focus { outline: none; border-color: rgba(232, 196, 106, 0.6); box-shadow: 0 0 0 3px rgba(232, 196, 106, 0.12), 0 0 22px rgba(124, 92, 230, 0.25); }
 .predict-input.filled { color: #fff4cf; }
 .reduce-motion input.blank:not(.filled):not(:focus) { animation: none; }
+
+/* ---------- 칭호까지 남은 별 막대 ---------- */
+.tc-bar { position: relative; height: 14px; margin: 10px auto 4px; max-width: 360px; border-radius: 999px; background: rgba(11, 10, 31, 0.7); border: 1px solid rgba(232, 196, 106, 0.3); overflow: hidden; }
+.tc-bar i {
+  position: absolute; inset: 0 auto 0 0; width: calc(var(--k, 0) * 100%); border-radius: inherit;
+  background: linear-gradient(90deg, rgba(124, 92, 230, 0.8), var(--gold));
+  box-shadow: 0 0 12px rgba(232, 196, 106, 0.6);
+  animation: tc-fill 1.2s cubic-bezier(.2,.8,.2,1) 0.3s both;
+}
+.tc-bar i::after { content: ''; position: absolute; right: 0; top: -2px; bottom: -2px; width: 6px; border-radius: 50%; background: #fff4cf; box-shadow: 0 0 10px #fff4cf; }
+.tc-bar span { position: relative; display: block; text-align: center; font-size: 10px; line-height: 12px; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+@keyframes tc-fill { from { width: 0; } }
+.reduce-motion .tc-bar i { animation: none; }

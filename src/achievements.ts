@@ -65,13 +65,21 @@ const TITLES: [number, string][] = [
   [300, '아스트라의 현자'],
 ];
 
-export function currentTitle(): { name: string; next?: { name: string; need: number } } {
+/** 칭호 단계. 마지막 두 단계는 실제로 모을 수 있는 별 수에 맞춘다(현자 = 90%, 별의 주인 = 전부). */
+function titleSteps(): [number, string][] {
+  const max = maxStars();
+  const steps = TITLES.map(([n, name]) => [name === '아스트라의 현자' ? Math.min(n, Math.floor(max * 0.9)) : n, name] as [number, string]);
+  if (max > 0) steps.push([max, '별의 주인']);
+  return steps;
+}
+
+export function currentTitle(): { name: string; next?: { name: string; need: number }; from: number; to?: number; have: number } {
   const t = totalStars();
+  const steps = titleSteps();
   let i = 0;
-  while (i + 1 < TITLES.length && t >= TITLES[i + 1][0]) i++;
-  const name = t >= maxStars() && t > 0 ? '별의 주인' : TITLES[i][1];
-  const next = TITLES[i + 1] ? { name: TITLES[i + 1][1], need: TITLES[i + 1][0] - t } : undefined;
-  return { name, next };
+  while (i + 1 < steps.length && t >= steps[i + 1][0]) i++;
+  const nx = steps[i + 1];
+  return { name: steps[i][1], next: nx ? { name: nx[1], need: nx[0] - t } : undefined, from: steps[i][0], to: nx?.[0], have: t };
 }
 
 export function unlocked(): Set<string> {

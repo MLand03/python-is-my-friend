@@ -29,6 +29,7 @@ export function showTrophies() {
         <div class="tc-label">현재 칭호</div>
         <div class="tc-name">${t.name}</div>
         ${t.next ? `<div class="tc-next">별 ${t.next.need}개를 더 모으면 <b>${t.next.name}</b></div>` : '<div class="tc-next">최고 칭호에 도달했어요</div>'}
+        <div class="tc-bar" aria-hidden="true"><i style="--k:${t.to ? Math.max(0.02, t.have / t.to).toFixed(3) : 1}"></i><span>★ ${t.have}${t.to ? ` / ${t.to}` : ''}</span></div>
         <div class="tc-stats">
           <span>클리어 <b>${s.clears}</b></span>
           <span>별 3개 <b>${s.perfects}</b></span>

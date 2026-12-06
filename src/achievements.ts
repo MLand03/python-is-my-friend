@@ -137,7 +137,23 @@ function toast(a: Achievement) {
 }
 
 /** 화면 위쪽에 잠깐 떠오르는 알림 카드 (업적, 친밀도 등) */
+let toastFree = 0;
 export function showToast(icon: string, label: string, name: string, desc: string, cls = '') {
+  // 휴대폰에선 알림이 화면 위를 다 덮지 않도록 한 장씩 차례로 보여 준다
+  if (innerWidth <= 640) {
+    const now = performance.now();
+    const at = Math.max(now, toastFree);
+    toastFree = at + 2650;
+    if (at > now) {
+      setTimeout(() => popToast(icon, label, name, desc, cls, 2000), at - now);
+      return;
+    }
+    return popToast(icon, label, name, desc, cls, 2000);
+  }
+  popToast(icon, label, name, desc, cls, 3600);
+}
+
+function popToast(icon: string, label: string, name: string, desc: string, cls: string, life: number) {
   let host = document.querySelector<HTMLElement>('.ach-toasts');
   if (!host) {
     host = document.createElement('div');
@@ -155,8 +171,8 @@ export function showToast(icon: string, label: string, name: string, desc: strin
     const r = el.querySelector('.ach-icon')?.getBoundingClientRect();
     if (r) setTimeout(() => { for (let k = 0; k < 8; k++) sparkle(r.left + r.width / 2 + (Math.random() - 0.5) * 30, r.top + r.height / 2 + (Math.random() - 0.5) * 30); }, 250);
   });
-  setTimeout(() => el.classList.add('out'), 3600);
-  setTimeout(() => el.remove(), 4200);
+  setTimeout(() => el.classList.add('out'), life);
+  setTimeout(() => el.remove(), life + 600);
 }
 
 /** 의뢰인을 도운 횟수를 올리고, 친밀도가 오르는 순간(10번, 30번)엔 알림을 띄운다. */

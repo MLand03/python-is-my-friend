@@ -279,6 +279,14 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   // 수정구슬: 결과가 한 글자씩 떠오르듯 적힌다 (길어도 0.7초 안에 끝)
   let typingRaf = 0;
   const cheered = new Set<string>();
+  /** 의뢰인 아이콘이 결과에 반응한다: 기쁘면 폴짝, 아쉬우면 고개를 젓는다 */
+  function reactRequester(kind: 'glad' | 'sad') {
+    const ic = el.querySelector<HTMLElement>('.requester .rq-icon');
+    if (!ic) return;
+    ic.classList.remove('glad', 'sad');
+    void ic.offsetWidth;
+    ic.classList.add(kind);
+  }
   function log(text: string, cls = '') {
     cancelAnimationFrame(typingRaf);
     consoleEl.className = cls;
@@ -544,6 +552,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       renderHud();
       renderRail();
       const who = requesterFor(p.id);
+      reactRequester('glad');
       log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}\n${who.icon} ${who.thanks}`, 'good');
       workEl.classList.add('cast-success');
       manaPulse(1);
@@ -578,6 +587,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       sfx.fail();
       const first = !cheered.has(p.id);
       cheered.add(p.id);
+      reactRequester('sad');
       const cheer = first ? `\n\n${requesterFor(p.id).icon} ${requesterFor(p.id).cheer}` : '';
       log((typeOf(p) === 'predict' ? '✗ 아쉬워요. 코드를 한 줄씩 다시 따라가 보세요.' : reportText(rep)) + cheer, 'bad');
       const firstErr = rep.cases.find((c) => c.error && !c.timeout)?.error;

@@ -293,17 +293,36 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         const n = Math.ceil(text.length * Math.min(1, (t - t0) / dur));
         consoleEl.textContent = text.slice(0, n);
         if (n < text.length) typingRaf = requestAnimationFrame(step);
+        else linkLines(text);
       };
       consoleEl.textContent = '';
       typingRaf = requestAnimationFrame(step);
     } else {
       consoleEl.textContent = text;
+      linkLines(text);
     }
     // 세로 화면에서는 수정구슬이 화면 밖에 있을 수 있어 결과가 나오면 보이게 스크롤
     if (cls && window.innerWidth < 760) {
       const r = consoleEl.getBoundingClientRect();
       if (r.top > window.innerHeight - 60 || r.bottom < 0) consoleEl.closest('.orb')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+  }
+
+  /** 수정구슬 속 'N번 줄'을 누르면 주문서의 그 줄로 가서 붉게 깜빡인다 */
+  function linkLines(text: string) {
+    if (!work?.markError || !/\d+번 줄/.test(text)) return;
+    consoleEl.innerHTML = escapeHtml(text).replace(/(\d+)번 줄/g, '<button class="line-ref" data-l="$1" title="주문서에서 이 줄 보기">$1번 줄</button>');
+    consoleEl.querySelectorAll<HTMLButtonElement>('.line-ref').forEach((b) =>
+      b.addEventListener('click', () => {
+        const n = Number(b.dataset.l);
+        work?.markError?.(null);
+        requestAnimationFrame(() => work?.markError?.(n));
+        const ed = workEl.querySelector<HTMLElement>('.editor-host');
+        if (ed && window.innerWidth < 760) ed.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const r = b.getBoundingClientRect();
+        sparkle(r.left + r.width / 2, r.top);
+      }),
+    );
   }
 
   function showNextHint() {

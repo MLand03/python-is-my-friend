@@ -1,5 +1,5 @@
 import { ACHIEVEMENTS, unlocked, currentTitle, stats } from '../achievements';
-import { mount, $, attachTilt } from './ui';
+import { mount, $, setTitleSoon, attachTilt } from './ui';
 import { REQUESTERS } from '../lore';
 import { escapeHtml } from '../md';
 import { showMap } from './map';
@@ -18,6 +18,7 @@ export function showTrophies() {
     </div>`;
   }).join('');
 
+  setTitleSoon('🏅 업적 전시실');
   const el = mount(`
     <div class="notes-screen trophies-screen">
       <header class="map-header">

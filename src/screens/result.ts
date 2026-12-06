@@ -5,7 +5,7 @@ import { highlightPython } from '../highlight';
 import { requesterFor, requesterLine } from '../lore';
 import { recordStage, progress, saveProgress } from '../progress';
 import { burst, gloom, sparkle } from '../stars';
-import { mount, $ } from './ui';
+import { mount, $, setTitleSoon } from './ui';
 import { magicCircle } from '../fx/magicCircle';
 import { showMap } from './map';
 import { startStage } from './stage';
@@ -61,6 +61,7 @@ export function showResult(o: StageOutcome) {
     )
     .join('');
 
+  setTitleSoon(o.cleared ? `${'★'.repeat(o.stars)}${'☆'.repeat(3 - o.stars)} ${o.stage.id} 의뢰 완수` : `${o.stage.id} 다시 도전`);
   const el = mount(`
     <div class="result-screen ${o.cleared ? 'won' : 'lost'} ${o.stars === 3 ? 'perfect' : ''}">
       <div class="panel result-panel">

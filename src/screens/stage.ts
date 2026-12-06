@@ -15,7 +15,7 @@ import { introduceType } from './guide';
 import { recordConquered, checkAchievements, recordHelped, stats } from '../achievements';
 import { settings } from '../settings';
 import { sfx, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
-import { mount, $ } from './ui';
+import { mount, $, setTitle } from './ui';
 import { showMap } from './map';
 import { LIBRARY_TIPS, requesterFor, requesterLine, requesterThanks } from '../lore';
 import { showResult, showRushResult, type StageOutcome } from './result';
@@ -433,7 +433,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       remaining = Math.max(0, startRemaining - (performance.now() - startedAt) / 1000);
       const now = Math.ceil(remaining);
       if (now !== before && now <= 10 && now > 0) sfx.tick(now <= 5);
-      if (now !== before && now === 10) { const w = requesterFor(stage.problems[idx].id); sayRequester(`${w.icon} ${w.hurry}`); }
+      if (now !== before && now === 10) { const w = requesterFor(stage.problems[idx].id); sayRequester(`${w.icon} ${w.hurry}`); stageTitle('⏳ '); }
       pulseTension();
       renderRail();
       if (remaining <= 0) onTimeout();
@@ -960,7 +960,11 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   }
 
   // ---------- 진행 ----------
+  function stageTitle(prefix = '') {
+    setTitle(`${prefix}의뢰 ${idx + 1}/${stage.problems.length} · ${stage.id} ${TYPE_LABEL[typeOf(stage.problems[idx])]}`);
+  }
   function loadProblem() {
+    stageTitle();
     const p = stage.problems[idx];
     statuses[idx] = 'current';
     remaining = stage.timeLimitSec;

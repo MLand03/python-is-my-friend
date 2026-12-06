@@ -5,7 +5,20 @@ const root = document.getElementById('app')!;
  * 화면을 바꾼다. 이전 화면은 바로 지우지 않고 잠깐 흐려지며 사라지게 해서
  * 장면이 '뚝' 끊기지 않고 녹아들듯 넘어간다 (움직임 줄이기면 즉시 교체).
  */
+/** 창(탭) 제목: 지금 서고의 어디에 있는지 */
+export function setTitle(sub?: string) {
+  document.title = sub ? `${sub} · 아스트라 서고` : '아스트라 서고';
+}
+
+let pendingTitle: string | undefined;
+/** 다음에 mount할 화면의 창 제목을 미리 정해 둔다 */
+export function setTitleSoon(sub: string) {
+  pendingTitle = sub;
+}
+
 export function mount(html: string): HTMLElement {
+  setTitle(pendingTitle);
+  pendingTitle = undefined;
   setSparkPalette(null); // 화면이 바뀌면 별가루 색도 기본으로
   const reduce = document.documentElement.classList.contains('reduce-motion');
   const old = root.querySelector<HTMLElement>(':scope > .screen:not(.leaving)');

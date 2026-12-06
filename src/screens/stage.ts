@@ -349,6 +349,12 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     const rep = await judge(grader, typeOf(p), p, work.answer());
     busy = false;
     if (myToken !== token || ended) return;
+    // 예측 선택지: 고른 답이 맞으면 청록빛으로 빛나고, 틀리면 금이 가며 흐려진다
+    const chosen = workEl.querySelector<HTMLElement>('.choice.chosen');
+    if (chosen) {
+      chosen.classList.remove('chosen');
+      chosen.classList.add(rep.passed ? 'right' : 'wrong');
+    }
 
     if (rep.passed) {
       stopTimer();
@@ -480,7 +486,10 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     if (p.choices) {
       workEl.querySelectorAll<HTMLButtonElement>('.choice').forEach((b) =>
         b.addEventListener('click', () => {
+          if (busy) return;
           picked = b.textContent ?? '';
+          workEl.querySelectorAll('.choice.chosen').forEach((c) => c.classList.remove('chosen'));
+          b.classList.add('chosen');
           cast();
         }),
       );

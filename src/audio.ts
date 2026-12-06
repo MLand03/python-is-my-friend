@@ -204,6 +204,12 @@ export const sfx = {
     tone({ freq: up ? 220 : 660, slideTo: up ? 660 : 220, dur: 0.7, gain: 0.06, type: 'triangle', attack: 0.15 });
     noise(0.8, 0.07, up ? 2400 : 900);
   },
+  /** 주문서가 펼쳐지는 소리: 종이 스치는 소리 + 작은 종 */
+  unfurl() {
+    noise(0.28, 0.05, 3200);
+    noise(0.22, 0.04, 5200, 0.08);
+    bell(hz(PENTA[3 + Math.floor(Math.random() * 3)]), 0.12, 0.06);
+  },
 };
 
 // ---------- 배경음: 느린 화음이 바뀌며 가끔 반짝이는 음이 떠오르는 앰비언트 ----------

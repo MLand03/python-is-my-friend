@@ -6,7 +6,7 @@ import { judge, type JudgeReport } from '../grader/grader';
 import { createEditor, markErrorLine } from '../editor';
 import { explainError, friendlyText } from '../grader/explain';
 import { escapeHtml, md } from '../md';
-import { burst, gloom, setSkyHue, hueForChapter } from '../stars';
+import { burst, gloom, setSkyHue, hueForChapter, sparkle } from '../stars';
 import { magicCircle } from '../fx/magicCircle';
 import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
@@ -330,7 +330,12 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     workEl.innerHTML = `<div class="work-title">주문서</div><pre class="code-view">${html}</pre>${castButtons(false)}`;
     const inputs = Array.from(workEl.querySelectorAll<HTMLInputElement>('input.blank'));
     inputs.forEach((inp) => {
-      inp.addEventListener('input', () => (inp.size = Math.max(4, inp.value.length + 1)));
+      inp.addEventListener('input', () => {
+        inp.size = Math.max(4, inp.value.length + 1);
+        const r = inp.getBoundingClientRect();
+        sparkle(r.right - 6, r.top + r.height / 2);
+        sfx.type();
+      });
       inp.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') cast();
       });

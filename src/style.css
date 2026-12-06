@@ -811,3 +811,9 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes floor-in-up { from { opacity: 0; transform: translateY(-60px) scale(0.97); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes floor-in-down { from { opacity: 0; transform: translateY(60px) scale(0.97); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 .reduce-motion .map-screen.floor-up *, .reduce-motion .map-screen.floor-down * { animation: none !important; }
+
+/* ── 타자 별가루 ── */
+.sparkle-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.sparkle-layer .sp { position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px 1px var(--c); animation: sp-fly 0.65s ease-out forwards; }
+.sparkle-layer .sp.star { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); box-shadow: none; }
+@keyframes sp-fly { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }

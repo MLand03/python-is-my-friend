@@ -1,3 +1,5 @@
+import { sparkle } from './stars';
+import { sfx } from './audio';
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
 import { keymap, Decoration, type DecorationSet } from '@codemirror/view';
@@ -60,6 +62,17 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
     EditorState.tabSize.of(4),
     EditorView.contentAttributes.of({ autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }),
   ];
+  if (!opts.readOnly) {
+    // 글자를 칠 때마다 커서에서 별가루가 피어나고 작은 소리가 난다
+    extensions.push(
+      EditorView.updateListener.of((u) => {
+        if (!u.docChanged || !u.transactions.some((tr) => tr.isUserEvent('input') || tr.isUserEvent('delete'))) return;
+        const c = u.view.coordsAtPos(u.state.selection.main.head);
+        if (c) sparkle(c.left, (c.top + c.bottom) / 2);
+        sfx.type();
+      }),
+    );
+  }
   if (opts.readOnly) extensions.push(EditorState.readOnly.of(true), EditorView.editable.of(false));
   if (opts.onSubmit) {
     const submit = opts.onSubmit;

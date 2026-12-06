@@ -764,3 +764,29 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .map-header .toggle span { white-space: nowrap; }
 @media (min-width: 761px) { .map-header .toggle small { display: block; } }
 .map-header .toggle { flex-shrink: 0; }
+
+/* ── 엔딩 ── */
+.ending-screen { position: relative; height: 100%; display: grid; place-items: center; overflow: hidden; text-align: center; padding: 24px; }
+.ending-circle { position: absolute; width: min(90vmin, 760px); aspect-ratio: 1; opacity: 0.35; animation: ending-spin 80s linear infinite; pointer-events: none; }
+.ending-circle svg { width: 100%; height: 100%; }
+@keyframes ending-spin { to { transform: rotate(360deg); } }
+.ending-scroll { position: relative; max-width: 640px; max-height: 100%; overflow-y: auto; padding: 12px; }
+.ending-title { font-size: clamp(30px, 6vw, 52px); color: var(--gold); text-shadow: 0 0 30px rgba(232, 196, 106, 0.6); margin: 8px 0 26px; animation: fade-in 1.2s both; }
+.ending-line, .ending-stats, .ending-rank, .ending-tip, .ending-actions { animation: ending-rise 1.2s both; }
+.ending-line { font-size: clamp(16px, 2.6vw, 20px); line-height: 1.9; color: #e9e4ff; margin: 0; }
+@keyframes ending-rise { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.ending-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 18px; }
+.ending-stats div { background: rgba(20, 16, 48, 0.6); border: 1px solid rgba(232, 196, 106, 0.35); border-radius: 14px; padding: 10px 6px; }
+.ending-stats small { display: block; color: var(--muted); font-size: 12px; }
+.ending-stats b { font-size: 20px; color: var(--gold); }
+.ending-rank { font-size: 18px; }
+.ending-rank b { color: var(--teal); text-shadow: 0 0 12px var(--teal); }
+.ending-skip { position: absolute; top: 16px; right: 16px; }
+.skipped .ending-line, .skipped .ending-stats, .skipped .ending-rank,
+.skipped .ending-tip, .skipped .ending-actions { animation-delay: 0s !important; animation-duration: 0.3s; }
+@media (max-width: 560px) {
+  .ending-stats { grid-template-columns: repeat(2, 1fr); }
+  .ending-line { font-size: 15px; line-height: 1.8; word-break: keep-all; }
+  .ending-title { margin-bottom: 18px; }
+}
+.floor-clear { color: var(--gold); letter-spacing: 0.12em; font-size: 15px; text-shadow: 0 0 14px rgba(232, 196, 106, 0.8); animation: fade-in 1s 1.2s both; }

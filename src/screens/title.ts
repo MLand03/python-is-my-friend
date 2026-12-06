@@ -5,6 +5,7 @@ import { openSettings } from './settings';
 import { showIntro, hasSeen } from './guide';
 import { chapters } from '../content';
 import { progress, chapterStars, defaultChapterIndex } from '../progress';
+import { showEnding } from './ending';
 
 export function showTitle() {
   const total = chapters.reduce((s, c) => s + chapterStars(c), 0);
@@ -25,6 +26,7 @@ export function showTitle() {
         <div class="title-sub">
           <button class="btn btn-ghost" id="guide">📖 안내</button>
           <button class="btn btn-ghost" id="settings">⚙ 설정</button>
+          ${hasSeen('ending') ? '<button class="btn btn-ghost" id="ending">🌟 엔딩</button>' : ''}
         </div>
         <p class="tiny">별빛이 꺼진 탑에서, 코드는 곧 주문이 된다.</p>
       </div>
@@ -35,4 +37,5 @@ export function showTitle() {
   });
   $(el, '#guide').addEventListener('click', () => showIntro());
   $(el, '#settings').addEventListener('click', () => openSettings());
+  el.querySelector('#ending')?.addEventListener('click', () => showEnding(showTitle));
 }

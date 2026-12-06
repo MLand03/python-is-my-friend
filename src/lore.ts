@@ -40,15 +40,15 @@ export const LIBRARY_TIPS = [
 ];
 
 /** 의뢰를 맡기는 서고의 주민들. 문제마다 한 명이 정해져 있다(문제 id로 고른다). */
-export const REQUESTERS: { icon: string; name: string; line: string }[] = [
-  { icon: '🦉', name: '부엉이 사서 오르', line: '책장 사이에서 부엉이가 두루마리를 떨어뜨렸어요.' },
-  { icon: '🧙', name: '늙은 마법사 헤일', line: '"젊은 견습생, 이 주문을 마무리해 주겠나?"' },
-  { icon: '🐈‍⬛', name: '검은 고양이 루나', line: '고양이가 꼬리로 두루마리를 툭 밀어 줍니다.' },
-  { icon: '📚', name: '견습 동기 피오', line: '"이거 나 혼자는 도저히 못 하겠어, 도와줘!"' },
-  { icon: '🌙', name: '달의 기록관 세레나', line: '은빛 잉크로 쓴 의뢰서가 조용히 펼쳐집니다.' },
-  { icon: '🕯', name: '등불지기 모르', line: '"등불이 하나 꺼졌다네. 주문으로 다시 밝혀 주게."' },
-  { icon: '🐉', name: '꼬마 용 키키', line: '작은 용이 불씨를 내뿜으며 의뢰서를 내밉니다.' },
-  { icon: '🔭', name: '별지기 아르노', line: '"오늘 밤 별자리 계산이 맞는지 봐 주게."' },
+export const REQUESTERS: { icon: string; name: string; line: string; thanks: string }[] = [
+  { icon: '🦉', name: '부엉이 사서 오르', line: '책장 사이에서 부엉이가 두루마리를 떨어뜨렸어요.', thanks: '오르가 만족스럽게 깃털을 부풀립니다. "부엉!"' },
+  { icon: '🧙', name: '늙은 마법사 헤일', line: '"젊은 견습생, 이 주문을 마무리해 주겠나?"', thanks: '"훌륭하군. 자네, 소질이 있어."' },
+  { icon: '🐈‍⬛', name: '검은 고양이 루나', line: '고양이가 꼬리로 두루마리를 툭 밀어 줍니다.', thanks: '루나가 골골송을 부르며 발끝에 몸을 비빕니다.' },
+  { icon: '📚', name: '견습 동기 피오', line: '"이거 나 혼자는 도저히 못 하겠어, 도와줘!"', thanks: '"우와, 역시 너야! 고마워!"' },
+  { icon: '🌙', name: '달의 기록관 세레나', line: '은빛 잉크로 쓴 의뢰서가 조용히 펼쳐집니다.', thanks: '세레나가 은빛 잉크로 당신의 이름을 기록합니다.' },
+  { icon: '🕯', name: '등불지기 모르', line: '"등불이 하나 꺼졌다네. 주문으로 다시 밝혀 주게."', thanks: '"보게나, 등불이 다시 켜졌어."' },
+  { icon: '🐉', name: '꼬마 용 키키', line: '작은 용이 불씨를 내뿜으며 의뢰서를 내밉니다.', thanks: '키키가 신이 나서 작은 불꽃을 퐁퐁 터뜨립니다.' },
+  { icon: '🔭', name: '별지기 아르노', line: '"오늘 밤 별자리 계산이 맞는지 봐 주게."', thanks: '"계산이 딱 맞네! 별들이 제자리를 찾았어."' },
 ];
 
 export function requesterFor(id: string) {

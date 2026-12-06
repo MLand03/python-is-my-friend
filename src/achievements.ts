@@ -50,6 +50,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'predict-5', icon: '👁', name: '예언자', desc: '결과 예측 스테이지 5개 클리어', done: () => (stats().byType.predict ?? 0) >= 5 },
   { id: 'full-5', icon: '📖', name: '백지의 주문서', desc: '전체 작성 스테이지 5개 클리어', done: () => (stats().byType.full ?? 0) >= 5 },
   { id: 'practice', icon: '🕯', name: '연습은 배신하지 않는다', desc: '연습 모드로 스테이지 클리어', done: () => stats().practiceClears > 0 },
+  { id: 'friends-all', icon: '🤝', name: '모두의 친구', desc: '서고의 친구 8명을 모두 만나기', done: () => Object.values(stats().helped ?? {}).filter((n) => n > 0).length >= 8 },
+  { id: 'friend-best', icon: '💞', name: '서고의 단짝', desc: '한 의뢰인을 30번 돕기', done: () => Object.values(stats().helped ?? {}).some((n) => n >= 30) },
   { id: 'wish', icon: '🌠', name: '별똥별에 소원을', desc: '하늘을 가르는 별똥별을 붙잡기', done: () => (stats().wishes ?? 0) > 0 },
   { id: 'night-owl', icon: '🦉', name: '올빼미 견습생', desc: '새벽(0~5시)에 스테이지 클리어', done: () => stats().nightOwl > 0 },
   { id: 'floor-1', icon: '🏛', name: '첫 층 정복', desc: '한 층의 모든 별을 깨움', done: () => floorsCleared() >= 1 },
@@ -180,6 +182,7 @@ export function recordHelped(who: { icon: string; name: string; thanks: string }
   const hp = (stats().helped ??= {});
   const n = (hp[who.name] = (hp[who.name] ?? 0) + 1);
   saveProgress();
+  checkAchievements();
   if (n === 10) showToast(who.icon, '친밀도 ♥♥', `${who.name}${wa(who.name)} 더 가까워졌어요`, who.thanks, 'friend-toast');
   if (n === 30) showToast(who.icon, '친밀도 ♥♥♥ · 단짝', `${who.name}${wa(who.name)} 단짝이 되었어요`, '업적 전시실의 서고의 친구들에서 볼 수 있어요.', 'friend-toast');
 }

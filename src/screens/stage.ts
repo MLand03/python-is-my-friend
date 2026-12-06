@@ -12,6 +12,7 @@ import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
 import { introduceType } from './guide';
 import { recordConquered, checkAchievements } from '../achievements';
+import { settings } from '../settings';
 import { sfx, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
 import { mount, $ } from './ui';
 import { showMap } from './map';
@@ -168,9 +169,29 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     el.querySelectorAll('#gauge .slot').forEach((s, i) => s.classList.toggle('filled', i < shadow));
   }
 
+  // 수정구슬: 결과가 한 글자씩 떠오르듯 적힌다 (길어도 0.7초 안에 끝)
+  let typingRaf = 0;
   function log(text: string, cls = '') {
+    cancelAnimationFrame(typingRaf);
     consoleEl.className = cls;
-    consoleEl.textContent = text;
+    const orb = consoleEl.closest('.orb');
+    orb?.classList.toggle('scrying', !cls && text.endsWith('중…'));
+    if (cls && !settings.reduceMotion && text.length > 1) {
+      orb?.classList.remove('reveal');
+      void (orb as HTMLElement | null)?.offsetWidth;
+      orb?.classList.add('reveal');
+      const t0 = performance.now();
+      const dur = Math.min(700, text.length * 7);
+      const step = (t: number) => {
+        const n = Math.ceil(text.length * Math.min(1, (t - t0) / dur));
+        consoleEl.textContent = text.slice(0, n);
+        if (n < text.length) typingRaf = requestAnimationFrame(step);
+      };
+      consoleEl.textContent = '';
+      typingRaf = requestAnimationFrame(step);
+    } else {
+      consoleEl.textContent = text;
+    }
     // 세로 화면에서는 수정구슬이 화면 밖에 있을 수 있어 결과가 나오면 보이게 스크롤
     if (cls && window.innerWidth < 760) {
       const r = consoleEl.getBoundingClientRect();

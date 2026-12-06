@@ -973,3 +973,14 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
   animation: penalty-drift 1.1s ease-out forwards; pointer-events: none; }
 @keyframes penalty-drift { from { opacity: 0; transform: translate(-50%, -6px); } 20% { opacity: 1; } to { opacity: 0; transform: translate(-50%, 16px); } }
 .reduce-motion .hint.new, .reduce-motion .hint.new::after, .reduce-motion .penalty-pop { animation: none; }
+
+/* ---------- 수정구슬: 시전 중엔 구슬이 일렁이고, 결과는 떠오르듯 적힌다 ---------- */
+.orb { position: relative; }
+.orb.scrying { animation: orb-scry 1.1s ease-in-out infinite; }
+@keyframes orb-scry { 50% { box-shadow: inset 0 0 40px rgba(127, 233, 239, 0.22), 0 0 18px rgba(155, 123, 255, 0.35); border-color: rgba(127, 233, 239, 0.5); } }
+.orb.scrying pre { background: linear-gradient(90deg, var(--muted) 30%, #e9fbff 50%, var(--muted) 70%); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 1.4s linear infinite; }
+.orb.reveal::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(ellipse at 30% 0%, rgba(127, 233, 239, 0.25), transparent 60%); animation: orb-reveal 0.9s ease-out forwards; }
+@keyframes orb-reveal { from { opacity: 1; } to { opacity: 0; } }
+.reduce-motion .orb.scrying, .reduce-motion .orb.scrying pre { animation: none; }

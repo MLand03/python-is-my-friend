@@ -11,7 +11,7 @@ import { setBgmFloor, setBgmTension, sfx } from '../audio';
 import { settings } from '../settings';
 import { startRush } from './result';
 import { driftRunes } from '../fx/runeDrift';
-import { moonBadge, moonPhase, moonName } from '../fx/moon';
+import { moonBadge, moonPhase, moonName, daysToFull } from '../fx/moon';
 
 let firstShow = true;
 
@@ -50,6 +50,21 @@ export function showTitle() {
     </div>`);
   // 제목 번짐이 끝나면 마스크를 걷어 낸다 (빛 번짐이 잘리지 않게)
   if (intro) setTimeout(() => el.querySelector('.title-screen')?.classList.remove('intro'), 2800);
+  // 달을 누르면 달빛이 번지고, 오늘 달 이야기가 잠깐 떠오른다
+  const moon = el.querySelector<HTMLElement>('.sky-moon');
+  const moonTalk = () => {
+    if (!moon || moon.querySelector('.moon-say')) return;
+    const n = daysToFull();
+    const say = document.createElement('div');
+    say.className = 'moon-say';
+    say.textContent = n === 0 ? '오늘은 보름! 주문이 가장 잘 듣는 밤이에요.' : `보름달까지 ${n}일 남았어요`;
+    moon.appendChild(say);
+    moon.classList.add('glow');
+    sfx.star(1);
+    setTimeout(() => { say.remove(); moon.classList.remove('glow'); }, 2600);
+  };
+  moon?.addEventListener('click', moonTalk);
+  moon?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moonTalk(); } });
   driftRunes(el.querySelector<HTMLElement>('.title-screen') ?? el, 3200);
   let opening = false;
   $(el, '#start').addEventListener('click', async () => {

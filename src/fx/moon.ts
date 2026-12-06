@@ -34,5 +34,12 @@ export function moonSvg(p: number): string {
 export function moonBadge(at = new Date()): string {
   const p = moonPhase(at);
   const lit = Math.round(((1 - Math.cos(2 * Math.PI * p)) / 2) * 100);
-  return `<div class="sky-moon" title="오늘 밤의 달: ${moonName(p)} (${lit}% 밝음)">${moonSvg(p)}<small>${moonName(p)}</small></div>`;
+  return `<div class="sky-moon" role="button" tabindex="0" aria-label="오늘 밤의 달: ${moonName(p)}" title="오늘 밤의 달: ${moonName(p)} (${lit}% 밝음)">${moonSvg(p)}<small>${moonName(p)}</small></div>`;
+}
+
+/** 다음 보름달까지 남은 날 수 (오늘이 보름 근처면 0) */
+export function daysToFull(at = new Date()): number {
+  const p = moonPhase(at);
+  const d = ((0.5 - p + 1) % 1) * SYNODIC;
+  return d > SYNODIC - 1 ? 0 : Math.round(d);
 }

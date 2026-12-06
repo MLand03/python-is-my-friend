@@ -22,8 +22,17 @@ const astraTheme = EditorView.theme(
     '&': { backgroundColor: 'transparent', fontSize: 'calc(16px * var(--font-scale, 1))', height: '100%' },
     '.cm-scroller': { fontFamily: "'D2Coding', 'JetBrains Mono', Consolas, monospace", lineHeight: '1.6' },
     '.cm-gutters': { backgroundColor: 'transparent', borderRight: '1px solid rgba(232,196,106,0.18)', color: '#6f6a9a' },
-    '.cm-activeLine': { backgroundColor: 'rgba(92,225,230,0.06)' },
-    '.cm-activeLineGutter': { backgroundColor: 'rgba(92,225,230,0.08)', color: '#e8c46a' },
+    '.cm-activeLine': { background: 'linear-gradient(90deg, rgba(92,225,230,0.11), rgba(92,225,230,0.04) 40%, transparent)' },
+    '.cm-activeLineGutter': { backgroundColor: 'rgba(92,225,230,0.08)', color: '#ffe6a0', textShadow: '0 0 6px rgba(232,196,106,0.9)' },
+    // 짝이 맞는 괄호는 금빛 고리로 함께 빛나고, 짝이 없는 괄호는 붉게 떨린다
+    '&.cm-focused .cm-matchingBracket': {
+      backgroundColor: 'rgba(232,196,106,0.16)', color: '#ffe6a0', outline: '1px solid rgba(232,196,106,0.55)',
+      borderRadius: '3px', textShadow: '0 0 6px rgba(232,196,106,0.9)', animation: 'bracket-pop 0.35s ease-out',
+    },
+    '&.cm-focused .cm-nonmatchingBracket': {
+      backgroundColor: 'rgba(255,111,181,0.14)', color: '#ff8cc6', borderRadius: '3px',
+      textShadow: '0 0 6px rgba(255,111,181,0.8)', animation: 'bracket-miss 0.3s ease-out',
+    },
     '.cm-cursor': { borderLeftColor: '#5ce1e6', borderLeftWidth: '2px', boxShadow: '0 0 8px 1px rgba(92,225,230,0.8)' },
     '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: 'rgba(124,92,230,0.35)' },
   },

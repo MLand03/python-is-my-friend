@@ -1164,3 +1164,7 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes charge-sweep { to { transform: translateX(100%); } }
 .reduce-motion .cast-scan, .lite .cast-scan { display: none; }
 .reduce-motion .btn.charging::after { animation: none; opacity: 0.3; transform: none; }
+
+/* ---------- 괄호 짝 빛 ---------- */
+@keyframes bracket-pop { from { outline-color: rgba(255, 240, 200, 1); box-shadow: 0 0 12px rgba(232, 196, 106, 0.9); } to { box-shadow: 0 0 0 rgba(232, 196, 106, 0); } }
+@keyframes bracket-miss { from { background-color: rgba(255, 111, 181, 0.45); } }

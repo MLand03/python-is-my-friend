@@ -1632,3 +1632,20 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(92, 225, 2
   background: radial-gradient(circle at 35% 35%, #fffbe8, #e8c46a 70%); box-shadow: 0 0 8px #e8c46a;
 }
 .setting-row input[type='range']:active::-webkit-slider-thumb { transform: scale(1.25); }
+
+/* 마지막 의뢰 */
+.scroll.last.current { border-color: rgba(255, 214, 120, .8); box-shadow: 0 0 18px rgba(232, 196, 106, .45), inset 0 0 12px rgba(232, 196, 106, .15); }
+.scroll.last.current > span { color: #ffe39a; text-shadow: 0 0 8px rgba(232, 196, 106, .8); }
+.final-call { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 40; }
+.final-call span {
+  font-family: var(--font-title); font-size: clamp(26px, 5vw, 44px); letter-spacing: .2em; color: #ffe9a8;
+  text-shadow: 0 0 18px #e8c46a, 0 0 42px rgba(232, 196, 106, .6);
+  animation: final-call 1.6s ease-out forwards;
+}
+@keyframes final-call {
+  0% { opacity: 0; transform: scale(1.4); filter: blur(8px); letter-spacing: .6em; }
+  25% { opacity: 1; transform: scale(1); filter: none; letter-spacing: .2em; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-20px) scale(.96); }
+}
+.reduce-motion .final-call span { animation: none; opacity: 0; }

@@ -22,6 +22,8 @@ export interface Progress {
   today?: { date: string; stars: number };
   /** 마지막으로 들어간 스테이지 (지도의 책갈피) */
   lastStage?: string;
+  /** 전시실에서 이미 본 업적 id (새로 얻은 것 표시용) */
+  seenTrophies?: string[];
   /** 며칠 연속으로 의뢰를 완수했는지 (서고의 촛불) */
   streak?: { last: string; days: number };
 }

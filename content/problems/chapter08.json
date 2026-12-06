@@ -1,0 +1,556 @@
+{
+  "chapter": 8,
+  "title": "함수",
+  "floorName": "여덟 번째 층: 주문 공방",
+  "stages": [
+    {
+      "id": "8-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "8-1-01",
+          "prompt": "자주 쓰는 주문에 이름을 붙여 **정의**하세요. (출력: `42`)",
+          "code": "___ double(x):\n    return x * 2\nprint(double(21))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "42"
+            }
+          ],
+          "hints": [
+            "함수를 만드는 키워드예요.",
+            "define의 줄임말이에요.",
+            "`def`"
+          ],
+          "solution": "def double(x):\n    return x * 2\nprint(double(21))",
+          "explain": "`def 이름(매개변수):` 아래 들여쓴 블럭이 함수 몸통이다."
+        },
+        {
+          "id": "8-1-02",
+          "prompt": "넓이를 계산해 **돌려주도록** 완성하세요. (출력: `12`)",
+          "code": "def area(w, h):\n    ___ w * h\nprint(area(3, 4))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "12"
+            }
+          ],
+          "hints": [
+            "결과값을 함수 밖으로 내보내는 키워드예요.",
+            "이게 없으면 함수는 `None`을 돌려줘요.",
+            "`return`"
+          ],
+          "solution": "def area(w, h):\n    return w * h\nprint(area(3, 4))",
+          "explain": "`return`을 만나면 함수는 즉시 끝나고 값을 돌려준다."
+        },
+        {
+          "id": "8-1-03",
+          "prompt": "`mark`를 안 넘기면 기본으로 `!`가 붙도록 **기본값**을 정하세요. (출력: `루나!`)",
+          "code": "def greet(name, mark=___):\n    return name + mark\nprint(greet(\"루나\"))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "루나!"
+            }
+          ],
+          "hints": [
+            "매개변수 = 값 으로 기본값을 줘요.",
+            "문자열이니 따옴표.",
+            "`\"!\"`"
+          ],
+          "solution": "def greet(name, mark=\"!\"):\n    return name + mark\nprint(greet(\"루나\"))",
+          "explain": "기본값이 있는 매개변수는 호출할 때 생략할 수 있다."
+        },
+        {
+          "id": "8-1-04",
+          "prompt": "인자 이름을 붙여 순서를 바꿔 넘겨 보세요. 2의 3제곱 `8`이 나와야 합니다.",
+          "code": "def power(base, exp):\n    return base ** exp\nprint(power(exp=3, ___=2))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "8"
+            }
+          ],
+          "hints": [
+            "키워드 인자는 `이름=값`으로 넘겨요.",
+            "남은 매개변수 이름은?",
+            "`base`"
+          ],
+          "solution": "def power(base, exp):\n    return base ** exp\nprint(power(exp=3, base=2))",
+          "explain": "키워드 인자를 쓰면 순서와 상관없이 어떤 값인지 분명해진다."
+        },
+        {
+          "id": "8-1-05",
+          "prompt": "함수 안에서 바깥 변수 `count`를 바꾸려면 선언이 필요합니다. (출력: `2`)",
+          "code": "count = 0\ndef inc():\n    ___ count\n    count += 1\ninc()\ninc()\nprint(count)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "2"
+            }
+          ],
+          "hints": [
+            "바깥(전역) 변수를 쓰겠다고 알리는 키워드예요.",
+            "이게 없으면 `UnboundLocalError`가 나요.",
+            "`global`"
+          ],
+          "solution": "count = 0\ndef inc():\n    global count\n    count += 1\ninc()\ninc()\nprint(count)",
+          "explain": "함수 안에서 대입하는 변수는 지역 변수가 된다. 전역을 바꾸려면 `global`. 다만 남용은 금물."
+        }
+      ]
+    },
+    {
+      "id": "8-2",
+      "type": "predict",
+      "timeLimitSec": 45,
+      "problems": [
+        {
+          "id": "8-2-01",
+          "prompt": "함수 안에서 매개변수를 바꾸면 바깥 변수도 바뀔까요?",
+          "code": "def f(x):\n    x = x + 1\n    return x\na = 5\nf(a)\nprint(a)",
+          "choices": [
+            "5",
+            "6",
+            "None",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "5"
+            }
+          ],
+          "hints": [
+            "`x`는 함수 안의 새 이름이에요.",
+            "돌려받은 값을 `a`에 담지도 않았어요."
+          ],
+          "solution": "5",
+          "explain": "정수를 넘기면 함수 안에서 바꿔도 바깥 변수는 그대로다."
+        },
+        {
+          "id": "8-2-02",
+          "prompt": "출력되는 모든 줄을 적으세요.",
+          "code": "def f():\n    print(\"A\")\nresult = f()\nprint(result)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "A\nNone"
+            }
+          ],
+          "hints": [
+            "`f()`를 부르면 먼저 A가 출력돼요.",
+            "`return`이 없는 함수는 `None`을 돌려줘요."
+          ],
+          "solution": "A\nNone",
+          "explain": "`print`는 보여 줄 뿐, 값을 돌려주는 것은 `return`이다."
+        },
+        {
+          "id": "8-2-03",
+          "prompt": "결과는?",
+          "code": "def f(a, b=2):\n    return a * b\nprint(f(3), f(3, 3))",
+          "choices": [
+            "6 9",
+            "6 6",
+            "9 9",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "6 9"
+            }
+          ],
+          "hints": [
+            "첫 호출은 기본값 2를 써요.",
+            "두 번째는 3을 넘겼어요."
+          ],
+          "solution": "6 9",
+          "explain": "인자를 넘기면 기본값 대신 그 값이 쓰인다."
+        },
+        {
+          "id": "8-2-04",
+          "prompt": "기본값이 리스트일 때의 함정! 결과는?",
+          "code": "def add(x, bag=[]):\n    bag.append(x)\n    return len(bag)\nadd(1)\nprint(add(2))",
+          "choices": [
+            "1",
+            "2",
+            "None",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "2"
+            }
+          ],
+          "hints": [
+            "기본값은 함수를 정의할 때 딱 한 번 만들어져요.",
+            "두 호출이 같은 리스트를 써요."
+          ],
+          "solution": "2",
+          "explain": "변경 가능한 기본값(리스트, 딕셔너리)은 호출 사이에 공유된다. `bag=None`으로 두고 안에서 새로 만들자."
+        },
+        {
+          "id": "8-2-05",
+          "prompt": "결과는?",
+          "code": "x = 10\ndef f():\n    x = 20\nf()\nprint(x)",
+          "choices": [
+            "10",
+            "20",
+            "None",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "10"
+            }
+          ],
+          "hints": [
+            "함수 안의 `x = 20`은 새 지역 변수를 만들어요.",
+            "바깥 `x`는 건드리지 않아요."
+          ],
+          "solution": "10",
+          "explain": "스코프: 함수 안에서 만든 이름은 함수 밖에서 보이지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "8-3",
+      "type": "block",
+      "timeLimitSec": 120,
+      "problems": [
+        {
+          "id": "8-3-01",
+          "prompt": "`clamp(x, lo, hi)`는 x를 lo~hi 범위 안으로 가둡니다. 예: `clamp(15, 0, 10)` → `10`, `clamp(-3, 0, 10)` → `0`",
+          "starter": "def clamp(x, lo, hi):\n    ",
+          "entry": "clamp",
+          "tests": [
+            {
+              "args": [
+                5,
+                0,
+                10
+              ],
+              "expected": 5
+            },
+            {
+              "args": [
+                15,
+                0,
+                10
+              ],
+              "expected": 10
+            },
+            {
+              "args": [
+                -3,
+                0,
+                10
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                0,
+                0,
+                0
+              ],
+              "expected": 0
+            }
+          ],
+          "hints": [
+            "lo보다 작으면 lo, hi보다 크면 hi.",
+            "`max`와 `min`을 겹쳐 쓸 수도 있어요.",
+            "`return max(lo, min(x, hi))`"
+          ],
+          "solution": "def clamp(x, lo, hi):\n    return max(lo, min(x, hi))",
+          "explain": "`max(lo, min(x, hi))`는 범위 제한의 관용구다."
+        },
+        {
+          "id": "8-3-02",
+          "prompt": "`is_palindrome(s)`는 앞뒤로 읽어도 같은 문자열이면 `True`를 돌려줍니다.",
+          "starter": "def is_palindrome(s):\n    ",
+          "entry": "is_palindrome",
+          "tests": [
+            {
+              "args": [
+                "level"
+              ],
+              "expected": true
+            },
+            {
+              "args": [
+                "abc"
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                ""
+              ],
+              "expected": true
+            },
+            {
+              "args": [
+                "기러기"
+              ],
+              "expected": true
+            }
+          ],
+          "hints": [
+            "뒤집은 문자열과 비교하세요.",
+            "`s[::-1]`",
+            "`return s == s[::-1]`"
+          ],
+          "solution": "def is_palindrome(s):\n    return s == s[::-1]",
+          "explain": "비교식을 바로 돌려주면 짧고 읽기 쉽다."
+        },
+        {
+          "id": "8-3-03",
+          "prompt": "`gcd(a, b)`는 두 수의 최대공약수를 돌려줍니다. (유클리드 호제법: `gcd(a, b) = gcd(b, a % b)`, b가 0이면 a)",
+          "starter": "def gcd(a, b):\n    ",
+          "entry": "gcd",
+          "tests": [
+            {
+              "args": [
+                12,
+                18
+              ],
+              "expected": 6
+            },
+            {
+              "args": [
+                7,
+                3
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                10,
+                0
+              ],
+              "expected": 10
+            },
+            {
+              "args": [
+                100,
+                75
+              ],
+              "expected": 25
+            }
+          ],
+          "hints": [
+            "b가 0이 될 때까지 `(a, b)`를 `(b, a % b)`로 바꾸세요.",
+            "`while b:`",
+            "`while b: a, b = b, a % b` / `return a`"
+          ],
+          "solution": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a",
+          "explain": "유클리드 호제법은 코테 단골이다. `math.gcd`도 있다(11장)."
+        },
+        {
+          "id": "8-3-04",
+          "prompt": "별빛 시계 `star_clock(n)`: 3과 5의 배수면 `\"별달\"`, 3의 배수면 `\"별\"`, 5의 배수면 `\"달\"`, 아니면 숫자를 문자열로 돌려줍니다.",
+          "starter": "def star_clock(n):\n    ",
+          "entry": "star_clock",
+          "tests": [
+            {
+              "args": [
+                15
+              ],
+              "expected": "별달"
+            },
+            {
+              "args": [
+                9
+              ],
+              "expected": "별"
+            },
+            {
+              "args": [
+                10
+              ],
+              "expected": "달"
+            },
+            {
+              "args": [
+                7
+              ],
+              "expected": "7"
+            },
+            {
+              "args": [
+                30
+              ],
+              "expected": "별달"
+            }
+          ],
+          "hints": [
+            "가장 까다로운 조건(15의 배수)을 먼저 검사하세요.",
+            "숫자는 `str(n)`으로 바꿔 돌려주세요.",
+            "`if n % 15 == 0: return \"별달\"` …"
+          ],
+          "solution": "def star_clock(n):\n    if n % 15 == 0:\n        return \"별달\"\n    if n % 3 == 0:\n        return \"별\"\n    if n % 5 == 0:\n        return \"달\"\n    return str(n)",
+          "explain": "`return`을 쓰면 `elif` 없이도 위에서부터 걸러 낼 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "8-4",
+      "type": "full",
+      "timeLimitSec": 180,
+      "problems": [
+        {
+          "id": "8-4-01",
+          "prompt": "한 줄에 정수들이 주어집니다. **소수**만 입력 순서대로 공백 구분해 출력하세요. 없으면 `없음`. (소수 판별 함수를 만들어 써 보세요.)\n\n**입력 예**\n```\n1 2 3 4 9 11\n```\n**출력 예**\n```\n2 3 11\n```",
+          "starter": "def is_prime(n):\n    pass\n\n",
+          "tests": [
+            {
+              "stdin": "1 2 3 4 9 11\n",
+              "expected": "2 3 11"
+            },
+            {
+              "stdin": "4 6 8\n",
+              "expected": "없음"
+            },
+            {
+              "stdin": "97 100 0 -7\n",
+              "expected": "97"
+            }
+          ],
+          "hints": [
+            "2보다 작으면 소수가 아니에요.",
+            "2부터 √n까지 나눠 보면 충분해요: `i * i <= n`.",
+            "`out = [x for x in nums if is_prime(x)]`"
+          ],
+          "solution": "def is_prime(n):\n    if n < 2:\n        return False\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 1\n    return True\n\nnums = [int(x) for x in input().split()]\nout = [x for x in nums if is_prime(x)]\nif out:\n    print(*out)\nelse:\n    print(\"없음\")",
+          "explain": "판별을 함수로 빼 두면 본문이 짧아지고 테스트하기 쉬워진다. √n까지만 확인하는 것이 핵심."
+        },
+        {
+          "id": "8-4-02",
+          "prompt": "두 정수가 한 줄에 주어집니다. 첫 줄에 최대공약수, 둘째 줄에 최소공배수를 출력하세요.\n\n**입력 예**\n```\n12 18\n```\n**출력 예**\n```\n6\n36\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "12 18\n",
+              "expected": "6\n36"
+            },
+            {
+              "stdin": "7 3\n",
+              "expected": "1\n21"
+            },
+            {
+              "stdin": "5 5\n",
+              "expected": "5\n5"
+            }
+          ],
+          "hints": [
+            "최대공약수는 유클리드 호제법.",
+            "최소공배수 = a × b ÷ 최대공약수.",
+            "`print(a * b // g)`"
+          ],
+          "solution": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a\n\na, b = [int(x) for x in input().split()]\ng = gcd(a, b)\nprint(g)\nprint(a * b // g)",
+          "explain": "lcm = a*b // gcd. 정수 결과를 위해 `//`를 쓴다."
+        },
+        {
+          "id": "8-4-03",
+          "prompt": "정수 N이 주어지면 1부터 N까지 **별빛 시계** 규칙(3·5의 배수 `별달`, 3의 배수 `별`, 5의 배수 `달`, 나머지는 숫자)으로 한 줄씩 출력하세요.",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "5\n",
+              "expected": "1\n2\n별\n4\n달"
+            },
+            {
+              "stdin": "15\n",
+              "expected": "1\n2\n별\n4\n달\n별\n7\n8\n별\n달\n11\n별\n13\n14\n별달"
+            },
+            {
+              "stdin": "1\n",
+              "expected": "1"
+            }
+          ],
+          "hints": [
+            "8-3의 `star_clock` 함수를 그대로 만들어 쓰세요.",
+            "`for i in range(1, n + 1): print(star_clock(i))`",
+            "함수 + 반복문 조합이에요."
+          ],
+          "solution": "def star_clock(n):\n    if n % 15 == 0:\n        return \"별달\"\n    if n % 3 == 0:\n        return \"별\"\n    if n % 5 == 0:\n        return \"달\"\n    return str(n)\n\nn = int(input())\nfor i in range(1, n + 1):\n    print(star_clock(i))",
+          "explain": "한 번 만든 함수는 여러 번 재사용할 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "8-5",
+      "type": "debug",
+      "timeLimitSec": 110,
+      "problems": [
+        {
+          "id": "8-5-01",
+          "prompt": "제곱을 출력해야 하는데 `None`이 나옵니다. 저주받은 줄을 고치세요. (기대: `25`)",
+          "code": "def square(x):\n    x * x\nprint(square(5))",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "25"
+            }
+          ],
+          "hints": [
+            "계산만 하고 결과를 내보내지 않았어요.",
+            "`return`이 빠졌어요.",
+            "`    return x * x`"
+          ],
+          "solution": "def square(x):\n    return x * x\nprint(square(5))",
+          "explain": "계산식만 적으면 값은 버려진다. 돌려주려면 `return`."
+        },
+        {
+          "id": "8-5-02",
+          "prompt": "합의 두 배를 출력하려는데 `6`이 찍힌 뒤 `TypeError`가 납니다. 저주받은 줄을 고치세요. (기대: `12`만 출력)",
+          "code": "def total(nums):\n    s = 0\n    for n in nums:\n        s += n\n    print(s)\nresult = total([1, 2, 3])\nprint(result * 2)",
+          "bugLines": [
+            5
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "12"
+            }
+          ],
+          "hints": [
+            "`total`은 값을 돌려주지 않고 출력만 해요.",
+            "그래서 `result`는 `None`이에요.",
+            "`    return s`"
+          ],
+          "solution": "def total(nums):\n    s = 0\n    for n in nums:\n        s += n\n    return s\nresult = total([1, 2, 3])\nprint(result * 2)",
+          "explain": "`print` 대신 `return`. 함수 결과를 또 계산에 쓰려면 반드시 돌려줘야 한다."
+        },
+        {
+          "id": "8-5-03",
+          "prompt": "음수가 있는지 검사하는 함수가 첫 원소만 보고 끝납니다. 저주받은 줄을 고치세요.\n\n**기대 출력**\n```\nTrue\nFalse\n```",
+          "code": "def has_negative(nums):\n    for n in nums:\n        if n < 0:\n            return True\n        return False\nprint(has_negative([1, -2]))\nprint(has_negative([3, 4]))",
+          "bugLines": [
+            5
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "True\nFalse"
+            }
+          ],
+          "hints": [
+            "`return False`가 반복문 안에 있어요.",
+            "끝까지 다 본 다음에야 '없다'고 말할 수 있어요.",
+            "5번 줄을 `for`와 같은 깊이로: `    return False`"
+          ],
+          "solution": "def has_negative(nums):\n    for n in nums:\n        if n < 0:\n            return True\n    return False\nprint(has_negative([1, -2]))\nprint(has_negative([3, 4]))",
+          "explain": "'하나라도 있으면 True'는 반복 중에, 'False'는 반복이 끝난 뒤에 돌려준다."
+        }
+      ]
+    }
+  ]
+}

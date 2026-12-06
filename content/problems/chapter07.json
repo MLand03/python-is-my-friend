@@ -1,0 +1,579 @@
+{
+  "chapter": 7,
+  "title": "딕셔너리와 집합",
+  "floorName": "일곱 번째 층: 이름표 붙은 보관함",
+  "stages": [
+    {
+      "id": "7-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "7-1-01",
+          "prompt": "보관함에서 `물약`의 개수를 꺼내 출력하세요. (출력: `3`)",
+          "code": "stock = {\"물약\": 3, \"두루마리\": 5}\nprint(stock[___])",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3"
+            }
+          ],
+          "hints": [
+            "딕셔너리는 번호 대신 키(이름표)로 값을 꺼내요.",
+            "키는 문자열이니 따옴표가 필요해요.",
+            "`\"물약\"`"
+          ],
+          "solution": "stock = {\"물약\": 3, \"두루마리\": 5}\nprint(stock[\"물약\"])",
+          "explain": "`딕셔너리[키]`로 값을 꺼낸다. 키가 없으면 `KeyError`."
+        },
+        {
+          "id": "7-1-02",
+          "prompt": "보관함에 `깃털` 7개를 새로 넣으세요.",
+          "code": "stock = {\"물약\": 3}\nstock[\"깃털\"] ___ 7\nprint(stock)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "{'물약': 3, '깃털': 7}"
+            }
+          ],
+          "hints": [
+            "없는 키에 값을 대입하면 새로 추가돼요.",
+            "대입 연산자예요.",
+            "`=`"
+          ],
+          "solution": "stock = {\"물약\": 3}\nstock[\"깃털\"] = 7\nprint(stock)",
+          "explain": "`d[키] = 값`은 키가 있으면 바꾸고, 없으면 추가한다."
+        },
+        {
+          "id": "7-1-03",
+          "prompt": "보관함에 없는 물건을 찾을 때 오류 대신 `0`이 나오게 하세요.",
+          "code": "stock = {\"물약\": 3}\nprint(stock.___(\"깃털\", 0))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "0"
+            }
+          ],
+          "hints": [
+            "키가 없을 때 기본값을 돌려주는 메서드가 있어요.",
+            "영어로 '얻다'예요.",
+            "`get`"
+          ],
+          "solution": "stock = {\"물약\": 3}\nprint(stock.get(\"깃털\", 0))",
+          "explain": "`d.get(키, 기본값)`은 키가 없어도 오류 없이 기본값을 돌려준다."
+        },
+        {
+          "id": "7-1-04",
+          "prompt": "중복을 없애 **서로 다른 색**이 몇 가지인지 출력하세요. (출력: `3`)",
+          "code": "colors = [\"빨강\", \"파랑\", \"빨강\", \"초록\", \"파랑\"]\nprint(len(___(colors)))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3"
+            }
+          ],
+          "hints": [
+            "중복을 허용하지 않는 자료형이 있어요.",
+            "집합(set)이에요.",
+            "`set`"
+          ],
+          "solution": "colors = [\"빨강\", \"파랑\", \"빨강\", \"초록\", \"파랑\"]\nprint(len(set(colors)))",
+          "explain": "`set(리스트)`는 중복을 제거한다. 서로 다른 값의 개수는 `len(set(x))`."
+        },
+        {
+          "id": "7-1-05",
+          "prompt": "키와 값을 **함께** 꺼내며 반복하세요.",
+          "code": "ages = {\"루나\": 19, \"아르\": 25}\nfor name, age in ages.___():\n    print(name, age)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "루나 19\n아르 25"
+            }
+          ],
+          "hints": [
+            "`(키, 값)` 쌍을 돌려주는 메서드예요.",
+            "키만은 `keys()`, 값만은 `values()`.",
+            "`items`"
+          ],
+          "solution": "ages = {\"루나\": 19, \"아르\": 25}\nfor name, age in ages.items():\n    print(name, age)",
+          "explain": "`for k, v in d.items():`는 딕셔너리 순회의 기본형이다."
+        }
+      ]
+    },
+    {
+      "id": "7-2",
+      "type": "predict",
+      "timeLimitSec": 45,
+      "problems": [
+        {
+          "id": "7-2-01",
+          "prompt": "결과는?",
+          "code": "d = {\"a\": 1, \"b\": 2}\nd[\"a\"] = 10\nprint(d[\"a\"] + d[\"b\"])",
+          "choices": [
+            "3",
+            "11",
+            "12",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "12"
+            }
+          ],
+          "hints": [
+            "이미 있는 키에 대입하면 값이 바뀌어요.",
+            "10 + 2"
+          ],
+          "solution": "12",
+          "explain": "키는 중복될 수 없고, 같은 키에 대입하면 덮어쓴다."
+        },
+        {
+          "id": "7-2-02",
+          "prompt": "`in`은 딕셔너리의 무엇을 확인할까요?",
+          "code": "d = {\"x\": 1}\nprint(\"x\" in d, 1 in d)",
+          "choices": [
+            "True True",
+            "True False",
+            "False True",
+            "False False"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "True False"
+            }
+          ],
+          "hints": [
+            "`in`은 키를 확인해요.",
+            "값을 확인하려면 `in d.values()`."
+          ],
+          "solution": "True False",
+          "explain": "딕셔너리에서 `in`은 키만 검사한다."
+        },
+        {
+          "id": "7-2-03",
+          "prompt": "집합에 이미 있는 값을 또 넣으면?",
+          "code": "s = {1, 2, 3}\ns.add(2)\nprint(len(s))",
+          "choices": [
+            "3",
+            "4",
+            "2",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3"
+            }
+          ],
+          "hints": [
+            "집합은 중복을 허용하지 않아요.",
+            "2는 이미 있어요."
+          ],
+          "solution": "3",
+          "explain": "집합에 이미 있는 원소를 `add`하면 아무 일도 일어나지 않는다."
+        },
+        {
+          "id": "7-2-04",
+          "prompt": "두 집합의 `&` 결과는?",
+          "code": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(a & b)",
+          "choices": [
+            "{2, 3}",
+            "{1, 2, 3, 4}",
+            "{1, 4}",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "{2, 3}"
+            }
+          ],
+          "hints": [
+            "`&`는 '그리고'예요.",
+            "양쪽 모두에 있는 원소만."
+          ],
+          "solution": "{2, 3}",
+          "explain": "`&` 교집합, `|` 합집합, `-` 차집합, `^` 대칭차."
+        },
+        {
+          "id": "7-2-05",
+          "prompt": "빈 보관함에서 꺼내면?",
+          "code": "d = {}\nprint(d[\"key\"])",
+          "choices": [
+            "None",
+            "0",
+            "\"\"",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "에러"
+            }
+          ],
+          "hints": [
+            "없는 키를 `[]`로 꺼내면?",
+            "`KeyError`가 나요."
+          ],
+          "solution": "에러",
+          "explain": "없는 키는 `KeyError`. 안전하게 꺼내려면 `get`."
+        },
+        {
+          "id": "7-2-06",
+          "prompt": "출력되는 모든 줄을 적으세요.",
+          "code": "d = {\"b\": 2, \"a\": 1}\nfor k in sorted(d):\n    print(k, d[k])",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "a 1\nb 2"
+            }
+          ],
+          "hints": [
+            "`sorted(d)`는 키를 정렬한 리스트예요.",
+            "a가 b보다 앞이에요."
+          ],
+          "solution": "a 1\nb 2",
+          "explain": "딕셔너리는 넣은 순서를 기억한다. 키 순서로 보려면 `sorted(d)`."
+        }
+      ]
+    },
+    {
+      "id": "7-3",
+      "type": "block",
+      "timeLimitSec": 120,
+      "problems": [
+        {
+          "id": "7-3-01",
+          "prompt": "`count_words(words)`는 단어 리스트에서 각 단어가 몇 번 나오는지 딕셔너리로 돌려줍니다. 예: `[\"별\", \"달\", \"별\"]` → `{\"별\": 2, \"달\": 1}`",
+          "starter": "def count_words(words):\n    ",
+          "entry": "count_words",
+          "tests": [
+            {
+              "args": [
+                [
+                  "별",
+                  "달",
+                  "별"
+                ]
+              ],
+              "expected": {
+                "별": 2,
+                "달": 1
+              }
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": {}
+            },
+            {
+              "args": [
+                [
+                  "a",
+                  "a",
+                  "a"
+                ]
+              ],
+              "expected": {
+                "a": 3
+              }
+            }
+          ],
+          "hints": [
+            "빈 딕셔너리에서 시작하세요.",
+            "`d[w] = d.get(w, 0) + 1`",
+            "`d = {}` / `for w in words: d[w] = d.get(w, 0) + 1` / `return d`"
+          ],
+          "solution": "def count_words(words):\n    d = {}\n    for w in words:\n        d[w] = d.get(w, 0) + 1\n    return d",
+          "explain": "개수 세기는 `get(키, 0) + 1` 패턴. `collections.Counter`(11장)로도 가능하다."
+        },
+        {
+          "id": "7-3-02",
+          "prompt": "`invert(d)`는 키와 값을 뒤바꾼 새 딕셔너리를 돌려줍니다. (값은 모두 다름) 예: `{\"불\": \"fire\"}` → `{\"fire\": \"불\"}`",
+          "starter": "def invert(d):\n    ",
+          "entry": "invert",
+          "tests": [
+            {
+              "args": [
+                {
+                  "불": "fire",
+                  "물": "water"
+                }
+              ],
+              "expected": {
+                "fire": "불",
+                "water": "물"
+              }
+            },
+            {
+              "args": [
+                {}
+              ],
+              "expected": {}
+            }
+          ],
+          "hints": [
+            "`items()`로 키와 값을 함께 꺼내세요.",
+            "새 딕셔너리에 `값: 키`로 넣으세요.",
+            "`return {v: k for k, v in d.items()}`"
+          ],
+          "solution": "def invert(d):\n    out = {}\n    for k, v in d.items():\n        out[v] = k\n    return out",
+          "explain": "딕셔너리 컴프리헨션 `{v: k for k, v in d.items()}`로 한 줄에 쓸 수도 있다."
+        },
+        {
+          "id": "7-3-03",
+          "prompt": "`unique_sorted(nums)`는 중복을 없애고 오름차순으로 정렬한 리스트를 돌려줍니다.",
+          "starter": "def unique_sorted(nums):\n    ",
+          "entry": "unique_sorted",
+          "tests": [
+            {
+              "args": [
+                [
+                  3,
+                  1,
+                  3,
+                  2,
+                  1
+                ]
+              ],
+              "expected": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": []
+            },
+            {
+              "args": [
+                [
+                  5,
+                  5
+                ]
+              ],
+              "expected": [
+                5
+              ]
+            }
+          ],
+          "hints": [
+            "중복 제거는 `set`.",
+            "`sorted()`는 집합도 받아서 리스트로 돌려줘요.",
+            "`return sorted(set(nums))`"
+          ],
+          "solution": "def unique_sorted(nums):\n    return sorted(set(nums))",
+          "explain": "집합은 순서가 없으므로 순서가 필요하면 `sorted`로 리스트를 만든다."
+        },
+        {
+          "id": "7-3-04",
+          "prompt": "`first_repeat(s)`는 문자열을 앞에서부터 읽을 때 **처음으로 두 번째 등장하는** 글자를 돌려줍니다. 없으면 `None`. 예: `\"abcb\"` → `\"b\"`",
+          "starter": "def first_repeat(s):\n    ",
+          "entry": "first_repeat",
+          "tests": [
+            {
+              "args": [
+                "abca"
+              ],
+              "expected": "a"
+            },
+            {
+              "args": [
+                "abcb"
+              ],
+              "expected": "b"
+            },
+            {
+              "args": [
+                "abc"
+              ],
+              "expected": null
+            },
+            {
+              "args": [
+                "abba"
+              ],
+              "expected": "b"
+            }
+          ],
+          "hints": [
+            "지금까지 본 글자를 집합에 기억하세요.",
+            "이미 본 글자를 또 만나면 바로 돌려주세요.",
+            "`seen = set()` / `for c in s: if c in seen: return c` / `seen.add(c)` / `return None`"
+          ],
+          "solution": "def first_repeat(s):\n    seen = set()\n    for c in s:\n        if c in seen:\n            return c\n        seen.add(c)\n    return None",
+          "explain": "집합의 `in`은 리스트보다 훨씬 빠르다. '이미 봤나?' 확인에 집합을 쓰자."
+        }
+      ]
+    },
+    {
+      "id": "7-4",
+      "type": "full",
+      "timeLimitSec": 180,
+      "problems": [
+        {
+          "id": "7-4-01",
+          "prompt": "한 줄에 주문어들이 공백으로 주어집니다. **처음 나온 순서대로** 각 주문어와 등장 횟수를 출력하세요.\n\n**입력 예**\n```\n불 물 불 흙 물 불\n```\n**출력 예**\n```\n불 3\n물 2\n흙 1\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "불 물 불 흙 물 불\n",
+              "expected": "불 3\n물 2\n흙 1"
+            },
+            {
+              "stdin": "a\n",
+              "expected": "a 1"
+            },
+            {
+              "stdin": "x y z\n",
+              "expected": "x 1\ny 1\nz 1"
+            }
+          ],
+          "hints": [
+            "딕셔너리는 넣은 순서를 기억해요.",
+            "세기: `d[w] = d.get(w, 0) + 1`",
+            "`for w, c in d.items(): print(w, c)`"
+          ],
+          "solution": "d = {}\nfor w in input().split():\n    d[w] = d.get(w, 0) + 1\nfor w, c in d.items():\n    print(w, c)",
+          "explain": "파이썬 3.7부터 딕셔너리는 삽입 순서를 보장한다."
+        },
+        {
+          "id": "7-4-02",
+          "prompt": "두 줄에 정수 목록이 하나씩 주어집니다. 양쪽에 모두 있는 수를 오름차순으로 공백 구분해 출력하세요. 없으면 `없음`.\n\n**입력 예**\n```\n1 5 3 7\n7 2 3\n```\n**출력 예**\n```\n3 7\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "1 5 3 7\n7 2 3\n",
+              "expected": "3 7"
+            },
+            {
+              "stdin": "1 2\n3 4\n",
+              "expected": "없음"
+            },
+            {
+              "stdin": "5 5 5\n5\n",
+              "expected": "5"
+            }
+          ],
+          "hints": [
+            "두 줄을 각각 집합으로 만드세요.",
+            "교집합 `&` 후 `sorted`.",
+            "`common = sorted(a & b)` / 비었으면 `없음`, 아니면 `print(*common)`"
+          ],
+          "solution": "a = set(int(x) for x in input().split())\nb = set(int(x) for x in input().split())\ncommon = sorted(a & b)\nif common:\n    print(*common)\nelse:\n    print(\"없음\")",
+          "explain": "집합 연산은 '공통', '차이' 문제를 한 줄로 해결한다. 정수로 바꿔야 정렬 순서가 맞다."
+        },
+        {
+          "id": "7-4-03",
+          "prompt": "첫 줄에 N, 다음 N줄에 `이름 점수`가 주어집니다. 점수가 가장 높은 견습생의 이름을 출력하세요. (동점이면 먼저 나온 사람)\n\n**입력 예**\n```\n3\n루나 80\n아르 95\n세린 90\n```\n**출력 예**\n```\n아르\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "3\n루나 80\n아르 95\n세린 90\n",
+              "expected": "아르"
+            },
+            {
+              "stdin": "2\n가 50\n나 50\n",
+              "expected": "가"
+            },
+            {
+              "stdin": "1\n솔 0\n",
+              "expected": "솔"
+            }
+          ],
+          "hints": [
+            "딕셔너리에 `이름: 점수`로 담거나, 최고 점수를 들고 다니세요.",
+            "동점일 때 바꾸지 않으려면 `>`를 쓰세요.",
+            "`best_name, best = None, -1` / `if s > best: ...`"
+          ],
+          "solution": "n = int(input())\nbest_name, best = None, -1\nfor _ in range(n):\n    name, score = input().split()\n    score = int(score)\n    if score > best:\n        best_name, best = name, score\nprint(best_name)",
+          "explain": "`max(d, key=d.get)`도 가능하다(9장). 동점 처리 규칙을 항상 확인하자."
+        }
+      ]
+    },
+    {
+      "id": "7-5",
+      "type": "debug",
+      "timeLimitSec": 110,
+      "problems": [
+        {
+          "id": "7-5-01",
+          "prompt": "보관함에 없는 물건을 찾으면 `0`이 나와야 하는데 `KeyError`가 납니다. 저주받은 줄을 고치세요.",
+          "code": "stock = {\"물약\": 3}\nprint(stock[\"깃털\"])",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "0"
+            }
+          ],
+          "hints": [
+            "`[]`로 없는 키를 꺼내면 오류예요.",
+            "기본값을 주는 메서드를 쓰세요.",
+            "`print(stock.get(\"깃털\", 0))`"
+          ],
+          "solution": "stock = {\"물약\": 3}\nprint(stock.get(\"깃털\", 0))",
+          "explain": "키가 없을 수 있다면 `get`."
+        },
+        {
+          "id": "7-5-02",
+          "prompt": "`별`이 몇 번 나왔는지 세는데 항상 `1`이 나옵니다. 저주받은 줄을 고치세요.",
+          "code": "words = input().split()\ncount = {}\nfor w in words:\n    count[w] = 1\nprint(count[\"별\"])",
+          "bugLines": [
+            4
+          ],
+          "tests": [
+            {
+              "stdin": "별 달 별\n",
+              "expected": "2"
+            },
+            {
+              "stdin": "별\n",
+              "expected": "1"
+            },
+            {
+              "stdin": "달 별 별 별\n",
+              "expected": "3"
+            }
+          ],
+          "hints": [
+            "매번 1로 덮어쓰고 있어요.",
+            "원래 값에 1을 더해야 해요.",
+            "`count[w] = count.get(w, 0) + 1`"
+          ],
+          "solution": "words = input().split()\ncount = {}\nfor w in words:\n    count[w] = count.get(w, 0) + 1\nprint(count[\"별\"])",
+          "explain": "누적은 '이전 값 + 1'. 대입만 하면 덮어쓰기다."
+        },
+        {
+          "id": "7-5-03",
+          "prompt": "집합에 값을 넣으려는데 `AttributeError`가 납니다. 저주받은 줄을 고치세요. (기대: `1`)",
+          "code": "s = set()\ns.append(3)\nprint(len(s))",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "1"
+            }
+          ],
+          "hints": [
+            "집합에는 순서가 없어서 '끝에 붙이기'가 없어요.",
+            "집합에 넣는 메서드는 `add`.",
+            "`s.add(3)`"
+          ],
+          "solution": "s = set()\ns.add(3)\nprint(len(s))",
+          "explain": "리스트는 `append`, 집합은 `add`. `AttributeError`는 그 객체에 없는 메서드를 불렀다는 뜻."
+        }
+      ]
+    }
+  ]
+}

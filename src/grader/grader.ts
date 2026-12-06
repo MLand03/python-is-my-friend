@@ -96,6 +96,20 @@ export function normalize(text: string): string {
     .trim();
 }
 
+/** 딕셔너리 키 순서가 달라도 같은 값으로 본다 (예: {a:1,b:2} == {b:2,a:1}). */
+export function canon(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canon);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.keys(value as Record<string, unknown>)
+        .sort()
+        .map((k) => [k, canon((value as Record<string, unknown>)[k])]),
+    );
+  return value;
+}
+
+export const sameValue = (a: unknown, b: unknown) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+
 function show(value: unknown): string {
   return typeof value === 'string' ? JSON.stringify(value) : JSON.stringify(value);
 }
@@ -112,7 +126,7 @@ export async function judge(grader: Grader, type: StageType, problem: Problem, a
   for (const test of problem.tests) {
     if (type === 'block') {
       const r = await grader.run({ code: answer, entry: problem.entry, args: test.args ?? [] });
-      const passed = !r.error && JSON.stringify(r.result) === JSON.stringify(test.expected);
+      const passed = !r.error && sameValue(r.result, test.expected);
       cases.push({
         passed,
         expected: show(test.expected),

@@ -34,13 +34,22 @@ function run(code, stdin = '', entry = null, args = []) {
   return { stdout: r.stdout, error: r.error, result: JSON.parse(r.result) };
 }
 
+// 게임 채점기(src/grader/grader.ts)와 같은 규칙: 딕셔너리 키 순서는 무시
+const canon = (v) =>
+  Array.isArray(v)
+    ? v.map(canon)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])]))
+      : v;
+const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+
 /** 코드가 문제의 모든 테스트를 통과하는지. 실패한 첫 이유를 돌려준다(통과면 null). */
 function check(type, p, code) {
   for (const [i, t] of p.tests.entries()) {
     if (type === 'block') {
       const r = run(code, '', p.entry, t.args ?? []);
       if (r.error) return `테스트 ${i + 1} 오류: ${r.error.split('\n').pop()}`;
-      if (JSON.stringify(r.result) !== JSON.stringify(t.expected))
+      if (!same(r.result, t.expected))
         return `테스트 ${i + 1} 반환값 ${JSON.stringify(r.result)} ≠ 기대 ${JSON.stringify(t.expected)}`;
     } else {
       const r = run(code, t.stdin ?? '');

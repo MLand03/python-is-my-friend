@@ -218,6 +218,7 @@ export function showMap(chapterIndex?: number) {
   mapKeys(el, chapter, prevOpen, nextOpen);
   starPeek(el, chapter);
   rollTotal(el, total);
+  ambience(el);
 
   // 새로 깨어난 별: 선이 이어지고 별이 불붙듯 켜진다
   if (freshNodes.length) {
@@ -420,4 +421,16 @@ function rollTotal(el: HTMLElement, total: number) {
     else setTimeout(() => box.classList.remove('tick'), 400);
   };
   setTimeout(step, 700);
+}
+
+/** 지도에 머무는 동안 8~20초마다 서고의 먼 기척이 들린다 */
+let ambienceTimer = 0;
+function ambience(el: HTMLElement) {
+  clearTimeout(ambienceTimer);
+  const tick = () => {
+    if (!el.isConnected) return;
+    if (!document.hidden) sfx.ambient();
+    ambienceTimer = window.setTimeout(tick, 8000 + Math.random() * 12000);
+  };
+  ambienceTimer = window.setTimeout(tick, 5000 + Math.random() * 6000);
 }

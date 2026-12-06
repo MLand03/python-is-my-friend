@@ -227,6 +227,25 @@ export const sfx = {
     bell(hz(12), 0, 0.09);
     tone({ freq: 1568, dur: 0.12, gain: 0.03, type: 'triangle', delay: 0.04 });
   },
+  /** 서고의 먼 기척: 아주 작게, 멀리서 들리는 듯 (지도 화면 배경) */
+  ambient() {
+    const k = Math.floor(Math.random() * 4);
+    if (k === 0) {
+      // 먼 부엉이
+      tone({ freq: 330, slideTo: 311, dur: 0.3, gain: 0.018, attack: 0.08 });
+      tone({ freq: 311, slideTo: 277, dur: 0.5, gain: 0.018, attack: 0.08, delay: 0.42 });
+    } else if (k === 1) {
+      // 책장 넘기는 소리
+      noise(0.16, 0.02, 3800);
+      noise(0.12, 0.015, 5000, 0.14);
+    } else if (k === 2) {
+      // 바람에 울리는 풍경
+      [0, 4, 9].forEach((st, i) => bell(hz(st + 12), i * 0.18 + Math.random() * 0.05, 0.012));
+    } else {
+      // 촛불 일렁임
+      noise(0.5, 0.01, 700);
+    }
+  },
   /** 마지막 의뢰: 낮은 북 울림 + 올라가는 세 종 */
   finalCall() {
     tone({ freq: 110, slideTo: 82, dur: 0.6, gain: 0.09, type: 'triangle', attack: 0.01 });

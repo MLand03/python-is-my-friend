@@ -1168,3 +1168,34 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 /* ---------- 괄호 짝 빛 ---------- */
 @keyframes bracket-pop { from { outline-color: rgba(255, 240, 200, 1); box-shadow: 0 0 12px rgba(232, 196, 106, 0.9); } to { box-shadow: 0 0 0 rgba(232, 196, 106, 0); } }
 @keyframes bracket-miss { from { background-color: rgba(255, 111, 181, 0.45); } }
+
+/* ---------- 별 미리보기 카드 ---------- */
+.star-peek {
+  position: absolute; z-index: 5; width: 230px; padding: 12px 14px;
+  border-radius: 12px; pointer-events: none;
+  background: linear-gradient(160deg, rgba(30, 22, 64, 0.94), rgba(14, 12, 38, 0.94));
+  border: 1px solid rgba(232, 196, 106, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(124, 92, 230, 0.25);
+  transform: translate(-50%, -100%) translateY(6px) scale(0.96); opacity: 0;
+  transition: opacity 0.18s, transform 0.22s cubic-bezier(.2,.8,.2,1);
+  font-size: 13px; color: var(--text);
+}
+.star-peek.below { transform: translate(-50%, 0) translateY(-6px) scale(0.96); }
+.star-peek.on { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+.star-peek.below.on { transform: translate(-50%, 0) scale(1); }
+.star-peek::after {
+  content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px;
+  background: rgba(14, 12, 38, 0.94); border-right: 1px solid rgba(232, 196, 106, 0.35); border-bottom: 1px solid rgba(232, 196, 106, 0.35);
+  transform: translateX(-50%) rotate(45deg);
+}
+.star-peek.below::after { bottom: auto; top: -6px; transform: translateX(-50%) rotate(225deg); }
+.star-peek .pk-head { font-size: 14px; color: var(--gold); margin-bottom: 4px; }
+.star-peek .pk-head b { color: #fff0c2; text-shadow: 0 0 8px rgba(232, 196, 106, 0.7); }
+.star-peek p { margin: 0 0 8px; color: var(--muted); line-height: 1.45; }
+.star-peek .pk-meta { display: flex; gap: 10px; font-size: 12px; color: var(--teal); }
+.star-peek .pk-best { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(232, 196, 106, 0.2); display: flex; justify-content: space-between; }
+.star-peek .pk-stars { color: var(--gold); letter-spacing: 2px; text-shadow: 0 0 6px rgba(232, 196, 106, 0.6); }
+.star-peek .pk-stars i { font-style: normal; color: rgba(163, 159, 200, 0.3); text-shadow: none; }
+.star-peek.locked { border-color: rgba(163, 159, 200, 0.25); }
+.star-peek.locked .pk-head { color: var(--muted); }
+.reduce-motion .star-peek { transition: opacity 0.1s; }

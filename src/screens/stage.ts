@@ -781,8 +781,10 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       b.addEventListener('pointerdown', (e) => e.preventDefault());
       b.addEventListener('click', () => {
         const k = b.dataset.k === '⇥' ? '    ' : b.dataset.k ?? '';
-        view.dispatch(view.state.replaceSelection(k));
+        // 타자와 똑같이 취급해 별가루·소리·룬이 함께 피어나게 한다
+        view.dispatch({ ...view.state.replaceSelection(k), userEvent: 'input.type', scrollIntoView: true });
         view.focus();
+        flyGlyph(b, view);
       });
     });
     bindButtons();
@@ -1136,3 +1138,30 @@ const AURA: Record<string, [string, string]> = {
 
 const BACK_SHORT = ['어, 돌아오셨네요!', '기다리고 있었어요.', '잠깐 별 보고 오셨나요?', '자, 이어서 해 볼까요?'];
 const BACK_LONG = ['오래 기다렸어요… 그래도 와 주셨군요!', '촛불이 거의 꺼질 뻔했어요.', '다시 와 줘서 고마워요. 천천히 해요.', '잠든 줄 알았어요! 이어서 가요.'];
+
+// ---------- 기호 막대: 누른 기호가 빛 글자가 되어 커서로 날아간다 ----------
+function flyGlyph(from: HTMLElement, view: EditorView) {
+  if (document.documentElement.classList.contains('reduce-motion') || document.documentElement.classList.contains('lite')) return;
+  const c = view.coordsAtPos(view.state.selection.main.head);
+  if (!c) return;
+  const r = from.getBoundingClientRect();
+  const g = document.createElement('div');
+  g.className = 'key-fly';
+  g.setAttribute('aria-hidden', 'true');
+  g.textContent = from.textContent ?? '';
+  g.style.left = `${r.left + r.width / 2}px`;
+  g.style.top = `${r.top + r.height / 2}px`;
+  document.body.appendChild(g);
+  const dx = c.left - (r.left + r.width / 2);
+  const dy = (c.top + c.bottom) / 2 - (r.top + r.height / 2);
+  const a = g.animate(
+    [
+      { transform: 'translate(-50%, -50%) scale(1.4)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${dy * 0.5 - 30}px)) scale(1.1)`, opacity: 1, offset: 0.5 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.5)`, opacity: 0 },
+    ],
+    { duration: 380, easing: 'cubic-bezier(.4,0,.6,1)' },
+  );
+  a.onfinish = () => g.remove();
+  setTimeout(() => g.remove(), 600);
+}

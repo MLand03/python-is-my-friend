@@ -12,7 +12,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
 import { introduceType } from './guide';
-import { recordConquered, checkAchievements, recordHelped } from '../achievements';
+import { recordConquered, checkAchievements, recordHelped, stats } from '../achievements';
 import { settings } from '../settings';
 import { sfx, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
 import { mount, $ } from './ui';
@@ -290,12 +290,12 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     ic.classList.add(kind);
   }
   /** 의뢰인 옆에 잠깐 말풍선이 떠오른다 (수정구슬 기록은 건드리지 않음) */
-  function sayRequester(text: string) {
+  function sayRequester(text: string, cls = '') {
     const ic = el.querySelector<HTMLElement>('.requester .rq-icon');
     if (!ic) return;
     document.querySelector('.rq-say')?.remove();
     const b = document.createElement('div');
-    b.className = 'rq-say';
+    b.className = `rq-say ${cls}`.trim();
     b.textContent = text;
     // 의뢰문 칸은 넘치는 부분을 가리므로 body에 띄우고, 아이콘 위치를 따라 놓는다
     const r = ic.getBoundingClientRect();
@@ -926,8 +926,15 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     hintBtn.textContent = `힌트 1 보기 (-${HINT_PENALTY[1]}점)`;
     workEl.classList.remove('cast-success', 'shake');
     const who = requesterFor(p.id);
-    promptEl.innerHTML = `<div class="requester"><span class="rq-icon" aria-hidden="true">${who.icon}</span><span class="rq-name">${escapeHtml(who.name)}의 의뢰</span></div>${md(p.prompt)}`;
+    promptEl.innerHTML = `<div class="requester"><button class="rq-icon" type="button" data-silent="1" title="${escapeHtml(who.name)}" aria-label="${escapeHtml(who.name)} 친밀도 보기">${who.icon}</button><span class="rq-name">${escapeHtml(who.name)}의 의뢰</span></div>${md(p.prompt)}`;
     log(`${requesterLine(p.id)}\n준비되면 시전하세요.`);
+    promptEl.querySelector('.rq-icon')?.addEventListener('click', () => {
+      const n = stats().helped?.[who.name] ?? 0;
+      const hearts = n >= 30 ? '♥♥♥' : n >= 10 ? '♥♥' : n >= 1 ? '♥' : '♡';
+      sayRequester(`${who.icon} ${who.name} ${hearts} · ${n ? `도운 의뢰 ${n}번` : '처음 만났어요'}`, 'friendly');
+      reactRequester('glad');
+      sfx.voice(who.icon);
+    });
     $(el, '#type-label').textContent = TYPE_LABEL[typeOf(p)];
     $(el, '#guide').innerHTML = TYPE_GUIDE[typeOf(p)];
     switch (typeOf(p)) {

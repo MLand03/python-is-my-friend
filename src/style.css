@@ -1211,3 +1211,18 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes qa-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
 @keyframes qa-sand { 0%, 40% { transform: rotate(0); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
 @keyframes fade-out { to { opacity: 0; } }
+
+/* ---------- 지도: 이어진 별 사이를 오가는 빛의 흐름 ---------- */
+.constellation line.current {
+  stroke: #fff4cf; stroke-width: 0.6; stroke-linecap: round;
+  stroke-dasharray: 0.06 0.94; stroke-dashoffset: 1.06; opacity: 0;
+  filter: drop-shadow(0 0 1px #ffe6a0) drop-shadow(0 0 2px #e8c46a);
+  animation: line-current 3.2s ease-in-out infinite;
+}
+@keyframes line-current {
+  0% { stroke-dashoffset: 1.06; opacity: 0; }
+  10% { opacity: 1; }
+  60% { stroke-dashoffset: 0; opacity: 1; }
+  70%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.reduce-motion .constellation line.current, .lite .constellation line.current { display: none; }

@@ -84,7 +84,11 @@ export function showMap(chapterIndex?: number) {
       const [x1, y1] = POINTS[i];
       const [x2, y2] = POINTS[i + 1];
       const lit = (progress.stars[stages[i].id] ?? 0) > 0;
-      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${lit ? 'lit' : ''}" style="animation-delay:${i * 0.25}s" pathLength="1" />`;
+      // 이어진 별 사이로는 빛의 흐름이 천천히 오간다
+      const current = lit && (progress.stars[stages[i + 1].id] ?? 0) > 0
+        ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="current" style="animation-delay:${1 + i * 0.7}s" pathLength="1" />`
+        : '';
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${lit ? 'lit' : ''}" style="animation-delay:${i * 0.25}s" pathLength="1" />${current}`;
     })
     .join('');
 
@@ -204,7 +208,7 @@ export function showMap(chapterIndex?: number) {
 
   // 새로 깨어난 별: 선이 이어지고 별이 불붙듯 켜진다
   if (freshNodes.length) {
-    const svgLines = el.querySelectorAll<SVGLineElement>('.constellation line');
+    const svgLines = el.querySelectorAll<SVGLineElement>('.constellation line:not(.current)');
     freshNodes.forEach((i, k) => {
       const node = el.querySelector<HTMLElement>(`.star-node[data-i="${i}"]`);
       if (i > 0 && node?.classList.contains('just-opened')) svgLines[i - 1]?.classList.add('fresh');

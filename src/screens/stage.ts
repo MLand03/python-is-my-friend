@@ -7,7 +7,7 @@ import { createEditor, markErrorLine } from '../editor';
 import { explainError, friendlyText } from '../grader/explain';
 import { escapeHtml, md } from '../md';
 import { highlightLines, highlightPython } from '../highlight';
-import { burst, gloom, setSkyHue, hueForChapter, sparkle, flyOrbs, manaPulse, manaLevel } from '../stars';
+import { burst, gloom, setSkyHue, hueForChapter, sparkle, flyOrbs, manaPulse, manaLevel, setSparkPalette } from '../stars';
 import { magicCircle } from '../fx/magicCircle';
 import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
@@ -948,6 +948,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       aura.style.setProperty('--c1', c1);
       aura.style.setProperty('--c2', c2);
     }
+    setSparkPalette(AURA[who.icon] ?? null);
     promptEl.innerHTML = `<div class="requester"><button class="rq-icon" type="button" data-silent="1" title="${escapeHtml(who.name)}" aria-label="${escapeHtml(who.name)} 친밀도 보기">${who.icon}</button><span class="rq-name">${escapeHtml(who.name)}의 의뢰</span></div>${md(p.prompt)}`;
     log(`${requesterLine(p.id)}\n준비되면 시전하세요.`);
     // 처음 만나는 의뢰인이면 소개 말풍선

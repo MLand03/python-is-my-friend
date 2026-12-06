@@ -431,6 +431,12 @@ function layer(): HTMLElement {
   return sparkleLayer;
 }
 
+/** 지금 의뢰인의 빛깔: 타자 별가루가 이 두 색으로 피어난다 (null이면 기본 금빛·청록) */
+let sparkPalette: [string, string] | null = null;
+export function setSparkPalette(p: [string, string] | null) {
+  sparkPalette = p;
+}
+
 export function sparkle(x: number, y: number) {
   if (settings.reduceMotion) return;
   const host = layer();
@@ -442,7 +448,7 @@ export function sparkle(x: number, y: number) {
     d.style.top = `${y}px`;
     d.style.setProperty('--dx', `${(Math.random() - 0.5) * 34}px`);
     d.style.setProperty('--dy', `${-10 - Math.random() * 26}px`);
-    d.style.setProperty('--c', gold ? '#f3d27a' : '#7fe9ef');
+    d.style.setProperty('--c', sparkPalette ? sparkPalette[gold ? 0 : 1] : gold ? '#f3d27a' : '#7fe9ef');
     host.appendChild(d);
     setTimeout(() => d.remove(), 700);
   }

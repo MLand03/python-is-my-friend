@@ -6,7 +6,7 @@ import { judge, type JudgeReport } from '../grader/grader';
 import { createEditor, markErrorLine } from '../editor';
 import { explainError, friendlyText } from '../grader/explain';
 import { escapeHtml, md } from '../md';
-import { burst, gloom, setSkyHue, hueForChapter, sparkle } from '../stars';
+import { burst, gloom, setSkyHue, hueForChapter, sparkle, flyOrbs } from '../stars';
 import { magicCircle } from '../fx/magicCircle';
 import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
@@ -303,6 +303,22 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       workEl.appendChild(fx);
       const r = workEl.getBoundingClientRect();
       setTimeout(() => burst(r.left + r.width / 2, r.top + r.height / 2, 120), 450);
+      // 주문의 빛이 구슬이 되어 의뢰 두루마리로 날아가 봉인한다
+      const doneIdx = idx;
+      const scrollEl = railEl.children[doneIdx] as HTMLElement | undefined;
+      if (scrollEl) {
+        const t = scrollEl.getBoundingClientRect();
+        const target = { x: t.left + t.width / 2, y: Math.max(16, t.top + t.height / 2) };
+        flyOrbs(r, target, Math.min(10, 5 + combo), () => {
+          const sc = railEl.children[doneIdx] as HTMLElement | undefined;
+          sc?.classList.add('sealed');
+          sfx.seal();
+          const sEl = $(el, '#score');
+          sEl.classList.remove('bump');
+          void sEl.offsetWidth;
+          sEl.classList.add('bump');
+        });
+      }
       setTimeout(nextProblem, 1300);
     } else {
       combo = 0;

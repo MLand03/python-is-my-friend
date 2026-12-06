@@ -93,6 +93,8 @@ export function openSettings(onClose?: () => void) {
     progress.wrong = [];
     delete progress.lastChapter;
     progress.seen = [];
+    progress.achievements = [];
+    delete progress.stats;
     saveProgress();
     reset.textContent = '초기화했어요';
     reset.disabled = true;

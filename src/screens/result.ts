@@ -8,6 +8,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { showMap } from './map';
 import { startStage } from './stage';
 import { sfx } from '../audio';
+import { checkAchievements, recordOutcomeStats } from '../achievements';
 
 export interface StageOutcome {
   chapter: Chapter;
@@ -18,6 +19,7 @@ export interface StageOutcome {
   maxCombo: number;
   shadow: number;
   wrongIds: string[];
+  practice?: boolean;
 }
 
 export function showResult(o: StageOutcome) {
@@ -26,6 +28,7 @@ export function showResult(o: StageOutcome) {
   const newBest = o.cleared && prevBest > 0 && o.score > prevBest;
   const firstClear = o.cleared && prevStars === 0;
   recordStage(o.stage.id, o.stars, o.cleared ? o.score : 0, o.wrongIds);
+  recordOutcomeStats({ cleared: o.cleared, stars: o.stars, maxCombo: o.maxCombo, shadow: o.shadow, type: o.stage.type, practice: !!o.practice });
   const solved = o.stage.problems.length - o.wrongIds.length;
   const next = o.cleared ? nextStageOf(o.stage) : undefined;
   const nextIsNewFloor = next && next.chapter !== o.chapter;
@@ -77,6 +80,8 @@ export function showResult(o: StageOutcome) {
   $(el, '#map').addEventListener('click', () => showMap(chapters.indexOf(o.chapter)));
   $(el, '#retry').addEventListener('click', () => startStage(o.chapter, o.stage));
   if (next) $(el, '#next').addEventListener('click', () => startStage(next.chapter, next.stage));
+  checkAchievements();
+
   // 점수 올라가는 연출
   const scoreEl = $(el, '#score-count');
   const t0 = performance.now();

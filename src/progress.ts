@@ -12,6 +12,10 @@ export interface Progress {
   lastChapter?: number;
   /** 이미 본 안내 (intro, type:blank 등) */
   seen?: string[];
+  /** 달성한 업적 id */
+  achievements?: string[];
+  /** 업적용 누적 통계 (achievements.ts) */
+  stats?: import('./achievements').Stats;
 }
 
 function load(): Progress {

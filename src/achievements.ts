@@ -1,0 +1,136 @@
+// 업적과 칭호. 진행도(progress)와 누적 통계(progress.stats)만 보고 판정한다.
+import { chapters, type StageType } from './content';
+import { progress, saveProgress, chapterStars } from './progress';
+import { sfx } from './audio';
+import { escapeHtml } from './md';
+
+export interface Stats {
+  clears: number;
+  perfects: number;
+  bestCombo: number;
+  conquered: number;
+  clutch: number;
+  practiceClears: number;
+  byType: Partial<Record<StageType, number>>;
+  nightOwl: number;
+}
+
+export function stats(): Stats {
+  progress.stats ??= { clears: 0, perfects: 0, bestCombo: 0, conquered: 0, clutch: 0, practiceClears: 0, byType: {}, nightOwl: 0 };
+  return progress.stats;
+}
+
+interface Achievement {
+  id: string;
+  icon: string;
+  name: string;
+  desc: string;
+  done(): boolean;
+}
+
+const totalStars = () => chapters.reduce((s, c) => s + chapterStars(c), 0);
+const maxStars = () => chapters.reduce((s, c) => s + c.stages.length * 3, 0);
+const floorsCleared = () => chapters.filter((c) => c.stages.every((s) => (progress.stars[s.id] ?? 0) > 0)).length;
+const perfectFloor = () => chapters.some((c) => c.stages.every((s) => (progress.stars[s.id] ?? 0) >= 3));
+
+export const ACHIEVEMENTS: Achievement[] = [
+  { id: 'first-star', icon: '✦', name: '첫 별빛', desc: '처음으로 별을 얻었다', done: () => totalStars() > 0 },
+  { id: 'three-star', icon: '★', name: '완벽한 주문', desc: '스테이지를 별 3개로 클리어', done: () => stats().perfects > 0 },
+  { id: 'combo-4', icon: '⚡', name: '연쇄 시전', desc: '콤보 4 달성', done: () => stats().bestCombo >= 4 },
+  { id: 'combo-6', icon: '🌪', name: '폭풍 시전', desc: '콤보 6 달성 (배율 ×2)', done: () => stats().bestCombo >= 6 },
+  { id: 'clutch', icon: '💦', name: '아슬아슬', desc: '그림자 결정 5개를 안고 클리어', done: () => stats().clutch > 0 },
+  { id: 'conquer-1', icon: '📜', name: '다시 일어서기', desc: '오답 노트의 의뢰를 처음 극복', done: () => stats().conquered >= 1 },
+  { id: 'conquer-10', icon: '🗡', name: '그림자 사냥꾼', desc: '오답 노트 의뢰 10개 극복', done: () => stats().conquered >= 10 },
+  { id: 'debug-5', icon: '🔮', name: '저주 해제사', desc: '디버깅 스테이지 5개 클리어', done: () => (stats().byType.debug ?? 0) >= 5 },
+  { id: 'predict-5', icon: '👁', name: '예언자', desc: '결과 예측 스테이지 5개 클리어', done: () => (stats().byType.predict ?? 0) >= 5 },
+  { id: 'full-5', icon: '📖', name: '백지의 주문서', desc: '전체 작성 스테이지 5개 클리어', done: () => (stats().byType.full ?? 0) >= 5 },
+  { id: 'practice', icon: '🕯', name: '연습은 배신하지 않는다', desc: '연습 모드로 스테이지 클리어', done: () => stats().practiceClears > 0 },
+  { id: 'night-owl', icon: '🦉', name: '올빼미 견습생', desc: '새벽(0~5시)에 스테이지 클리어', done: () => stats().nightOwl > 0 },
+  { id: 'floor-1', icon: '🏛', name: '첫 층 정복', desc: '한 층의 모든 별을 깨움', done: () => floorsCleared() >= 1 },
+  { id: 'floor-4', icon: '🗼', name: '탑의 중턱', desc: '4개 층 정복', done: () => floorsCleared() >= 4 },
+  { id: 'floor-8', icon: '🌌', name: '구름 위의 서고', desc: '8개 층 정복', done: () => floorsCleared() >= 8 },
+  { id: 'floor-all', icon: '👑', name: '탑의 꼭대기', desc: '모든 층 정복', done: () => floorsCleared() >= chapters.length },
+  { id: 'perfect-floor', icon: '💎', name: '흠 없는 층', desc: '한 층의 모든 스테이지를 별 3개로', done: perfectFloor },
+  { id: 'stars-50', icon: '🌠', name: '별 50개', desc: '별 50개 모으기', done: () => totalStars() >= 50 },
+  { id: 'stars-200', icon: '🌟', name: '별 200개', desc: '별 200개 모으기', done: () => totalStars() >= 200 },
+  { id: 'stars-all', icon: '☀', name: '별의 주인', desc: '모든 별 모으기', done: () => totalStars() >= maxStars() },
+];
+
+const TITLES: [number, string][] = [
+  [0, '견습생'],
+  [15, '별지기'],
+  [60, '주문술사'],
+  [150, '대마도사'],
+  [300, '아스트라의 현자'],
+];
+
+export function currentTitle(): { name: string; next?: { name: string; need: number } } {
+  const t = totalStars();
+  let i = 0;
+  while (i + 1 < TITLES.length && t >= TITLES[i + 1][0]) i++;
+  const name = t >= maxStars() && t > 0 ? '별의 주인' : TITLES[i][1];
+  const next = TITLES[i + 1] ? { name: TITLES[i + 1][1], need: TITLES[i + 1][0] - t } : undefined;
+  return { name, next };
+}
+
+export function unlocked(): Set<string> {
+  return new Set(progress.achievements ?? []);
+}
+
+/** 새로 달성한 업적을 저장하고 알림을 띄운다. */
+export function checkAchievements(): Achievement[] {
+  const have = unlocked();
+  const fresh = ACHIEVEMENTS.filter((a) => !have.has(a.id) && a.done());
+  if (!fresh.length) return [];
+  progress.achievements = [...have, ...fresh.map((a) => a.id)];
+  saveProgress();
+  fresh.forEach((a, i) => setTimeout(() => toast(a), 900 + i * 1100));
+  return fresh;
+}
+
+export interface OutcomeForStats {
+  cleared: boolean;
+  stars: number;
+  maxCombo: number;
+  shadow: number;
+  type: StageType;
+  practice: boolean;
+}
+
+export function recordOutcomeStats(o: OutcomeForStats) {
+  const s = stats();
+  s.bestCombo = Math.max(s.bestCombo, o.maxCombo);
+  if (o.cleared) {
+    s.clears++;
+    s.byType[o.type] = (s.byType[o.type] ?? 0) + 1;
+    if (o.stars >= 3) s.perfects++;
+    if (o.shadow >= 5) s.clutch++;
+    if (o.practice) s.practiceClears++;
+    const h = new Date().getHours();
+    if (h < 5) s.nightOwl++;
+  }
+  saveProgress();
+}
+
+export function recordConquered(n: number) {
+  if (n <= 0) return;
+  stats().conquered += n;
+  saveProgress();
+}
+
+function toast(a: Achievement) {
+  let host = document.querySelector<HTMLElement>('.ach-toasts');
+  if (!host) {
+    host = document.createElement('div');
+    host.className = 'ach-toasts';
+    host.setAttribute('role', 'status');
+    document.body.appendChild(host);
+  }
+  const el = document.createElement('div');
+  el.className = 'ach-toast';
+  el.innerHTML = `<span class="ach-icon">${a.icon}</span><div><small>업적 달성</small><b>${escapeHtml(a.name)}</b><em>${escapeHtml(a.desc)}</em></div>`;
+  host.appendChild(el);
+  sfx.star(2);
+  setTimeout(() => el.classList.add('out'), 3600);
+  setTimeout(() => el.remove(), 4200);
+}

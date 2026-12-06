@@ -11,6 +11,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
 import { introduceType } from './guide';
+import { recordConquered, checkAchievements } from '../achievements';
 import { sfx } from '../audio';
 import { mount, $ } from './ui';
 import { showMap } from './map';
@@ -542,11 +543,13 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       if (practice) stars = Math.min(stars, 1);
     }
     if (review) {
+      recordConquered(conquered);
+      checkAchievements();
       setTimeout(() => showNotes(conquered ? `✦ 그림자 ${conquered}개를 걷어 냈어요!` : undefined), cleared ? 900 : 1200);
       return;
     }
     if (!cleared) sfx.defeat();
-    const outcome: StageOutcome = { chapter, stage, cleared, stars, score, maxCombo, shadow, wrongIds: [...wrongIds] };
+    const outcome: StageOutcome = { chapter, stage, cleared, stars, score, maxCombo, shadow, wrongIds: [...wrongIds], practice };
     setTimeout(() => showResult(outcome), cleared ? 400 : 1200);
   }
 

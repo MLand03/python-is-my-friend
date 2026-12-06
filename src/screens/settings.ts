@@ -1,6 +1,7 @@
 import { settings, updateSettings } from '../settings';
 import { sfx } from '../audio';
 import { progress, saveProgress } from '../progress';
+import { closeModal } from './ui';
 
 const FONT_STEPS = [
   { v: 0.9, label: '작게' },
@@ -55,7 +56,7 @@ export function openSettings(onClose?: () => void) {
   const q = <T extends HTMLElement>(sel: string) => back.querySelector(sel) as T;
 
   const close = () => {
-    back.remove();
+    closeModal(back);
     document.removeEventListener('keydown', onKey);
     onClose?.();
   };

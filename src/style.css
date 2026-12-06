@@ -1441,3 +1441,13 @@ input.blank:focus { border-bottom-color: #ffe6a0; }
 .modal-backdrop.out { animation: fade-out 0.2s ease forwards; pointer-events: none; }
 .modal-backdrop.out > .panel { transform: translateY(6px) scale(0.98); transition: transform 0.2s ease; }
 .reduce-motion .modal-backdrop > .panel { animation: none; }
+
+/* ---------- 의뢰인 ---------- */
+.requester { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 13px; color: var(--muted); cursor: default; }
+.requester .rq-icon {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 16px;
+  background: radial-gradient(circle, rgba(232, 196, 106, 0.22), rgba(124, 92, 230, 0.12));
+  border: 1px solid rgba(232, 196, 106, 0.35); box-shadow: 0 0 10px rgba(232, 196, 106, 0.25);
+}
+.requester .rq-name { letter-spacing: 0.05em; }
+.requester::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(232, 196, 106, 0.3), transparent); }

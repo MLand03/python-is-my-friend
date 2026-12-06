@@ -1,0 +1,541 @@
+{
+  "chapter": 12,
+  "title": "구현과 시뮬레이션",
+  "floorName": "열두 번째 층: 시계태엽 작업실",
+  "stages": [
+    {
+      "id": "12-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "12-1-01",
+          "prompt": "2행 3열짜리 격자를 만드세요. (각 행이 **서로 다른** 리스트여야 해요)",
+          "code": "grid = [[0] * 3 for _ in range(___)]\ngrid[1][2] = 7\nprint(grid)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[[0, 0, 0], [0, 0, 7]]"
+            }
+          ],
+          "hints": [
+            "바깥 반복 횟수가 행의 개수예요.",
+            "2행이에요.",
+            "`2`"
+          ],
+          "solution": "grid = [[0] * 3 for _ in range(2)]\ngrid[1][2] = 7\nprint(grid)",
+          "explain": "2차원 리스트는 `[[0] * 열 for _ in range(행)]`. `[[0] * 3] * 2`는 같은 행을 공유해서 위험하다."
+        },
+        {
+          "id": "12-1-02",
+          "prompt": "상하좌우 네 방향의 이웃 칸 좌표를 출력하세요.",
+          "code": "dx = [-1, 1, 0, 0]\ndy = [0, 0, -1, 1]\nx, y = 2, 2\nfor d in range(4):\n    nx, ny = x + dx[d], y + ___[d]\n    print(nx, ny)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "1 2\n3 2\n2 1\n2 3"
+            }
+          ],
+          "hints": [
+            "x에는 dx, y에는?",
+            "방향 배열 두 개를 짝지어 써요.",
+            "`dy`"
+          ],
+          "solution": "dx = [-1, 1, 0, 0]\ndy = [0, 0, -1, 1]\nx, y = 2, 2\nfor d in range(4):\n    nx, ny = x + dx[d], y + dy[d]\n    print(nx, ny)",
+          "explain": "방향 배열(dx, dy)은 격자 문제의 기본 도구다."
+        },
+        {
+          "id": "12-1-03",
+          "prompt": "좌표가 n×n 격자 **안에** 있는지 검사하세요.",
+          "code": "n = 3\nx, y = 0, 2\nprint(0 <= x < n ___ 0 <= y < n)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "True"
+            }
+          ],
+          "hints": [
+            "두 조건을 모두 만족해야 해요.",
+            "논리 연산자예요.",
+            "`and`"
+          ],
+          "solution": "n = 3\nx, y = 0, 2\nprint(0 <= x < n and 0 <= y < n)",
+          "explain": "범위 검사 `0 <= x < n and 0 <= y < n`은 격자 문제마다 쓴다."
+        },
+        {
+          "id": "12-1-04",
+          "prompt": "이동 명령 문자열에서 오른쪽(R)으로 간 횟수에서 왼쪽(L)을 빼 최종 가로 위치를 구하세요.",
+          "code": "s = \"LRRUD\"\nx = s.count(\"R\") - s.___(\"L\")\nprint(x)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "1"
+            }
+          ],
+          "hints": [
+            "앞에서 쓴 메서드와 같아요.",
+            "개수를 세는 메서드.",
+            "`count`"
+          ],
+          "solution": "s = \"LRRUD\"\nx = s.count(\"R\") - s.count(\"L\")\nprint(x)",
+          "explain": "순서가 상관없는 이동은 개수만 세면 된다. 벽이 있으면 한 칸씩 시뮬레이션해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "12-2",
+      "type": "predict",
+      "timeLimitSec": 45,
+      "problems": [
+        {
+          "id": "12-2-01",
+          "prompt": "결과는?",
+          "code": "grid = [[1, 2], [3, 4]]\nprint(grid[1][0])",
+          "choices": [
+            "2",
+            "3",
+            "1",
+            "4"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3"
+            }
+          ],
+          "hints": [
+            "`grid[행][열]`",
+            "1행(두 번째 줄)의 0열."
+          ],
+          "solution": "3",
+          "explain": "2차원 리스트는 `grid[행][열]` 순서로 읽는다."
+        },
+        {
+          "id": "12-2-02",
+          "prompt": "격자 복사 함정! 결과는?",
+          "code": "row = [0] * 2\ngrid = [row] * 2\ngrid[0][0] = 9\nprint(grid)",
+          "choices": [
+            "[[9, 0], [0, 0]]",
+            "[[9, 0], [9, 0]]",
+            "[[9, 9], [0, 0]]",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[[9, 0], [9, 0]]"
+            }
+          ],
+          "hints": [
+            "`[row] * 2`는 같은 리스트를 두 번 담아요.",
+            "한 행을 바꾸면 다른 행도 바뀌어요."
+          ],
+          "solution": "[[9, 0], [9, 0]]",
+          "explain": "리스트 곱하기는 참조를 복사한다. 행마다 새 리스트가 필요하면 컴프리헨션."
+        },
+        {
+          "id": "12-2-03",
+          "prompt": "결과는?",
+          "code": "print(sum(sum(r) for r in [[1, 2], [3, 4]]))",
+          "choices": [
+            "10",
+            "[3, 7]",
+            "3 7",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "10"
+            }
+          ],
+          "hints": [
+            "행마다 합을 구하고,",
+            "그 합들을 또 더해요."
+          ],
+          "solution": "10",
+          "explain": "2차원 합계는 행 합의 합."
+        },
+        {
+          "id": "12-2-04",
+          "prompt": "결과를 적으세요.",
+          "code": "y = 0\nfor c in \"UUDUR\":\n    if c == \"U\":\n        y += 1\n    elif c == \"D\":\n        y -= 1\nprint(y)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "2"
+            }
+          ],
+          "hints": [
+            "U 3번, D 1번.",
+            "R은 y와 상관없어요."
+          ],
+          "solution": "2",
+          "explain": "명령 문자열을 한 글자씩 처리하는 것이 시뮬레이션의 기본."
+        }
+      ]
+    },
+    {
+      "id": "12-3",
+      "type": "block",
+      "timeLimitSec": 150,
+      "problems": [
+        {
+          "id": "12-3-01",
+          "prompt": "`move(n, cmds)`: n×n 격자의 (1, 1)에서 출발해 명령(`L`, `R`, `U`, `D`, 공백 구분)대로 움직입니다. 격자 밖으로 나가는 명령은 무시합니다. 마지막 위치 `[행, 열]`을 돌려주세요. (좌표는 1부터)",
+          "starter": "def move(n, cmds):\n    ",
+          "entry": "move",
+          "tests": [
+            {
+              "args": [
+                5,
+                "R R R U D D"
+              ],
+              "expected": [
+                3,
+                4
+              ]
+            },
+            {
+              "args": [
+                3,
+                "L U"
+              ],
+              "expected": [
+                1,
+                1
+              ]
+            },
+            {
+              "args": [
+                2,
+                "D R D R"
+              ],
+              "expected": [
+                2,
+                2
+              ]
+            }
+          ],
+          "hints": [
+            "명령별 (행 변화, 열 변화)를 딕셔너리로 만들어 두세요.",
+            "이동한 좌표가 1~n 사이일 때만 반영.",
+            "`step = {\"L\": (0, -1), ...}`"
+          ],
+          "solution": "def move(n, cmds):\n    step = {\"L\": (0, -1), \"R\": (0, 1), \"U\": (-1, 0), \"D\": (1, 0)}\n    r, c = 1, 1\n    for cmd in cmds.split():\n        dr, dc = step[cmd]\n        nr, nc = r + dr, c + dc\n        if 1 <= nr <= n and 1 <= nc <= n:\n            r, c = nr, nc\n    return [r, c]",
+          "explain": "'다음 위치를 먼저 계산 → 유효하면 이동' 순서가 시뮬레이션의 정석."
+        },
+        {
+          "id": "12-3-02",
+          "prompt": "`rotate90(m)`은 2차원 리스트를 **시계 방향으로 90도** 돌린 새 리스트를 돌려줍니다. 예: `[[1,2],[3,4]]` → `[[3,1],[4,2]]`",
+          "starter": "def rotate90(m):\n    ",
+          "entry": "rotate90",
+          "tests": [
+            {
+              "args": [
+                [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    3,
+                    4
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  2
+                ]
+              ]
+            },
+            {
+              "args": [
+                [
+                  [
+                    1,
+                    2,
+                    3
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ]
+            },
+            {
+              "args": [
+                [
+                  [
+                    1
+                  ],
+                  [
+                    2
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  2,
+                  1
+                ]
+              ]
+            }
+          ],
+          "hints": [
+            "행 순서를 뒤집은 뒤 전치하면 시계 방향 회전이에요.",
+            "`zip(*m[::-1])`",
+            "`return [list(r) for r in zip(*m[::-1])]`"
+          ],
+          "solution": "def rotate90(m):\n    return [list(r) for r in zip(*m[::-1])]",
+          "explain": "시계 방향 = 위아래 뒤집기 + 전치. 반시계는 전치 + 위아래 뒤집기."
+        },
+        {
+          "id": "12-3-03",
+          "prompt": "`neighbors(grid, r, c)`는 (r, c) 주변 **8칸** 중 1인 칸의 개수를 돌려줍니다. 격자 밖은 세지 않아요.",
+          "starter": "def neighbors(grid, r, c):\n    ",
+          "entry": "neighbors",
+          "tests": [
+            {
+              "args": [
+                [
+                  [
+                    1,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    0,
+                    0
+                  ]
+                ],
+                1,
+                1
+              ],
+              "expected": 4
+            },
+            {
+              "args": [
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                0,
+                0
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                [
+                  [
+                    0
+                  ]
+                ],
+                0,
+                0
+              ],
+              "expected": 0
+            }
+          ],
+          "hints": [
+            "dr, dc를 -1, 0, 1로 이중 반복하세요.",
+            "(0, 0)은 자기 자신이니 건너뛰기.",
+            "범위 검사 후 `grid[nr][nc] == 1`이면 세기"
+          ],
+          "solution": "def neighbors(grid, r, c):\n    cnt = 0\n    for dr in (-1, 0, 1):\n        for dc in (-1, 0, 1):\n            if dr == 0 and dc == 0:\n                continue\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]) and grid[nr][nc] == 1:\n                cnt += 1\n    return cnt",
+          "explain": "8방향은 이중 반복으로, 4방향은 dx/dy 배열로 쓰는 경우가 많다."
+        }
+      ]
+    },
+    {
+      "id": "12-4",
+      "type": "full",
+      "timeLimitSec": 240,
+      "problems": [
+        {
+          "id": "12-4-01",
+          "prompt": "태엽 시계의 현재 시각 `H M`(24시간제)과 흐를 시간 N분이 두 줄로 주어집니다. N분 뒤의 시각을 `H M`으로 출력하세요.\n\n**입력 예**\n```\n23 40\n50\n```\n**출력 예**\n```\n0 30\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "23 40\n50\n",
+              "expected": "0 30"
+            },
+            {
+              "stdin": "10 0\n0\n",
+              "expected": "10 0"
+            },
+            {
+              "stdin": "0 0\n1500\n",
+              "expected": "1 0"
+            }
+          ],
+          "hints": [
+            "모두 분으로 바꾸면 쉬워요.",
+            "하루는 1440분, `% 1440`.",
+            "`t = (h * 60 + m + n) % 1440` / `print(t // 60, t % 60)`"
+          ],
+          "solution": "h, m = map(int, input().split())\nn = int(input())\nt = (h * 60 + m + n) % 1440\nprint(t // 60, t % 60)",
+          "explain": "단위를 하나로 통일해 계산하고 마지막에 되돌리는 것이 시간 계산의 요령."
+        },
+        {
+          "id": "12-4-02",
+          "prompt": "N×N 작업실 지도(`.` 빈칸, `#` 벽)와 명령 문자열이 주어집니다. 골렘은 (0, 0)에서 출발해 `U D L R`대로 움직이되, 벽이나 바깥으로는 가지 않습니다. 마지막 위치 `행 열`을 출력하세요.\n\n**입력 예**\n```\n3\n..#\n...\n#..\nRRDDL\n```\n**출력 예**\n```\n2 1\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "3\n..#\n...\n#..\nRRDDL\n",
+              "expected": "2 1"
+            },
+            {
+              "stdin": "2\n.#\n..\nRDR\n",
+              "expected": "1 1"
+            },
+            {
+              "stdin": "1\n.\nUDLR\n",
+              "expected": "0 0"
+            }
+          ],
+          "hints": [
+            "지도는 문자열 리스트로 읽으세요: `grid[r][c]`.",
+            "다음 칸이 범위 안이고 `.`일 때만 이동.",
+            "방향 딕셔너리 `{\"U\": (-1, 0), ...}`"
+          ],
+          "solution": "n = int(input())\ngrid = [input() for _ in range(n)]\ncmds = input()\nstep = {\"U\": (-1, 0), \"D\": (1, 0), \"L\": (0, -1), \"R\": (0, 1)}\nr, c = 0, 0\nfor ch in cmds:\n    dr, dc = step[ch]\n    nr, nc = r + dr, c + dc\n    if 0 <= nr < n and 0 <= nc < n and grid[nr][nc] == \".\":\n        r, c = nr, nc\nprint(r, c)",
+          "explain": "격자 + 명령 시뮬레이션: 범위 검사와 장애물 검사를 함께."
+        },
+        {
+          "id": "12-4-03",
+          "prompt": "N이 주어지면 N×N 격자에 1부터 N²까지 **바깥쪽부터 시계 방향 소용돌이**로 채워 출력하세요. (숫자는 공백 구분)\n\n**입력 예**\n```\n3\n```\n**출력 예**\n```\n1 2 3\n8 9 4\n7 6 5\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "3\n",
+              "expected": "1 2 3\n8 9 4\n7 6 5"
+            },
+            {
+              "stdin": "1\n",
+              "expected": "1"
+            },
+            {
+              "stdin": "4\n",
+              "expected": "1 2 3 4\n12 13 14 5\n11 16 15 6\n10 9 8 7"
+            }
+          ],
+          "hints": [
+            "오른쪽 → 아래 → 왼쪽 → 위 순서로 방향을 바꿔요.",
+            "다음 칸이 밖이거나 이미 채워졌으면 방향을 돌리세요.",
+            "방향 회전: `dr, dc = dc, -dr`"
+          ],
+          "solution": "n = int(input())\ng = [[0] * n for _ in range(n)]\nr, c, dr, dc = 0, 0, 0, 1\nfor k in range(1, n * n + 1):\n    g[r][c] = k\n    nr, nc = r + dr, c + dc\n    if not (0 <= nr < n and 0 <= nc < n and g[nr][nc] == 0):\n        dr, dc = dc, -dr\n        nr, nc = r + dr, c + dc\n    r, c = nr, nc\nfor row in g:\n    print(*row)",
+          "explain": "'막히면 오른쪽으로 꺾기'만 구현하면 소용돌이가 된다. `(dr, dc) → (dc, -dr)`은 시계 방향 90도 회전."
+        }
+      ]
+    },
+    {
+      "id": "12-5",
+      "type": "debug",
+      "timeLimitSec": 130,
+      "problems": [
+        {
+          "id": "12-5-01",
+          "prompt": "3×3 격자에서 아래(D)로 너무 많이 가면 밖으로 나가 버립니다. 저주받은 줄을 고치세요. (입력 `DDDR` → `2 1`)",
+          "code": "n = 3\nr, c = 0, 0\nfor d in input():\n    if d == \"D\" and r < n:\n        r += 1\n    if d == \"R\" and c < n - 1:\n        c += 1\nprint(r, c)",
+          "bugLines": [
+            4
+          ],
+          "tests": [
+            {
+              "stdin": "DDDR\n",
+              "expected": "2 1"
+            },
+            {
+              "stdin": "RRRR\n",
+              "expected": "0 2"
+            }
+          ],
+          "hints": [
+            "행 번호의 최댓값은 n - 1이에요.",
+            "오른쪽 이동 조건과 비교해 보세요.",
+            "`if d == \"D\" and r < n - 1:`"
+          ],
+          "solution": "n = 3\nr, c = 0, 0\nfor d in input():\n    if d == \"D\" and r < n - 1:\n        r += 1\n    if d == \"R\" and c < n - 1:\n        c += 1\nprint(r, c)",
+          "explain": "0부터 세는 인덱스의 끝은 n-1. 경계 조건은 대칭이 맞는지 비교해 보자."
+        },
+        {
+          "id": "12-5-02",
+          "prompt": "한 칸만 바꿨는데 두 행이 함께 바뀝니다. 저주받은 줄을 고치세요. (기대: `[[0, 5], [0, 0]]`)",
+          "code": "n = 2\ngrid = [[0] * n] * n\ngrid[0][1] = 5\nprint(grid)",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[[0, 5], [0, 0]]"
+            }
+          ],
+          "hints": [
+            "`[행] * n`은 같은 행을 n번 가리켜요.",
+            "행마다 새 리스트를 만드세요.",
+            "`grid = [[0] * n for _ in range(n)]`"
+          ],
+          "solution": "n = 2\ngrid = [[0] * n for _ in range(n)]\ngrid[0][1] = 5\nprint(grid)",
+          "explain": "격자 버그 1순위. 2차원 리스트는 항상 컴프리헨션으로 만든다."
+        },
+        {
+          "id": "12-5-03",
+          "prompt": "50분 뒤 시각을 구하는데 밤 11시 30분에서 `24 20`이 나옵니다. 저주받은 줄을 고치세요. (기대: `0 20`)",
+          "code": "h, m = map(int, input().split())\nm += 50\nh = h + m // 60\nm %= 60\nprint(h, m)",
+          "bugLines": [
+            3
+          ],
+          "tests": [
+            {
+              "stdin": "23 30\n",
+              "expected": "0 20"
+            },
+            {
+              "stdin": "10 5\n",
+              "expected": "10 55"
+            }
+          ],
+          "hints": [
+            "시도 24가 되면 0으로 돌아가야 해요.",
+            "`% 24`가 빠졌어요.",
+            "`h = (h + m // 60) % 24`"
+          ],
+          "solution": "h, m = map(int, input().split())\nm += 50\nh = (h + m // 60) % 24\nm %= 60\nprint(h, m)",
+          "explain": "순환하는 값(시, 요일, 방향)은 `%`로 감싸 준다."
+        }
+      ]
+    }
+  ]
+}

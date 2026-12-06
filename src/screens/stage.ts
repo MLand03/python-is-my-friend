@@ -287,6 +287,24 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     void ic.offsetWidth;
     ic.classList.add(kind);
   }
+  /** 의뢰인 옆에 잠깐 말풍선이 떠오른다 (수정구슬 기록은 건드리지 않음) */
+  function sayRequester(text: string) {
+    const ic = el.querySelector<HTMLElement>('.requester .rq-icon');
+    if (!ic) return;
+    document.querySelector('.rq-say')?.remove();
+    const b = document.createElement('div');
+    b.className = 'rq-say';
+    b.textContent = text;
+    // 의뢰문 칸은 넘치는 부분을 가리므로 body에 띄우고, 아이콘 위치를 따라 놓는다
+    const r = ic.getBoundingClientRect();
+    if (r.top > 40 && r.bottom < innerHeight && innerWidth > 760) {
+      b.style.left = `${r.right + 6}px`;
+      b.style.top = `${r.top - 30}px`;
+    } else b.classList.add('top');
+    document.body.appendChild(b);
+    setTimeout(() => b.classList.add('out'), 2800);
+    setTimeout(() => b.remove(), 3300);
+  }
   function log(text: string, cls = '') {
     cancelAnimationFrame(typingRaf);
     consoleEl.className = cls;
@@ -374,6 +392,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       remaining = Math.max(0, startRemaining - (performance.now() - startedAt) / 1000);
       const now = Math.ceil(remaining);
       if (now !== before && now <= 10 && now > 0) sfx.tick(now <= 5);
+      if (now !== before && now === 10) { const w = requesterFor(stage.problems[idx].id); sayRequester(`${w.icon} ${w.hurry}`); }
       pulseTension();
       renderRail();
       if (remaining <= 0) onTimeout();

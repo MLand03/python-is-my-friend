@@ -1488,3 +1488,9 @@ input.blank:focus { border-bottom-color: #ffe6a0; }
 .title-screen.opening .sky-moon { animation: screen-leave .5s ease-in forwards; }
 .lite .sky-moon svg { animation: none; }
 @media (max-width: 640px) { .sky-moon { top: 3%; right: 5%; width: 48px; } .sky-moon svg { width: 48px; height: 48px; } .sky-moon small { font-size: 10px; } }
+
+/* 의뢰인 반응 */
+.requester .rq-icon.glad { animation: rq-glad .7s cubic-bezier(.3, 1.6, .5, 1); box-shadow: 0 0 14px rgba(243, 210, 122, .7); }
+.requester .rq-icon.sad { animation: rq-sad .6s ease-in-out; filter: saturate(.5) brightness(.85); }
+@keyframes rq-glad { 0% { transform: none; } 35% { transform: translateY(-7px) scale(1.18) rotate(-8deg); } 65% { transform: translateY(0) scale(.95); } 100% { transform: none; } }
+@keyframes rq-sad { 0%, 100% { transform: none; } 20% { transform: rotate(-12deg); } 45% { transform: rotate(10deg); } 70% { transform: rotate(-6deg); } }

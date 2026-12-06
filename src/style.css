@@ -1340,3 +1340,15 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
   70% { opacity: 0.3; }
   100% { opacity: 0; transform: translate(var(--drift, 0), -140px) scale(1.05); filter: blur(2px); }
 }
+
+/* ---------- 버튼 손맛: 금빛 버튼 위로 빛이 한 번 스쳐 간다 ---------- */
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 50%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg); opacity: 0;
+}
+.btn-primary:hover:not(:disabled)::before { animation: btn-sheen 0.7s ease-out; }
+@keyframes btn-sheen { 0% { left: -60%; opacity: 1; } 100% { left: 130%; opacity: 0.6; } }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.97); transition-duration: 0.05s; }
+.reduce-motion .btn-primary:hover::before { animation: none; }

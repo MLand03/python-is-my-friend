@@ -143,8 +143,12 @@ export function showMap(chapterIndex?: number) {
   const prevOpen = current > 0 && isChapterUnlocked(current - 1);
   const nextOpen = current + 1 < chapters.length && isChapterUnlocked(current + 1);
 
+  // 층의 별을 모두 밝히면 별자리 전체가 함께 숨 쉬고, 모두 별 3개면 흰 금빛으로 빛난다
+  const allLit = stages.every((s) => (progress.stars[s.id] ?? 0) > 0);
+  const allPerfect = stages.every((s) => (progress.stars[s.id] ?? 0) >= 3);
+  const floorState = allPerfect ? 'floor-complete floor-perfect' : allLit ? 'floor-complete' : '';
   const el = mount(`
-    <div class="map-screen ${moved > 0 ? 'floor-up' : moved < 0 ? 'floor-down' : ''}" data-tall="${tallNow}">
+    <div class="map-screen ${moved > 0 ? 'floor-up' : moved < 0 ? 'floor-down' : ''} ${floorState}" data-tall="${tallNow}">
       <header class="map-header">
         <button class="btn btn-ghost" id="back">← 타이틀</button>
         <div>
@@ -169,6 +173,7 @@ export function showMap(chapterIndex?: number) {
         <button class="floor-arrow prev" id="prev" ${prevOpen ? '' : 'disabled'} aria-label="아래 층">‹</button>
         <button class="floor-arrow next" id="next" ${nextOpen ? '' : 'disabled'} aria-label="위 층">›</button>
       </div>
+      ${floorState ? `<div class="floor-seal" aria-hidden="true"><span>${allPerfect ? '✦ 완벽히 밝힌 층 ✦' : '✦ 모두 밝힌 층 ✦'}</span></div>` : ''}
       <p class="map-hint">밝게 빛나는 별을 눌러 의뢰를 시작하세요. 별을 하나 이상 얻으면 다음 별이 깨어납니다.<span class="key-hint"> · 키보드: <kbd>←</kbd><kbd>→</kbd> 층 이동, <kbd>1</kbd>~<kbd>${Math.min(9, stages.length)}</kbd> 별 고르기</span></p>
     </div>`);
 

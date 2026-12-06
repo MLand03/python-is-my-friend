@@ -1352,3 +1352,24 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes btn-sheen { 0% { left: -60%; opacity: 1; } 100% { left: 130%; opacity: 0.6; } }
 .btn:active:not(:disabled) { transform: translateY(1px) scale(0.97); transition-duration: 0.05s; }
 .reduce-motion .btn-primary:hover::before { animation: none; }
+
+/* ---------- 모두 밝힌 층: 별자리가 함께 숨 쉰다 ---------- */
+.floor-complete .constellation line.lit { stroke-width: 0.45; filter: drop-shadow(0 0 1.2px var(--gold)); }
+.floor-complete .star-node.cleared:not(.just-cleared) .core { animation: floor-breathe 3.6s ease-in-out infinite; }
+@keyframes floor-breathe { 0%, 100% { filter: none; } 50% { filter: brightness(1.35) drop-shadow(0 0 12px rgba(232, 196, 106, 0.7)); } }
+.floor-perfect .constellation line.lit { stroke: #fff4cf; filter: drop-shadow(0 0 1.4px #fff4cf) drop-shadow(0 0 2.5px var(--gold)); }
+.floor-perfect .star-node.cleared .spark { fill: #ffffff; }
+.floor-seal {
+  text-align: center; pointer-events: none; margin: 0 0 4px;
+  font-family: var(--font-title); font-size: 15px; letter-spacing: 0.3em; color: rgba(232, 196, 106, 0.75);
+  text-shadow: 0 0 14px rgba(232, 196, 106, 0.6); white-space: nowrap;
+  animation: ending-rise 1s ease-out 0.6s both;
+}
+.floor-perfect .floor-seal { color: #fff4cf; text-shadow: 0 0 16px rgba(255, 244, 207, 0.8), 0 0 30px rgba(232, 196, 106, 0.6); }
+.floor-seal span::before, .floor-seal span::after {
+  content: ''; display: inline-block; width: 60px; height: 1px; vertical-align: middle; margin: 0 12px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.floor-seal span::after { background: linear-gradient(90deg, currentColor, transparent); }
+@media (max-width: 760px) { .floor-seal { font-size: 12px; letter-spacing: 0.2em; } .floor-seal span::before, .floor-seal span::after { width: 28px; margin: 0 8px; } }
+.reduce-motion .floor-complete .star-node.cleared .core { animation: none; }

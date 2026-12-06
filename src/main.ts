@@ -24,7 +24,7 @@ initCursorDust();
 // 모든 버튼에 가벼운 클릭음
 document.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button');
-  if (b && !b.disabled && !b.dataset.silent) sfx.click();
+  if (b && !b.disabled && !b.dataset.silent && !b.classList.contains('locked')) sfx.click();
 });
 
 // 마우스를 버튼·별 위에 올리면 아주 작은 맑은 소리 (같은 버튼에선 한 번, 연달아 울리지 않게)
@@ -32,7 +32,7 @@ let hovered: Element | null = null;
 let lastHover = 0;
 document.addEventListener('pointerover', (e) => {
   if (e.pointerType !== 'mouse') return;
-  const b = (e.target as HTMLElement).closest('button:not(:disabled), .star-node:not(.locked), summary');
+  const b = (e.target as HTMLElement).closest('button:not(:disabled):not(.locked), summary');
   if (b === hovered) return;
   hovered = b;
   const now = performance.now();

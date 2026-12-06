@@ -481,9 +481,9 @@ html, body { height: 100%; height: 100dvh; height: var(--app-h, 100dvh); }
 .floor-btn .fl-stars { font-size: 11px; color: var(--gold); opacity: 0.8; }
 .floor-btn.done { border-color: rgba(232, 196, 106, 0.45); }
 .floor-btn.active { border-color: var(--teal); box-shadow: 0 0 16px rgba(92, 225, 230, 0.3), inset 0 0 12px rgba(92, 225, 230, 0.12); }
-.floor-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--gold); }
-.floor-btn:disabled { cursor: default; opacity: 0.4; }
-.floor-btn:disabled .fl-no { color: var(--muted); }
+.floor-btn:hover:not(.locked) { transform: translateY(-1px); border-color: var(--gold); }
+.floor-btn.locked { cursor: default; opacity: 0.4; }
+.floor-btn.locked .fl-no { color: var(--muted); }
 .floor-arrow {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
   width: 44px; height: 44px; border-radius: 50%; font-size: 28px; line-height: 1; cursor: pointer;
@@ -1867,3 +1867,8 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 @keyframes rq-startle { 0% { transform: none; } 40% { transform: translateY(-6px) scale(1.15); } 100% { transform: none; } }
 .reduce-motion .requester .rq-icon { transition: none; }
 .reduce-motion .requester .rq-icon.dozing, .reduce-motion .requester .rq-icon.dozing::after, .reduce-motion .requester .rq-icon.startled { animation: none; }
+
+.seal-say.below { transform: translate(-50%, 0); }
+.floor-btn .seal-ring { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+.floor-btn.shake { animation: shake 0.4s; }
+.floor-btn { position: relative; }

@@ -1,5 +1,5 @@
 import { ACHIEVEMENTS, unlocked, currentTitle, stats } from '../achievements';
-import { mount, $ } from './ui';
+import { mount, $, attachTilt } from './ui';
 import { showMap } from './map';
 
 /** 업적 전시실 */
@@ -7,9 +7,9 @@ export function showTrophies() {
   const have = unlocked();
   const t = currentTitle();
   const s = stats();
-  const cards = ACHIEVEMENTS.map((a) => {
+  const cards = ACHIEVEMENTS.map((a, i) => {
     const on = have.has(a.id);
-    return `<div class="trophy ${on ? 'on' : ''}" title="${a.desc}">
+    return `<div class="trophy ${on ? 'on' : ''}" title="${a.desc}" style="--i:${i}">
       <span class="t-icon" aria-hidden="true">${on ? a.icon : '?'}</span>
       <b>${a.name}</b>
       <small>${a.desc}</small>
@@ -39,4 +39,5 @@ export function showTrophies() {
       <div class="notes-body"><div class="trophy-grid">${cards}</div></div>
     </div>`);
   $(el, '#back').addEventListener('click', () => showMap());
+  el.querySelectorAll<HTMLElement>('.trophy, .title-card').forEach((c) => attachTilt(c, c.classList.contains('title-card') ? 4 : 12));
 }

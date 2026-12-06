@@ -31,6 +31,7 @@ export function showTitle() {
         <div class="title-ornament" aria-hidden="true">✦ ─── ✧ ─── ✦</div>
         <h1 class="game-title" data-text="아스트라 서고">아스트라 서고</h1>
         <p class="subtitle">${[...'파이썬 주문술 견습 과정'].map((c, i) => `<span style="--d:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</p>
+        <p class="greeting">${greeting(returning)}</p>
         <button class="btn btn-primary btn-large" id="start">
           <span>${returning ? '이어하기' : '서고에 들어가기'}</span>
         </button>
@@ -59,6 +60,16 @@ export function showTitle() {
     }
     showMap();
   });
+  // Enter 한 번으로 서고에 들어간다 (다른 버튼에 초점이 있으면 그 버튼이 눌린다)
+  const onKey = (e: KeyboardEvent) => {
+    if (!el.isConnected || el.classList.contains('leaving')) return document.removeEventListener('keydown', onKey);
+    if (e.key !== 'Enter' || document.querySelector('.modal-backdrop')) return;
+    if ((e.target as HTMLElement | null)?.closest('button, input, a')) return;
+    e.preventDefault();
+    document.removeEventListener('keydown', onKey);
+    $(el, '#start').click();
+  };
+  document.addEventListener('keydown', onKey);
   $(el, '#guide').addEventListener('click', () => showIntro());
   $(el, '#settings').addEventListener('click', () => openSettings());
   el.querySelector('#rush')?.addEventListener('click', () => {
@@ -69,4 +80,19 @@ export function showTitle() {
     }
   });
   el.querySelector('#ending')?.addEventListener('click', () => showEnding(showTitle));
+}
+
+/** 시간대에 따라 서고가 건네는 인사가 달라진다 */
+function greeting(returning: boolean): string {
+  const h = new Date().getHours();
+  const who = returning ? '다시 오셨군요, 견습생님.' : '어서 오세요, 견습생님.';
+  const line =
+    h < 5 ? '새벽 별이 가장 또렷한 시간이에요. 너무 늦지 않게 쉬어 가세요.'
+    : h < 9 ? '아침 햇살에 서고의 별빛이 옅어지기 전에 한 주문 어때요?'
+    : h < 12 ? '오전의 서고는 조용해서 주문 외우기 좋아요.'
+    : h < 14 ? '점심 무렵, 짧은 의뢰 하나로 머리를 깨워 볼까요?'
+    : h < 18 ? '오후의 서고에 별 먼지가 천천히 내려앉고 있어요.'
+    : h < 21 ? '해가 지고, 서고의 별들이 하나둘 깨어나고 있어요.'
+    : '밤이 깊었어요. 별이 가장 잘 보이는 시간이지요.';
+  return `<b>${who}</b> ${line}`;
 }

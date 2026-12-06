@@ -69,7 +69,9 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         if (!u.docChanged || !u.transactions.some((tr) => tr.isUserEvent('input') || tr.isUserEvent('delete'))) return;
         const c = u.view.coordsAtPos(u.state.selection.main.head);
         if (c) sparkle(c.left, (c.top + c.bottom) / 2);
-        sfx.type();
+        let inserted = '';
+        u.changes.iterChanges((_a, _b, _c, _d, text) => (inserted += text.toString()));
+        sfx.type(!inserted ? 'delete' : inserted.includes('\n') ? 'enter' : /^[^\w\s가-힣]+$/.test(inserted) ? 'symbol' : 'char');
         manaPulse();
       }),
     );

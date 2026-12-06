@@ -56,3 +56,17 @@ export function requesterFor(id: string) {
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return REQUESTERS[h % REQUESTERS.length];
 }
+
+/** 별똥별을 붙잡았을 때 비는 소원 */
+export const WISHES = [
+  '오늘은 오류 없이 한 번에 시전되기를.',
+  '들여쓰기가 늘 가지런하기를.',
+  '무한 루프에 빠지지 않기를.',
+  '괄호 짝이 언제나 맞기를.',
+  '어려운 의뢰도 끝내 풀어내기를.',
+  '서고의 모든 별이 다시 빛나기를.',
+  '내일의 내가 오늘의 코드를 이해하기를.',
+  '변수 이름이 술술 떠오르기를.',
+  '친구들과 함께 마지막 층에 닿기를.',
+  'IndexError가 오늘은 쉬어 가기를.',
+];

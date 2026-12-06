@@ -16,6 +16,8 @@ export interface Stats {
   nightOwl: number;
   /** 의뢰인 이름 → 도운 횟수 */
   helped?: Record<string, number>;
+  /** 붙잡은 별똥별 수 */
+  wishes?: number;
 }
 
 export function stats(): Stats {
@@ -48,6 +50,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'predict-5', icon: '👁', name: '예언자', desc: '결과 예측 스테이지 5개 클리어', done: () => (stats().byType.predict ?? 0) >= 5 },
   { id: 'full-5', icon: '📖', name: '백지의 주문서', desc: '전체 작성 스테이지 5개 클리어', done: () => (stats().byType.full ?? 0) >= 5 },
   { id: 'practice', icon: '🕯', name: '연습은 배신하지 않는다', desc: '연습 모드로 스테이지 클리어', done: () => stats().practiceClears > 0 },
+  { id: 'wish', icon: '🌠', name: '별똥별에 소원을', desc: '하늘을 가르는 별똥별을 붙잡기', done: () => (stats().wishes ?? 0) > 0 },
   { id: 'night-owl', icon: '🦉', name: '올빼미 견습생', desc: '새벽(0~5시)에 스테이지 클리어', done: () => stats().nightOwl > 0 },
   { id: 'floor-1', icon: '🏛', name: '첫 층 정복', desc: '한 층의 모든 별을 깨움', done: () => floorsCleared() >= 1 },
   { id: 'floor-4', icon: '🗼', name: '탑의 중턱', desc: '4개 층 정복', done: () => floorsCleared() >= 4 },

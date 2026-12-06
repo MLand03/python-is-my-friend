@@ -598,7 +598,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         const took = stage.timeLimitSec - remaining;
         if (!fastest || took < fastest.sec) fastest = { n: idx + 1, sec: took };
       }
-      log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}\n${who.icon} ${requesterThanks(p.id)}`, 'good');
+      log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점\n  ${[`기본 100`, bonus ? `남은 시간 +${bonus}` : '', HINT_PENALTY[hintLevel] ? `귀띔 -${HINT_PENALTY[hintLevel]}` : '', mult > 1 ? `콤보 ×${mult}` : ''].filter(Boolean).join(' · ')}\n${who.icon} ${requesterThanks(p.id)}`, 'good');
       workEl.classList.add('cast-success');
       manaPulse(1);
       popScore(gained, mult);

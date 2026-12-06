@@ -224,8 +224,9 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       .map((_, i) => {
         const pct = statuses[i] === 'current' && !practice ? (remaining / stage.timeLimitSec) * 100 : 0;
         const urgent = statuses[i] === 'current' && !practice && remaining <= 10;
-        return `<div class="scroll ${statuses[i]} ${urgent ? 'urgent' : ''}">
-          <span>의뢰 ${i + 1}</span>
+        const last = i === stage.problems.length - 1 && stage.problems.length > 1;
+        return `<div class="scroll ${statuses[i]} ${urgent ? 'urgent' : ''} ${last ? 'last' : ''}">
+          <span>${last && statuses[i] === 'current' ? '마지막 의뢰 ✦' : `의뢰 ${i + 1}`}</span>
           ${statuses[i] === 'current' && !practice ? `<div class="timebar"><i style="width:${pct}%"></i></div><small>${Math.ceil(remaining)}초</small>` : ''}
           ${statuses[i] === 'done' ? '<small>완료 ✦</small>' : ''}
           ${statuses[i] === 'fail' ? '<small>실패</small>' : ''}
@@ -940,11 +941,23 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     renderRail();
     renderHud();
     unfurl();
+    if (idx === stage.problems.length - 1 && stage.problems.length > 1) finalCall();
     work?.focus?.();
     startTimer();
   }
 
   /** 새 의뢰가 펼쳐진다: 의뢰문은 잉크처럼 번져 나오고 주문서는 가운데서 좌우로 열린다 */
+  /** 마지막 의뢰가 펼쳐지면 화면 가운데에 잠깐 금빛 글씨가 떠올랐다 사라진다 */
+  function finalCall() {
+    const f = document.createElement('div');
+    f.className = 'final-call';
+    f.setAttribute('aria-hidden', 'true');
+    f.innerHTML = '<span>✦ 마지막 의뢰 ✦</span>';
+    el.appendChild(f);
+    sfx.finalCall();
+    setTimeout(() => f.remove(), 1700);
+  }
+
   function unfurl() {
     for (const node of [promptEl, workEl]) {
       node.classList.remove('unfurl');

@@ -4,6 +4,7 @@ import { mount, $, starText } from './ui';
 import { showTitle } from './title';
 import { startStage } from './stage';
 import { magicCircle } from '../fx/magicCircle';
+import { openSettings } from './settings';
 
 // 별자리 모양: 챕터마다 다른 모양을 돌려 쓴다 (화면 비율 %). 스테이지가 5개보다 많으면 자동 배치.
 const LAYOUTS_WIDE = [
@@ -116,6 +117,7 @@ export function showMap(chapterIndex?: number) {
           <h2>${chapter.floorName}</h2>
         </div>
         <div class="total-stars" title="모은 별">★ ${total} <small>/ ${totalMax}</small></div>
+        <button class="btn btn-ghost icon-btn" id="settings" aria-label="설정" title="설정">⚙</button>
         <label class="toggle">
           <input type="checkbox" id="practice" ${progress.practice ? 'checked' : ''} />
           <span>연습 모드 <small>(타이머 없음, 별 최대 1개)</small></span>
@@ -133,6 +135,7 @@ export function showMap(chapterIndex?: number) {
     </div>`);
 
   $(el, '#back').addEventListener('click', showTitle);
+  $(el, '#settings').addEventListener('click', () => openSettings(() => showMap()));
   $<HTMLInputElement>(el, '#practice').addEventListener('change', (e) => {
     progress.practice = (e.target as HTMLInputElement).checked;
     saveProgress();

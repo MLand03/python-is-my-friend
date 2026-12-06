@@ -1,0 +1,100 @@
+import { settings, updateSettings } from '../settings';
+import { sfx } from '../audio';
+import { progress, saveProgress } from '../progress';
+
+const FONT_STEPS = [
+  { v: 0.9, label: '작게' },
+  { v: 1, label: '보통' },
+  { v: 1.15, label: '크게' },
+  { v: 1.3, label: '아주 크게' },
+];
+
+/** 설정 창 (현재 화면 위에 덮어 띄운다). */
+export function openSettings(onClose?: () => void) {
+  if (document.querySelector('.modal-backdrop')) return;
+  const back = document.createElement('div');
+  back.className = 'modal-backdrop';
+  back.innerHTML = `
+    <div class="panel modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <h2 id="settings-title">서고 설정</h2>
+      <label class="setting-row">
+        <span>효과음</span>
+        <input type="range" min="0" max="100" step="5" id="sfx" value="${Math.round(settings.sfx * 100)}" />
+        <output id="sfx-v">${Math.round(settings.sfx * 100)}</output>
+      </label>
+      <label class="setting-row">
+        <span>배경음</span>
+        <input type="range" min="0" max="100" step="5" id="bgm" value="${Math.round(settings.bgm * 100)}" />
+        <output id="bgm-v">${Math.round(settings.bgm * 100)}</output>
+      </label>
+      <div class="setting-row">
+        <span>글자 크기</span>
+        <div class="seg" role="radiogroup" aria-label="글자 크기">
+          ${FONT_STEPS.map((f) => `<button class="seg-btn ${settings.fontScale === f.v ? 'on' : ''}" data-v="${f.v}" role="radio" aria-checked="${settings.fontScale === f.v}">${f.label}</button>`).join('')}
+        </div>
+      </div>
+      <label class="setting-row check">
+        <span>움직임 줄이기 <small>(회전·흔들림·입자 효과 최소화)</small></span>
+        <input type="checkbox" id="motion" ${settings.reduceMotion ? 'checked' : ''} />
+      </label>
+      <div class="setting-row danger">
+        <span>진행도 초기화 <small>(별, 점수, 오답 노트 모두 삭제)</small></span>
+        <button class="btn btn-ghost btn-small" id="reset">초기화</button>
+      </div>
+      <div class="actions center"><button class="btn btn-primary" id="close">닫기</button></div>
+    </div>`;
+  document.body.appendChild(back);
+  const q = <T extends HTMLElement>(sel: string) => back.querySelector(sel) as T;
+
+  const close = () => {
+    back.remove();
+    document.removeEventListener('keydown', onKey);
+    onClose?.();
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') close();
+  };
+  document.addEventListener('keydown', onKey);
+  back.addEventListener('click', (e) => {
+    if (e.target === back) close();
+  });
+  q('#close').addEventListener('click', close);
+
+  for (const key of ['sfx', 'bgm'] as const) {
+    const input = q<HTMLInputElement>(`#${key}`);
+    input.addEventListener('input', () => {
+      q(`#${key}-v`).textContent = input.value;
+      updateSettings({ [key]: Number(input.value) / 100 });
+    });
+    if (key === 'sfx') input.addEventListener('change', () => sfx.success(1));
+  }
+  back.querySelectorAll<HTMLButtonElement>('.seg-btn').forEach((b) =>
+    b.addEventListener('click', () => {
+      updateSettings({ fontScale: Number(b.dataset.v) });
+      back.querySelectorAll('.seg-btn').forEach((x) => {
+        x.classList.toggle('on', x === b);
+        x.setAttribute('aria-checked', String(x === b));
+      });
+    }),
+  );
+  q<HTMLInputElement>('#motion').addEventListener('change', (e) => updateSettings({ reduceMotion: (e.target as HTMLInputElement).checked }));
+
+  const reset = q<HTMLButtonElement>('#reset');
+  let armed = false;
+  reset.addEventListener('click', () => {
+    if (!armed) {
+      armed = true;
+      reset.textContent = '정말 지울까요? 한 번 더 누르기';
+      reset.classList.add('armed');
+      return;
+    }
+    progress.stars = {};
+    progress.best = {};
+    progress.wrong = [];
+    delete progress.lastChapter;
+    saveProgress();
+    reset.textContent = '초기화했어요';
+    reset.disabled = true;
+  });
+  q<HTMLButtonElement>('#close').focus();
+}

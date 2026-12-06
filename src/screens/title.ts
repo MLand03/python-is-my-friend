@@ -4,7 +4,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { openSettings } from './settings';
 import { showIntro, hasSeen } from './guide';
 import { chapters } from '../content';
-import { progress, chapterStars, defaultChapterIndex, starsToday } from '../progress';
+import { progress, chapterStars, defaultChapterIndex, starsToday, streakDays } from '../progress';
 import { showEnding } from './ending';
 import { setSkyHue, sparkle } from '../stars';
 import { setBgmFloor, setBgmTension, sfx } from '../audio';
@@ -40,7 +40,7 @@ export function showTitle() {
         <button class="btn btn-primary btn-large" id="start">
           <span>${returning ? '이어하기' : '서고에 들어가기'}</span>
         </button>
-        ${returning ? `<div class="continue-info">${ch.chapter}층 · ${ch.title} &nbsp;★ ${total}${progress.wrong.length ? ` &nbsp;📜 ${progress.wrong.length}` : ''}${starsToday() ? `<span class="today-stars">오늘 +${starsToday()}★</span>` : ''}</div>` : ''}
+        ${returning ? `<div class="continue-info">${ch.chapter}층 · ${ch.title} &nbsp;★ ${total}${progress.wrong.length ? ` &nbsp;📜 ${progress.wrong.length}` : ''}${starsToday() ? `<span class="today-stars">오늘 +${starsToday()}★</span>` : ''}</div>${candle()}` : ''}
         <div class="title-sub">
           ${returning ? `<button class="btn btn-ghost" id="rush" title="깨운 층의 빈칸·예측 문제가 무작위로 쏟아져요">🌠 별똥별 러시${progress.rushBest ? ` <small>${progress.rushBest}</small>` : ''}</button>` : ''}
           <button class="btn btn-ghost" id="guide">📖 안내</button>
@@ -147,4 +147,12 @@ function titleChime(el: HTMLElement) {
       }
     }
   });
+}
+
+// 며칠째 이어 온 서고의 촛불 (이틀 이상일 때만). 오늘 아직이면 불꽃이 가늘게 흔들린다.
+function candle(): string {
+  const { days, today } = streakDays();
+  if (days < 2) return '';
+  return `<div class="candle-streak ${today ? 'lit' : 'waiting'}" title="며칠 연속으로 의뢰를 완수했는지">
+    <span class="flame" aria-hidden="true"></span>${days}일째 촛불${today ? '이 타오르는 중' : ' · 오늘도 이어 주세요'}</div>`;
 }

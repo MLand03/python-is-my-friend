@@ -3,14 +3,14 @@ import { TYPE_LABEL, nextStageOf, chapters, buildRush } from '../content';
 import { md, escapeHtml } from '../md';
 import { highlightPython } from '../highlight';
 import { requesterFor, requesterLine } from '../lore';
-import { recordStage, progress, saveProgress } from '../progress';
+import { recordStage, progress, saveProgress, takeStreakNews } from '../progress';
 import { burst, gloom, sparkle } from '../stars';
 import { mount, $, setTitleSoon } from './ui';
 import { magicCircle } from '../fx/magicCircle';
 import { showMap } from './map';
 import { startStage } from './stage';
 import { sfx } from '../audio';
-import { checkAchievements, recordOutcomeStats, stats, currentTitle } from '../achievements';
+import { checkAchievements, recordOutcomeStats, stats, currentTitle, showToast } from '../achievements';
 import { isGameComplete, showEnding } from './ending';
 
 export interface StageOutcome {
@@ -110,6 +110,9 @@ export function showResult(o: StageOutcome) {
     el.querySelector('.next-teaser')?.addEventListener('click', () => startStage(next.chapter, next.stage));
   }
   checkAchievements();
+  // 며칠째 이어 온 촛불: 이틀 이상 이어졌을 때만 알린다
+  const streak = takeStreakNews();
+  if (streak >= 2) setTimeout(() => showToast('🕯️', '서고의 촛불', `${streak}일째 불을 밝혔어요`, streak >= 7 ? '일주일 넘게 꺼지지 않은 촛불이에요!' : '내일도 이어서 밝혀 주세요.', 'candle-toast'), 1600);
 
   // 키보드로 바로 이어 가기: Enter 다음(또는 엔딩), R 다시 도전, Esc 별자리로
   const onKey = (e: KeyboardEvent) => {

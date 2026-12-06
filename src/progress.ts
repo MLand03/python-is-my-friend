@@ -22,6 +22,8 @@ export interface Progress {
   today?: { date: string; stars: number };
   /** 마지막으로 들어간 스테이지 (지도의 책갈피) */
   lastStage?: string;
+  /** 며칠 연속으로 의뢰를 완수했는지 (서고의 촛불) */
+  streak?: { last: string; days: number };
 }
 
 function load(): Progress {
@@ -40,7 +42,38 @@ export function saveProgress() {
   localStorage.setItem(KEY, JSON.stringify(progress));
 }
 
+/** 의뢰를 완수한 날을 이어 센다. 오늘 처음 이어졌으면 새 연속 일수를 돌려준다. */
+function touchStreak(): number {
+  const d = todayKey();
+  const s = progress.streak;
+  if (s?.last === d) return 0;
+  const y = new Date();
+  y.setDate(y.getDate() - 1);
+  const days = s?.last === todayKey(y) ? s.days + 1 : 1;
+  progress.streak = { last: d, days };
+  return days;
+}
+
+/** 지금 이어지고 있는 연속 일수 (어제나 오늘 완수했으면 유효) */
+export function streakDays(): { days: number; today: boolean } {
+  const s = progress.streak;
+  if (!s) return { days: 0, today: false };
+  if (s.last === todayKey()) return { days: s.days, today: true };
+  const y = new Date();
+  y.setDate(y.getDate() - 1);
+  return s.last === todayKey(y) ? { days: s.days, today: false } : { days: 0, today: false };
+}
+
+/** 방금 이어진 연속 일수 (결과 화면 알림용, 읽으면 비운다) */
+let streakJustNow = 0;
+export function takeStreakNews(): number {
+  const n = streakJustNow;
+  streakJustNow = 0;
+  return n;
+}
+
 export function recordStage(stageId: string, stars: number, score: number, wrongIds: string[]) {
+  if (stars > 0) streakJustNow = touchStreak();
   const gain = Math.max(0, stars - (progress.stars[stageId] ?? 0));
   if (gain) {
     const d = todayKey();

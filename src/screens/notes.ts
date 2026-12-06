@@ -39,8 +39,8 @@ export function showNotes(toast?: string) {
             ${r.problem.code ? `<pre class="code-view note-code">${highlightPython(r.problem.code)}</pre>` : ''}
             <details class="note-answer">
               <summary>모범 주문 보기</summary>
-              <pre class="code-view">${highlightPython(r.problem.solution)}</pre>
-              <p class="explain-line">✦ ${md(r.problem.explain)}</p>
+              <pre class="code-view">${(r.problem.type ?? r.stage.type) === 'predict' ? escapeHtml(r.problem.solution) : highlightPython(r.problem.solution)}</pre>
+              <div class="explain-line">✦ ${md(r.problem.explain)}</div>
             </details>
           </article>`,
           )

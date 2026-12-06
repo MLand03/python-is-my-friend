@@ -1264,3 +1264,14 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .loading .ld-tip.on { animation: ld-tip 3.8s ease-in-out forwards; }
 @keyframes ld-tip { 0% { opacity: 0; transform: translateY(6px); filter: blur(3px); } 12%, 85% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: translateY(-4px); filter: blur(2px); } }
 .reduce-motion .loading .ld-tip.on { animation: none; opacity: 1; }
+
+/* ---------- 결과 화면: 단축키 표시, 해설 카드 펼침 ---------- */
+.btn .kbd {
+  font-size: 11px; font-weight: 400; margin-left: 6px; padding: 1px 6px; border-radius: 5px;
+  border: 1px solid currentColor; opacity: 0.55; vertical-align: 1px;
+}
+@media (hover: none), (max-width: 760px) { .btn .kbd { display: none; } }
+.btn.pressed { transform: scale(0.95); box-shadow: 0 0 24px rgba(232, 196, 106, 0.6); }
+.explain-card[open] .explain-body { animation: card-unfold 0.35s cubic-bezier(.2,.8,.2,1); transform-origin: top; }
+@keyframes card-unfold { from { opacity: 0; transform: translateY(-6px) scaleY(0.96); -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 30%); mask-image: linear-gradient(180deg, #000 0%, transparent 30%); } }
+.reduce-motion .explain-card[open] .explain-body { animation: none; }

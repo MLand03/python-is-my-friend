@@ -6,6 +6,16 @@ import { keymap, Decoration, type DecorationSet } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
 import { python } from '@codemirror/lang-python';
 import { oneDark } from '@codemirror/theme-one-dark';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { tags } from '@lezer/highlight';
+
+// 주문서의 '룬': 키워드와 함수 이름이 은은하게 빛난다 (색은 oneDark를 그대로 쓰고 빛만 더한다)
+const runeGlow = HighlightStyle.define([
+  { tag: [tags.keyword, tags.controlKeyword, tags.definitionKeyword, tags.operatorKeyword, tags.moduleKeyword], textShadow: '0 0 6px rgba(200, 155, 255, 0.55)' },
+  { tag: [tags.function(tags.variableName), tags.function(tags.definition(tags.variableName))], textShadow: '0 0 6px rgba(97, 175, 239, 0.45)' },
+  { tag: [tags.string], textShadow: '0 0 5px rgba(152, 195, 121, 0.35)' },
+  { tag: [tags.bool, tags.null, tags.number], textShadow: '0 0 5px rgba(209, 154, 102, 0.45)' },
+]);
 
 const astraTheme = EditorView.theme(
   {
@@ -14,7 +24,7 @@ const astraTheme = EditorView.theme(
     '.cm-gutters': { backgroundColor: 'transparent', borderRight: '1px solid rgba(232,196,106,0.18)', color: '#6f6a9a' },
     '.cm-activeLine': { backgroundColor: 'rgba(92,225,230,0.06)' },
     '.cm-activeLineGutter': { backgroundColor: 'rgba(92,225,230,0.08)', color: '#e8c46a' },
-    '.cm-cursor': { borderLeftColor: '#5ce1e6' },
+    '.cm-cursor': { borderLeftColor: '#5ce1e6', borderLeftWidth: '2px', boxShadow: '0 0 8px 1px rgba(92,225,230,0.8)' },
     '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: 'rgba(124,92,230,0.35)' },
   },
   { dark: true },
@@ -56,6 +66,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
     basicSetup,
     python(),
     oneDark,
+    syntaxHighlighting(runeGlow),
     astraTheme,
     keymap.of([indentWithTab]),
     errorLineField,

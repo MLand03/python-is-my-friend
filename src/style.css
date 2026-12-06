@@ -1247,3 +1247,20 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .code-view .tok-fn, .line code .tok-fn { color: #61afef; text-shadow: 0 0 6px rgba(97, 175, 239, 0.4); }
 /* 저주가 드러난 줄은 룬 색 대신 저주의 분홍빛으로 물든다 */
 .line.revealed code span { color: inherit; text-shadow: none; }
+
+/* ---------- 로딩: 서고의 등불 + 서고의 지혜 ---------- */
+.loading .ld-title { color: var(--gold); font-size: 17px; line-height: 1.6; }
+.loading .ld-title small { color: var(--muted); font-size: 13px; }
+.ld-dots i { font-style: normal; animation: ld-dot 1.2s ease-in-out infinite; }
+.ld-dots i:nth-child(2) { animation-delay: 0.2s; }
+.ld-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ld-dot { 0%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+.loading .ld-tip {
+  max-width: min(440px, 86vw); margin: 4px 16px 0; padding: 12px 16px; border-radius: 12px;
+  background: rgba(124, 92, 230, 0.12); border: 1px solid rgba(232, 196, 106, 0.2);
+  color: var(--text); font-size: 14px; line-height: 1.6; opacity: 0;
+}
+.loading .ld-tip b { display: block; color: var(--teal); font-size: 12px; letter-spacing: 0.15em; margin-bottom: 4px; }
+.loading .ld-tip.on { animation: ld-tip 3.8s ease-in-out forwards; }
+@keyframes ld-tip { 0% { opacity: 0; transform: translateY(6px); filter: blur(3px); } 12%, 85% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: translateY(-4px); filter: blur(2px); } }
+.reduce-motion .loading .ld-tip.on { animation: none; opacity: 1; }

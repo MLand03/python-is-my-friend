@@ -17,6 +17,7 @@ import { settings } from '../settings';
 import { sfx, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
 import { mount, $ } from './ui';
 import { showMap } from './map';
+import { LIBRARY_TIPS } from '../lore';
 import { showResult, showRushResult, type StageOutcome } from './result';
 
 const CRYSTAL = `<span class="slot"><svg viewBox="0 0 40 48" aria-hidden="true">
@@ -109,7 +110,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       <div class="tension-glow" aria-hidden="true"></div>
       <div class="flow-aura" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
       <div class="fx-layer" id="fx" aria-hidden="true"></div>
-      <div class="loading" id="loading"><div class="loading-circle">${magicCircle()}</div><p>마나를 모으는 중… (파이썬 엔진 로딩)</p></div>
+      <div class="loading" id="loading"><div class="loading-circle">${magicCircle()}</div><p class="ld-title">서고의 등불을 켜는 중<span class="ld-dots"><i>.</i><i>.</i><i>.</i></span><br /><small>파이썬 엔진을 불러오고 있어요</small></p><p class="ld-tip"></p></div>
     </div>`);
 
   // 배경 마법진: 평소엔 아주 느리게, 타이핑으로 마나가 차오르면 빨라지고 밝아진다
@@ -884,8 +885,20 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
 
   renderRail();
   renderHud();
+  // 기다리는 동안 서고의 지혜가 한 줄씩 바뀌며 떠오른다
+  const tipEl = loadingEl.querySelector<HTMLElement>('.ld-tip')!;
+  let tipIdx = Math.floor(Math.random() * LIBRARY_TIPS.length);
+  const showTip = () => {
+    tipEl.classList.remove('on');
+    void tipEl.offsetWidth;
+    tipEl.innerHTML = `<b>서고의 지혜</b>${escapeHtml(LIBRARY_TIPS[tipIdx++ % LIBRARY_TIPS.length])}`;
+    tipEl.classList.add('on');
+  };
+  showTip();
+  const tipTimer = window.setInterval(() => (loadingEl.isConnected ? showTip() : clearInterval(tipTimer)), 3800);
   grader.ready
     .then(() => {
+      clearInterval(tipTimer);
       if (ended) return;
       loadingEl.remove();
       (rush ? Promise.resolve() : introduceType(stage.type))
@@ -895,6 +908,9 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         });
     })
     .catch((err) => {
-      loadingEl.innerHTML = `<p>파이썬 엔진을 불러오지 못했어요.<br><small>${escapeHtml(String(err))}</small></p>`;
+      clearInterval(tipTimer);
+      loadingEl.innerHTML = `<p>서고의 등불이 켜지지 않았어요.<br><small>파이썬 엔진을 불러오지 못했어요: ${escapeHtml(String(err))}</small></p>
+        <button class="btn btn-primary" id="reload">다시 시도 ✦</button>`;
+      loadingEl.querySelector('#reload')?.addEventListener('click', () => location.reload());
     });
 }

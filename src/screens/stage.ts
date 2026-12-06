@@ -278,6 +278,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
 
   // 수정구슬: 결과가 한 글자씩 떠오르듯 적힌다 (길어도 0.7초 안에 끝)
   let typingRaf = 0;
+  const cheered = new Set<string>();
   function log(text: string, cls = '') {
     cancelAnimationFrame(typingRaf);
     consoleEl.className = cls;
@@ -575,7 +576,10 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       breakCombo();
       wrongIds.add(p.id);
       sfx.fail();
-      log(typeOf(p) === 'predict' ? '✗ 아쉬워요. 코드를 한 줄씩 다시 따라가 보세요.' : reportText(rep), 'bad');
+      const first = !cheered.has(p.id);
+      cheered.add(p.id);
+      const cheer = first ? `\n\n${requesterFor(p.id).icon} ${requesterFor(p.id).cheer}` : '';
+      log((typeOf(p) === 'predict' ? '✗ 아쉬워요. 코드를 한 줄씩 다시 따라가 보세요.' : reportText(rep)) + cheer, 'bad');
       const firstErr = rep.cases.find((c) => c.error && !c.timeout)?.error;
       work?.markError?.(firstErr ? explainError(firstErr).line ?? null : null);
       addShadow(1);

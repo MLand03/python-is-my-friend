@@ -1,6 +1,6 @@
 import type { EditorView } from 'codemirror';
 import type { Chapter, Problem, Stage } from '../content';
-import { TYPE_GUIDE, TYPE_LABEL } from '../content';
+import { TYPE_GUIDE, TYPE_LABEL, chapters } from '../content';
 import { grader } from '../grader/instance';
 import { judge, type JudgeReport } from '../grader/grader';
 import { createEditor } from '../editor';
@@ -107,7 +107,7 @@ export function startStage(chapter: Chapter, stage: Stage) {
     stopTimer();
     ended = true;
     document.removeEventListener('keydown', onKey);
-    showMap();
+    showMap(chapters.indexOf(chapter));
   });
   hintBtn.addEventListener('click', showNextHint);
 

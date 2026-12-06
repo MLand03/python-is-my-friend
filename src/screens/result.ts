@@ -1,5 +1,5 @@
 import type { Chapter, Stage } from '../content';
-import { TYPE_LABEL } from '../content';
+import { TYPE_LABEL, nextStageOf, chapters } from '../content';
 import { md, escapeHtml } from '../md';
 import { recordStage } from '../progress';
 import { burst } from '../stars';
@@ -21,8 +21,8 @@ export interface StageOutcome {
 
 export function showResult(o: StageOutcome) {
   recordStage(o.stage.id, o.stars, o.cleared ? o.score : 0, o.wrongIds);
-  const idx = o.chapter.stages.indexOf(o.stage);
-  const next = o.cleared ? o.chapter.stages[idx + 1] : undefined;
+  const next = o.cleared ? nextStageOf(o.stage) : undefined;
+  const nextIsNewFloor = next && next.chapter !== o.chapter;
 
   const cards = o.stage.problems
     .map(
@@ -56,7 +56,7 @@ export function showResult(o: StageOutcome) {
         <div class="actions center">
           <button class="btn btn-ghost" id="map">별자리로</button>
           <button class="btn btn-ghost" id="retry">다시 도전</button>
-          ${next ? '<button class="btn btn-primary" id="next">다음 의뢰 ✦</button>' : ''}
+          ${next ? `<button class="btn btn-primary" id="next">${nextIsNewFloor ? '다음 층으로 ✦' : '다음 의뢰 ✦'}</button>` : ''}
         </div>
       </div>
       <div class="panel cards-panel">
@@ -65,9 +65,9 @@ export function showResult(o: StageOutcome) {
       </div>
     </div>`);
 
-  $(el, '#map').addEventListener('click', showMap);
+  $(el, '#map').addEventListener('click', () => showMap(chapters.indexOf(o.chapter)));
   $(el, '#retry').addEventListener('click', () => startStage(o.chapter, o.stage));
-  if (next) $(el, '#next').addEventListener('click', () => startStage(o.chapter, next));
+  if (next) $(el, '#next').addEventListener('click', () => startStage(next.chapter, next.stage));
   if (o.cleared) {
     const r = $(el, '.big-stars').getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2, 140);

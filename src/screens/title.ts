@@ -15,5 +15,5 @@ export function showTitle() {
         <p class="tiny">별빛이 꺼진 탑에서, 코드는 곧 주문이 된다.</p>
       </div>
     </div>`);
-  $(el, '#start').addEventListener('click', showMap);
+  $(el, '#start').addEventListener('click', () => showMap());
 }

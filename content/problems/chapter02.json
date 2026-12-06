@@ -1,0 +1,478 @@
+{
+  "chapter": 2,
+  "title": "연산자",
+  "floorName": "두 번째 층: 저울과 모래시계의 방",
+  "stages": [
+    {
+      "id": "2-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "2-1-01",
+          "prompt": "마나 결정 17개를 5명에게 똑같이 나눠 주면 한 명당 몇 개일까요? **몫**을 구하는 연산자를 채우세요. (출력: `3`)",
+          "code": "print(17 ___ 5)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3"
+            }
+          ],
+          "hints": [
+            "`/`는 소수까지 나눠요(3.4).",
+            "소수점 아래를 버린 몫을 주는 연산자는 슬래시 두 개예요.",
+            "`//`"
+          ],
+          "solution": "print(17 // 5)",
+          "explain": "`//`는 몫(정수 나눗셈), `/`는 소수까지 나오는 나눗셈이다."
+        },
+        {
+          "id": "2-1-02",
+          "prompt": "나눠 주고 **남는** 결정은 몇 개일까요? 나머지를 구하는 연산자를 채우세요. (출력: `2`)",
+          "code": "print(17 ___ 5)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "2"
+            }
+          ],
+          "hints": [
+            "나머지 연산자는 퍼센트 기호처럼 생겼어요.",
+            "17 = 5 × 3 + 2",
+            "`%`"
+          ],
+          "solution": "print(17 % 5)",
+          "explain": "`%`는 나머지. 짝수 판별(`n % 2 == 0`) 같은 곳에 자주 쓴다."
+        },
+        {
+          "id": "2-1-03",
+          "prompt": "마법진이 단계마다 두 배로 커집니다. 10단계 후의 크기 2의 10제곱을 구하세요. (출력: `1024`)",
+          "code": "print(2 ___ 10)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "1024"
+            }
+          ],
+          "hints": [
+            "거듭제곱 연산자는 곱셈 기호 두 개예요.",
+            "`2 ** 3`은 8이에요.",
+            "`**`"
+          ],
+          "solution": "print(2 ** 10)",
+          "explain": "`a ** b`는 a의 b제곱이다."
+        },
+        {
+          "id": "2-1-04",
+          "prompt": "입력받은 마나가 **30 이상**이면 `True`, 아니면 `False`를 출력하세요.",
+          "code": "mana = int(input())\nprint(mana ___ 30)",
+          "tests": [
+            {
+              "stdin": "30\n",
+              "expected": "True"
+            },
+            {
+              "stdin": "31\n",
+              "expected": "True"
+            },
+            {
+              "stdin": "29\n",
+              "expected": "False"
+            }
+          ],
+          "hints": [
+            "비교 연산자의 결과는 `True` 또는 `False`예요.",
+            "'이상'은 같거나 큰 것이에요.",
+            "`>=`"
+          ],
+          "solution": "mana = int(input())\nprint(mana >= 30)",
+          "explain": "`>=`(이상), `<=`(이하), `==`(같다), `!=`(다르다). `=`는 비교가 아니라 대입이다."
+        }
+      ]
+    },
+    {
+      "id": "2-2",
+      "type": "predict",
+      "timeLimitSec": 40,
+      "problems": [
+        {
+          "id": "2-2-01",
+          "prompt": "결과는?",
+          "code": "print(7 / 2)",
+          "choices": [
+            "3",
+            "3.5",
+            "4",
+            "3.0"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3.5"
+            }
+          ],
+          "hints": [
+            "`/`는 몫이 아니라 진짜 나눗셈이에요.",
+            "결과는 항상 실수(float)예요."
+          ],
+          "solution": "3.5",
+          "explain": "`/`의 결과는 나누어떨어져도 float다. `6 / 2`는 `3.0`."
+        },
+        {
+          "id": "2-2-02",
+          "prompt": "음수의 몫은 조심해야 합니다. 결과는?",
+          "code": "print(-7 // 2)",
+          "choices": [
+            "-3",
+            "-4",
+            "-3.5",
+            "3"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "-4"
+            }
+          ],
+          "hints": [
+            "`//`는 소수점을 '버리는' 게 아니라 더 작은 쪽 정수로 내려요.",
+            "-3.5보다 작은 정수 중 가장 큰 것은?"
+          ],
+          "solution": "-4",
+          "explain": "`//`는 바닥 나눗셈(floor)이라 음수에서는 -3이 아니라 -4가 된다."
+        },
+        {
+          "id": "2-2-03",
+          "prompt": "결과는?",
+          "code": "print(3 > 2 and 2 > 5)",
+          "choices": [
+            "True",
+            "False",
+            "3",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "False"
+            }
+          ],
+          "hints": [
+            "`and`는 양쪽이 모두 참이어야 참이에요.",
+            "`2 > 5`는 거짓이에요."
+          ],
+          "solution": "False",
+          "explain": "`and`는 둘 다 참일 때만, `or`는 하나라도 참이면 참이다."
+        },
+        {
+          "id": "2-2-04",
+          "prompt": "연산 순서를 생각해서 결과를 적으세요.",
+          "code": "print(10 - 2 * 3)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "4"
+            }
+          ],
+          "hints": [
+            "곱셈이 뺄셈보다 먼저예요.",
+            "2 * 3 = 6"
+          ],
+          "solution": "4",
+          "explain": "산술 연산 우선순위: `**` → `*`,`/`,`//`,`%` → `+`,`-`. 헷갈리면 괄호를 쓰자."
+        },
+        {
+          "id": "2-2-05",
+          "prompt": "복합 대입 연산자를 따라가 결과를 적으세요.",
+          "code": "x = 5\nx += 3\nx *= 2\nprint(x)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "16"
+            }
+          ],
+          "hints": [
+            "`x += 3`은 `x = x + 3`과 같아요.",
+            "5 → 8 → ?"
+          ],
+          "solution": "16",
+          "explain": "`+=`, `-=`, `*=` 등은 계산 후 같은 변수에 다시 담는 줄임 표현이다."
+        }
+      ]
+    },
+    {
+      "id": "2-3",
+      "type": "block",
+      "timeLimitSec": 110,
+      "problems": [
+        {
+          "id": "2-3-01",
+          "prompt": "`is_even(n)`은 `n`이 짝수면 `True`, 홀수면 `False`를 돌려줍니다.",
+          "starter": "def is_even(n):\n    ",
+          "entry": "is_even",
+          "tests": [
+            {
+              "args": [
+                4
+              ],
+              "expected": true
+            },
+            {
+              "args": [
+                7
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                0
+              ],
+              "expected": true
+            },
+            {
+              "args": [
+                -2
+              ],
+              "expected": true
+            }
+          ],
+          "hints": [
+            "짝수는 2로 나눈 나머지가 0이에요.",
+            "비교식 자체가 `True`/`False` 값이에요.",
+            "`return n % 2 == 0`"
+          ],
+          "solution": "def is_even(n):\n    return n % 2 == 0",
+          "explain": "비교 결과를 바로 `return`하면 `if` 없이도 참/거짓을 돌려줄 수 있다."
+        },
+        {
+          "id": "2-3-02",
+          "prompt": "`share(total)`은 마나 결정 `total`개를 견습생 3명에게 똑같이 나눌 때 `(한 명당 개수, 남는 개수)`를 돌려줍니다. 예: `share(17)` → `(5, 2)`",
+          "starter": "def share(total):\n    ",
+          "entry": "share",
+          "tests": [
+            {
+              "args": [
+                17
+              ],
+              "expected": [
+                5,
+                2
+              ]
+            },
+            {
+              "args": [
+                9
+              ],
+              "expected": [
+                3,
+                0
+              ]
+            },
+            {
+              "args": [
+                2
+              ],
+              "expected": [
+                0,
+                2
+              ]
+            }
+          ],
+          "hints": [
+            "몫은 `//`, 나머지는 `%`.",
+            "값 두 개를 쉼표로 이어 돌려주면 튜플이 돼요.",
+            "`return total // 3, total % 3`"
+          ],
+          "solution": "def share(total):\n    return total // 3, total % 3",
+          "explain": "`return a, b`는 튜플 `(a, b)`를 돌려준다. 내장 함수 `divmod(total, 3)`도 같은 일을 한다."
+        },
+        {
+          "id": "2-3-03",
+          "prompt": "`in_range(x)`는 `x`가 1 이상 100 이하이면 `True`를 돌려줍니다.",
+          "starter": "def in_range(x):\n    ",
+          "entry": "in_range",
+          "tests": [
+            {
+              "args": [
+                1
+              ],
+              "expected": true
+            },
+            {
+              "args": [
+                100
+              ],
+              "expected": true
+            },
+            {
+              "args": [
+                0
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                101
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                50
+              ],
+              "expected": true
+            }
+          ],
+          "hints": [
+            "두 조건을 `and`로 묶을 수 있어요.",
+            "파이썬은 `1 <= x <= 100`처럼 비교를 이어 쓸 수도 있어요.",
+            "`return 1 <= x <= 100`"
+          ],
+          "solution": "def in_range(x):\n    return 1 <= x <= 100",
+          "explain": "연쇄 비교 `a <= x <= b`는 `a <= x and x <= b`와 같다."
+        }
+      ]
+    },
+    {
+      "id": "2-4",
+      "type": "full",
+      "timeLimitSec": 180,
+      "problems": [
+        {
+          "id": "2-4-01",
+          "prompt": "두 정수 `a`, `b`가 한 줄에 하나씩 주어집니다. 합, 차, 곱, 몫, 나머지를 한 줄에 하나씩 출력하세요.\n\n**입력 예**\n```\n17\n5\n```\n**출력 예**\n```\n22\n12\n85\n3\n2\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "17\n5\n",
+              "expected": "22\n12\n85\n3\n2"
+            },
+            {
+              "stdin": "8\n3\n",
+              "expected": "11\n5\n24\n2\n2"
+            },
+            {
+              "stdin": "9\n9\n",
+              "expected": "18\n0\n81\n1\n0"
+            }
+          ],
+          "hints": [
+            "`int(input())`로 두 번 읽으세요.",
+            "`print`를 다섯 번, 연산자는 `+ - * // %`.",
+            "`a = int(input())` / `b = int(input())` / `print(a + b)` …"
+          ],
+          "solution": "a = int(input())\nb = int(input())\nprint(a + b)\nprint(a - b)\nprint(a * b)\nprint(a // b)\nprint(a % b)",
+          "explain": "입력은 문자열이므로 `int()`로 바꾼 다음 계산한다."
+        },
+        {
+          "id": "2-4-02",
+          "prompt": "모래시계에 남은 시간이 초 단위로 주어집니다. `M분 S초` 형식으로 출력하세요.\n\n**입력 예**\n```\n125\n```\n**출력 예**\n```\n2분 5초\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "125\n",
+              "expected": "2분 5초"
+            },
+            {
+              "stdin": "59\n",
+              "expected": "0분 59초"
+            },
+            {
+              "stdin": "3600\n",
+              "expected": "60분 0초"
+            }
+          ],
+          "hints": [
+            "1분은 60초예요.",
+            "분은 `// 60`, 초는 `% 60`.",
+            "`t = int(input())` / `print(f\"{t // 60}분 {t % 60}초\")`"
+          ],
+          "solution": "t = int(input())\nprint(f\"{t // 60}분 {t % 60}초\")",
+          "explain": "단위 변환은 몫과 나머지의 대표적인 쓰임새다."
+        }
+      ]
+    },
+    {
+      "id": "2-5",
+      "type": "debug",
+      "timeLimitSec": 110,
+      "problems": [
+        {
+          "id": "2-5-01",
+          "prompt": "두 수의 평균을 구하는 주문인데 `4`, `6`을 넣으면 `7.0`이 나옵니다. 저주받은 줄을 고치세요. (기대: `5.0`)",
+          "code": "a = int(input())\nb = int(input())\nprint(a + b / 2)",
+          "bugLines": [
+            3
+          ],
+          "tests": [
+            {
+              "stdin": "4\n6\n",
+              "expected": "5.0"
+            },
+            {
+              "stdin": "1\n2\n",
+              "expected": "1.5"
+            }
+          ],
+          "hints": [
+            "나눗셈이 덧셈보다 먼저 계산돼요.",
+            "합을 먼저 구하려면 괄호가 필요해요.",
+            "`print((a + b) / 2)`"
+          ],
+          "solution": "a = int(input())\nb = int(input())\nprint((a + b) / 2)",
+          "explain": "우선순위가 헷갈릴 땐 괄호로 의도를 분명히 한다."
+        },
+        {
+          "id": "2-5-02",
+          "prompt": "짝수면 `True`를 출력해야 하는데 거꾸로 나옵니다. 저주받은 줄을 고치세요.",
+          "code": "n = int(input())\nprint(n % 2 == 1)",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "4\n",
+              "expected": "True"
+            },
+            {
+              "stdin": "7\n",
+              "expected": "False"
+            }
+          ],
+          "hints": [
+            "짝수를 2로 나눈 나머지는?",
+            "`== 1`은 홀수 조건이에요.",
+            "`print(n % 2 == 0)`"
+          ],
+          "solution": "n = int(input())\nprint(n % 2 == 0)",
+          "explain": "조건이 반대로 동작하면 비교 대상 값을 먼저 의심하자."
+        },
+        {
+          "id": "2-5-03",
+          "prompt": "섭씨를 화씨로 바꾸는 주문인데 소수점이 사라집니다. 저주받은 줄을 고치세요. (`37` → `98.6`)",
+          "code": "c = int(input())\nf = c * 9 // 5 + 32\nprint(f)",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "37\n",
+              "expected": "98.6"
+            },
+            {
+              "stdin": "100\n",
+              "expected": "212.0"
+            }
+          ],
+          "hints": [
+            "`//`는 소수점 아래를 버려요.",
+            "소수까지 나오는 나눗셈 연산자로 바꾸세요.",
+            "`f = c * 9 / 5 + 32`"
+          ],
+          "solution": "c = int(input())\nf = c * 9 / 5 + 32\nprint(f)",
+          "explain": "정밀한 값이 필요하면 `/`, 몫만 필요하면 `//`."
+        }
+      ]
+    }
+  ]
+}

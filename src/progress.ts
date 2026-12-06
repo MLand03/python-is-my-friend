@@ -1,3 +1,5 @@
+import { chapters, type Chapter } from './content';
+
 // 진행도는 로컬에 저장한다 (서버 없음).
 const KEY = 'astra.progress.v1';
 
@@ -6,6 +8,8 @@ export interface Progress {
   best: Record<string, number>;
   wrong: string[];
   practice: boolean;
+  /** 마지막으로 본 챕터 번호 */
+  lastChapter?: number;
 }
 
 function load(): Progress {
@@ -29,4 +33,33 @@ export function recordStage(stageId: string, stars: number, score: number, wrong
   progress.best[stageId] = Math.max(progress.best[stageId] ?? 0, score);
   progress.wrong = Array.from(new Set([...progress.wrong, ...wrongIds]));
   saveProgress();
+}
+
+// ---------- 해금 규칙 ----------
+// 0장과 1장은 처음부터 열려 있다(파이썬을 조금 아는 사람은 1장부터 시작 가능).
+// 그 다음 장은 앞 장의 마지막 스테이지를 깨면 열린다. 이미 별을 얻은 장은 항상 열린 상태로 본다.
+export function chapterStars(ch: Chapter): number {
+  return ch.stages.reduce((sum, s) => sum + (progress.stars[s.id] ?? 0), 0);
+}
+
+export function isChapterUnlocked(index: number): boolean {
+  if (index <= 1) return true;
+  const ch = chapters[index];
+  if (ch.stages.some((s) => (progress.stars[s.id] ?? 0) > 0)) return true;
+  const prev = chapters[index - 1];
+  return (progress.stars[prev.stages[prev.stages.length - 1].id] ?? 0) > 0;
+}
+
+export function isStageUnlocked(ch: Chapter, i: number): boolean {
+  return i === 0 || (progress.stars[ch.stages[i - 1].id] ?? 0) > 0 || (progress.stars[ch.stages[i].id] ?? 0) > 0;
+}
+
+/** 처음 열 챕터: 마지막으로 본 챕터, 없으면 아직 다 못 깬 첫 챕터. */
+export function defaultChapterIndex(): number {
+  if (progress.lastChapter !== undefined) {
+    const i = chapters.findIndex((c) => c.chapter === progress.lastChapter);
+    if (i >= 0) return i;
+  }
+  const i = chapters.findIndex((c, ci) => isChapterUnlocked(ci) && c.stages.some((s) => !(progress.stars[s.id] > 0)));
+  return i >= 0 ? i : 0;
 }

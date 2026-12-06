@@ -15,6 +15,7 @@ export function showTrophies() {
       <span class="t-icon" aria-hidden="true">${on ? a.icon : '?'}</span>
       <b>${a.name}</b>
       <small>${a.desc}</small>
+      ${!on && a.prog ? progBar(a.prog()) : ''}
     </div>`;
   }).join('');
 
@@ -62,4 +63,11 @@ function friends(helped: Record<string, number>) {
     </div>`;
   }).join('');
   return `<h3 class="friends-title">서고의 친구들 <small>${met} / ${REQUESTERS.length}</small></h3><div class="friend-grid">${cards}</div>`;
+}
+
+// 아직 못 얻은 업적: 얼마나 왔는지 가는 빛줄기로 (시작도 안 했으면 숨김)
+function progBar([have, goal]: [number, number]): string {
+  if (have <= 0 || goal <= 0) return '';
+  const n = Math.min(have, goal - 1);
+  return `<div class="t-prog" aria-label="진행 ${n} / ${goal}"><i style="width:${(n / goal) * 100}%"></i><span>${n} / ${goal}</span></div>`;
 }

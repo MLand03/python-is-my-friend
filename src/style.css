@@ -1918,3 +1918,14 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 .editor-host.engrave .cm-line:nth-child(13) { --i: 12; }
 .editor-host.engrave .cm-line:nth-child(14) { --i: 13; }
 .editor-host.engrave .cm-line:nth-child(15) { --i: 14; }
+
+/* 안내: 책장 넘기기 */
+.modal-backdrop > .panel.guide.turned { animation: none; }
+.guide.turn-next > :not(.actions) { animation: turn-next 0.38s cubic-bezier(.2, .8, .3, 1) both; }
+.guide.turn-prev > :not(.actions) { animation: turn-prev 0.38s cubic-bezier(.2, .8, .3, 1) both; }
+.guide.turned > .guide-body { animation-delay: 0.05s; }
+@keyframes turn-next { from { opacity: 0; transform: translateX(34px) rotateY(-14deg); filter: blur(2px); } }
+@keyframes turn-prev { from { opacity: 0; transform: translateX(-34px) rotateY(14deg); filter: blur(2px); } }
+.guide.turned { perspective: 900px; }
+.guide { touch-action: pan-y; }
+.reduce-motion .guide.turned > * { animation: none; }

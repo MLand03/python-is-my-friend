@@ -5,6 +5,7 @@ import { progress, saveProgress } from '../progress';
 import { magicCircle } from '../fx/magicCircle';
 import { closeModal } from './ui';
 import { REQUESTERS } from '../lore';
+import { sfx } from '../audio';
 
 export function hasSeen(key: string): boolean {
   return (progress.seen ?? []).includes(key);
@@ -100,17 +101,28 @@ function showSlides(slides: Slide[], finalLabel: string): Promise<void> {
       if (e.key === 'Escape') close();
       else if (e.key === 'ArrowRight' || e.key === 'Enter') {
         e.preventDefault();
-        if (i < slides.length - 1) go(i + 1);
+        if (i < slides.length - 1) go(i + 1, 1);
         else close();
-      } else if (e.key === 'ArrowLeft' && i > 0) go(i - 1);
+      } else if (e.key === 'ArrowLeft' && i > 0) go(i - 1, -1);
     };
     document.addEventListener('keydown', onKey);
-    const go = (n: number) => {
+    // 휴대폰: 좌우로 밀어 책장을 넘긴다
+    let sx = 0;
+    let sy = 0;
+    back.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+    back.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(e.clientY - sy) * 1.5) return;
+      if (dx < 0 && i < slides.length - 1) go(i + 1, 1);
+      else if (dx > 0 && i > 0) go(i - 1, -1);
+    });
+    const go = (n: number, dir = 0) => {
       i = n;
+      if (dir) sfx.page();
       const s = slides[i];
       const last = i === slides.length - 1;
       back.innerHTML = `
-        <div class="panel modal guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+        <div class="panel modal guide ${dir ? `turned turn-${dir > 0 ? 'next' : 'prev'}` : ''}" role="dialog" aria-modal="true" aria-labelledby="guide-title">
           <div class="guide-art" aria-hidden="true">${s.art}</div>
           <h2 id="guide-title">${s.title}</h2>
           <p class="guide-body">${s.body}</p>
@@ -122,8 +134,8 @@ function showSlides(slides: Slide[], finalLabel: string): Promise<void> {
           </div>
         </div>`;
       back.querySelector('[data-g="skip"]')?.addEventListener('click', close);
-      back.querySelector('[data-g="prev"]')?.addEventListener('click', () => go(i - 1));
-      back.querySelector<HTMLButtonElement>('[data-g="next"]')!.addEventListener('click', () => (last ? close() : go(i + 1)));
+      back.querySelector('[data-g="prev"]')?.addEventListener('click', () => go(i - 1, -1));
+      back.querySelector<HTMLButtonElement>('[data-g="next"]')!.addEventListener('click', () => (last ? close() : go(i + 1, 1)));
       back.querySelector<HTMLButtonElement>('[data-g="next"]')!.focus();
     };
     go(0);

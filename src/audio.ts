@@ -302,6 +302,11 @@ export const sfx = {
     noise(0.25, 0.05, 6000);
     tone({ freq: 330, slideTo: 165, dur: 0.4, gain: 0.05, type: 'sine', delay: 0.05 });
   },
+  /** 안내 책장을 넘길 때: 사락 */
+  page() {
+    noise(0.18, 0.05, 3200);
+    noise(0.12, 0.03, 1400, 0.05);
+  },
   /** 제목을 두드릴 때: 누를 때마다 한 칸씩 올라가는 종소리 */
   chime(n: number) {
     const step = (n - 1) % 6;

@@ -1063,3 +1063,13 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes ach-ring { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
 .reduce-motion .ach-toast::after, .reduce-motion .ach-toast .ach-icon, .reduce-motion .ach-toast .ach-icon::before { animation: none; }
 .reduce-motion .ach-toast .ach-icon::before { display: none; }
+
+/* ---------- 디버깅: 저주 지목 ---------- */
+.line.picked code { text-shadow: 0 0 8px rgba(255, 111, 181, 0.5); }
+.line.miss { animation: line-miss 0.45s ease-out; }
+@keyframes line-miss { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } 100% { transform: none; } }
+.line.revealed { position: relative; animation: curse-reveal 0.75s ease-out forwards; }
+.line.revealed code { animation: curse-text 0.75s ease-out forwards; }
+@keyframes curse-reveal { 0% { background: rgba(122, 42, 90, 0.55); } 30% { background: rgba(200, 60, 150, 0.85); box-shadow: inset 3px 0 0 #ff6fb5, 0 0 24px rgba(255, 111, 181, 0.7); } 100% { background: rgba(40, 10, 50, 0.9); box-shadow: inset 3px 0 0 #ff6fb5; } }
+@keyframes curse-text { 30% { color: #fff; letter-spacing: 0.05em; } 100% { color: #ff9ccf; filter: blur(0.5px); } }
+.reduce-motion .line.miss, .reduce-motion .line.revealed, .reduce-motion .line.revealed code { animation: none; }

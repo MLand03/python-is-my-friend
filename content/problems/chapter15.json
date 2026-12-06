@@ -1,0 +1,554 @@
+{
+  "chapter": 15,
+  "title": "재귀와 탐색 (DFS·BFS)",
+  "floorName": "열다섯 번째 층: 끝없이 비치는 거울 미로",
+  "stages": [
+    {
+      "id": "15-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "15-1-01",
+          "prompt": "재귀 팩토리얼입니다. n이 1 **이하**가 되면 멈춰야 해요(종료 조건).",
+          "code": "def fact(n):\n    if n ___ 1:\n        return 1\n    return n * fact(n - 1)\nprint(fact(5))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "120"
+            }
+          ],
+          "hints": [
+            "0!도 1이에요.",
+            "'작거나 같다' 연산자.",
+            "`<=`"
+          ],
+          "solution": "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\nprint(fact(5))",
+          "explain": "재귀 함수는 반드시 종료 조건(base case)이 먼저 나와야 한다."
+        },
+        {
+          "id": "15-1-02",
+          "prompt": "리스트의 합을 재귀로 구합니다. 첫 원소 + **나머지의 합**.",
+          "code": "def total(a):\n    if not a:\n        return 0\n    return a[0] + ___(a[1:])\nprint(total([1, 2, 3, 4]))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "10"
+            }
+          ],
+          "hints": [
+            "자기 자신을 부르세요.",
+            "함수 이름 그대로.",
+            "`total`"
+          ],
+          "solution": "def total(a):\n    if not a:\n        return 0\n    return a[0] + total(a[1:])\nprint(total([1, 2, 3, 4]))",
+          "explain": "문제를 '조금 더 작은 같은 문제'로 줄이는 것이 재귀의 핵심."
+        },
+        {
+          "id": "15-1-03",
+          "prompt": "깊이 우선 탐색(DFS)에서 방문한 방을 **기록**하세요.",
+          "code": "g = {1: [2, 3], 2: [4], 3: [], 4: []}\nvisited = set()\ndef dfs(v):\n    visited.___(v)\n    print(v, end=\" \")\n    for nxt in g[v]:\n        if nxt not in visited:\n            dfs(nxt)\ndfs(1)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "1 2 4 3"
+            }
+          ],
+          "hints": [
+            "집합에 원소를 넣는 메서드.",
+            "리스트의 append 대신...",
+            "`add`"
+          ],
+          "solution": "g = {1: [2, 3], 2: [4], 3: [], 4: []}\nvisited = set()\ndef dfs(v):\n    visited.add(v)\n    print(v, end=\" \")\n    for nxt in g[v]:\n        if nxt not in visited:\n            dfs(nxt)\ndfs(1)",
+          "explain": "방문 기록이 없으면 순환 그래프에서 영원히 돈다."
+        },
+        {
+          "id": "15-1-04",
+          "prompt": "너비 우선 탐색(BFS)은 큐의 **앞**에서 꺼냅니다.",
+          "code": "from collections import deque\ng = {1: [2, 3], 2: [4], 3: [], 4: []}\nq = deque([1])\nseen = {1}\nwhile q:\n    v = q.___()\n    print(v, end=\" \")\n    for nxt in g[v]:\n        if nxt not in seen:\n            seen.add(nxt)\n            q.append(nxt)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "1 2 3 4"
+            }
+          ],
+          "hints": [
+            "먼저 들어온 것이 먼저 나와요.",
+            "왼쪽에서 꺼내기.",
+            "`popleft`"
+          ],
+          "solution": "from collections import deque\ng = {1: [2, 3], 2: [4], 3: [], 4: []}\nq = deque([1])\nseen = {1}\nwhile q:\n    v = q.popleft()\n    print(v, end=\" \")\n    for nxt in g[v]:\n        if nxt not in seen:\n            seen.add(nxt)\n            q.append(nxt)",
+          "explain": "BFS는 가까운 칸부터 차례로 퍼져 나간다."
+        }
+      ]
+    },
+    {
+      "id": "15-2",
+      "type": "predict",
+      "timeLimitSec": 45,
+      "problems": [
+        {
+          "id": "15-2-01",
+          "prompt": "결과는?",
+          "code": "def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\nprint(f(4))",
+          "choices": [
+            "10",
+            "4",
+            "24",
+            "0"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "10"
+            }
+          ],
+          "hints": [
+            "4 + 3 + 2 + 1 + 0",
+            "곱이 아니라 합이에요."
+          ],
+          "solution": "10",
+          "explain": "f(4) = 4 + f(3) = 4 + 3 + f(2) = ... = 10."
+        },
+        {
+          "id": "15-2-02",
+          "prompt": "출력 순서를 정확히 적으세요.",
+          "code": "def show(n):\n    if n == 0:\n        return\n    show(n - 1)\n    print(n, end=\"\")\nshow(3)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "123"
+            }
+          ],
+          "hints": [
+            "출력은 재귀 호출이 **끝난 뒤**에 해요.",
+            "가장 깊은 show(1)이 먼저 출력해요."
+          ],
+          "solution": "123",
+          "explain": "호출 뒤에 출력하면 되돌아오면서 출력하므로 순서가 뒤집힌다."
+        },
+        {
+          "id": "15-2-03",
+          "prompt": "결과는?",
+          "code": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\nprint(fib(7))",
+          "choices": [
+            "13",
+            "8",
+            "21",
+            "7"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "13"
+            }
+          ],
+          "hints": [
+            "0 1 1 2 3 5 8 13 ...",
+            "fib(0)부터 세어 보세요."
+          ],
+          "solution": "13",
+          "explain": "피보나치 수열: 0, 1, 1, 2, 3, 5, 8, 13."
+        },
+        {
+          "id": "15-2-04",
+          "prompt": "스택으로 DFS를 하면 출력은? (이웃을 **거꾸로** 넣습니다)",
+          "code": "g = {1: [2, 3], 2: [], 3: []}\nst = [1]\nwhile st:\n    v = st.pop()\n    print(v, end=\" \")\n    for nxt in reversed(g[v]):\n        st.append(nxt)",
+          "choices": [
+            "1 2 3",
+            "1 3 2",
+            "3 2 1",
+            "2 3 1"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "1 2 3"
+            }
+          ],
+          "hints": [
+            "3을 먼저, 2를 나중에 넣어요.",
+            "스택은 마지막에 넣은 것부터 나와요."
+          ],
+          "solution": "1 2 3",
+          "explain": "거꾸로 넣으면 꺼낼 때 원래 순서가 된다."
+        }
+      ]
+    },
+    {
+      "id": "15-3",
+      "type": "block",
+      "timeLimitSec": 160,
+      "problems": [
+        {
+          "id": "15-3-01",
+          "prompt": "`power(a, n)`은 a의 n제곱을 **재귀로** 돌려줍니다(n ≥ 0). `**` 연산자 없이 만들어 보세요.",
+          "starter": "def power(a, n):\n    ",
+          "entry": "power",
+          "tests": [
+            {
+              "args": [
+                2,
+                10
+              ],
+              "expected": 1024
+            },
+            {
+              "args": [
+                3,
+                0
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                5,
+                3
+              ],
+              "expected": 125
+            },
+            {
+              "args": [
+                7,
+                1
+              ],
+              "expected": 7
+            }
+          ],
+          "hints": [
+            "n이 0이면 1.",
+            "나머지는 a * power(a, n - 1).",
+            "짝수면 반으로 나눠 더 빠르게 할 수도 있어요."
+          ],
+          "solution": "def power(a, n):\n    if n == 0:\n        return 1\n    half = power(a, n // 2)\n    if n % 2 == 0:\n        return half * half\n    return half * half * a",
+          "explain": "반씩 나누는 거듭제곱은 O(log n)이다."
+        },
+        {
+          "id": "15-3-02",
+          "prompt": "`count_islands(grid)`는 `\"#\"`(땅)이 상하좌우로 이어진 섬의 개수를 돌려줍니다. grid는 문자열 리스트.",
+          "starter": "def count_islands(grid):\n    ",
+          "entry": "count_islands",
+          "tests": [
+            {
+              "args": [
+                [
+                  "##..",
+                  "#..#",
+                  "..##"
+                ]
+              ],
+              "expected": 2
+            },
+            {
+              "args": [
+                [
+                  "...."
+                ]
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [
+                  "#.#",
+                  ".#.",
+                  "#.#"
+                ]
+              ],
+              "expected": 5
+            },
+            {
+              "args": [
+                [
+                  "###",
+                  "###"
+                ]
+              ],
+              "expected": 1
+            }
+          ],
+          "hints": [
+            "모든 칸을 돌며 아직 방문하지 않은 땅을 찾으세요.",
+            "찾으면 개수 +1, 그리고 이어진 땅을 모두 방문 처리(DFS/BFS).",
+            "범위 체크: 0 <= r < 행 수, 0 <= c < 열 수"
+          ],
+          "solution": "def count_islands(grid):\n    R, C = len(grid), len(grid[0])\n    seen = set()\n    cnt = 0\n    for r in range(R):\n        for c in range(C):\n            if grid[r][c] == \"#\" and (r, c) not in seen:\n                cnt += 1\n                st = [(r, c)]\n                seen.add((r, c))\n                while st:\n                    y, x = st.pop()\n                    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n                        ny, nx = y + dy, x + dx\n                        if 0 <= ny < R and 0 <= nx < C and grid[ny][nx] == \"#\" and (ny, nx) not in seen:\n                            seen.add((ny, nx))\n                            st.append((ny, nx))\n    return cnt",
+          "explain": "연결 요소 세기 = 새 시작점을 찾을 때마다 +1 하고 퍼뜨리기."
+        },
+        {
+          "id": "15-3-03",
+          "prompt": "`shortest(g, s, t)`는 그래프 g(딕셔너리, 키는 문자열)에서 s→t 최소 이동 횟수를 돌려줍니다. 갈 수 없으면 -1.",
+          "starter": "from collections import deque\n\ndef shortest(g, s, t):\n    ",
+          "entry": "shortest",
+          "tests": [
+            {
+              "args": [
+                {
+                  "a": [
+                    "b",
+                    "c"
+                  ],
+                  "b": [
+                    "d"
+                  ],
+                  "c": [
+                    "d"
+                  ],
+                  "d": [
+                    "e"
+                  ],
+                  "e": []
+                },
+                "a",
+                "e"
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                {
+                  "a": [
+                    "b"
+                  ],
+                  "b": [],
+                  "c": []
+                },
+                "a",
+                "c"
+              ],
+              "expected": -1
+            },
+            {
+              "args": [
+                {
+                  "a": []
+                },
+                "a",
+                "a"
+              ],
+              "expected": 0
+            }
+          ],
+          "hints": [
+            "BFS로 거리를 기록하세요.",
+            "dist = {s: 0}",
+            "큐가 빌 때까지 t를 못 만나면 -1."
+          ],
+          "solution": "from collections import deque\n\ndef shortest(g, s, t):\n    dist = {s: 0}\n    q = deque([s])\n    while q:\n        v = q.popleft()\n        if v == t:\n            return dist[v]\n        for nxt in g.get(v, []):\n            if nxt not in dist:\n                dist[nxt] = dist[v] + 1\n                q.append(nxt)\n    return -1",
+          "explain": "간선 가중치가 모두 같으면 BFS가 최단 거리를 준다."
+        },
+        {
+          "id": "15-3-04",
+          "prompt": "`count_subsets(nums, target)`은 원소를 골라(각각 넣거나 빼거나) 합이 target이 되는 방법의 수를 돌려줍니다. 빈 선택도 하나의 방법이에요.",
+          "starter": "def count_subsets(nums, target):\n    ",
+          "entry": "count_subsets",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                3
+              ],
+              "expected": 2
+            },
+            {
+              "args": [
+                [
+                  1,
+                  1,
+                  1
+                ],
+                2
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                [
+                  5
+                ],
+                1
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [
+                  2,
+                  4
+                ],
+                0
+              ],
+              "expected": 1
+            }
+          ],
+          "hints": [
+            "i번째 원소를 넣는 경우 / 빼는 경우로 갈라지세요.",
+            "go(i, s): i가 끝까지 가면 s == target인지 확인.",
+            "return go(i+1, s+nums[i]) + go(i+1, s)"
+          ],
+          "solution": "def count_subsets(nums, target):\n    def go(i, s):\n        if i == len(nums):\n            return 1 if s == target else 0\n        return go(i + 1, s + nums[i]) + go(i + 1, s)\n    return go(0, 0)",
+          "explain": "넣는다/뺀다 두 갈래 재귀 = 2ⁿ 가지 경우를 모두 탐색(백트래킹의 기본)."
+        }
+      ]
+    },
+    {
+      "id": "15-4",
+      "type": "full",
+      "timeLimitSec": 270,
+      "problems": [
+        {
+          "id": "15-4-01",
+          "prompt": "방 N개(1~N)와 통로 M개가 있습니다. 서로 이어진 방 묶음(연결 요소)의 개수를 출력하세요. 통로는 양방향.\n\n**입력 예**\n```\n6 4\n1 2\n2 3\n4 5\n5 4\n```\n**출력 예**\n```\n3\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "6 4\n1 2\n2 3\n4 5\n5 4\n",
+              "expected": "3"
+            },
+            {
+              "stdin": "3 0\n",
+              "expected": "3"
+            },
+            {
+              "stdin": "4 3\n1 2\n2 3\n3 4\n",
+              "expected": "1"
+            }
+          ],
+          "hints": [
+            "인접 리스트 `g = [[] for _ in range(n + 1)]`",
+            "1번부터 N번까지 방문 안 한 방에서 탐색을 시작할 때마다 +1.",
+            "양방향이니 g[a].append(b), g[b].append(a)"
+          ],
+          "solution": "from collections import deque\nn, m = map(int, input().split())\ng = [[] for _ in range(n + 1)]\nfor _ in range(m):\n    a, b = map(int, input().split())\n    g[a].append(b)\n    g[b].append(a)\nseen = [False] * (n + 1)\ncnt = 0\nfor s in range(1, n + 1):\n    if not seen[s]:\n        cnt += 1\n        seen[s] = True\n        q = deque([s])\n        while q:\n            v = q.popleft()\n            for w in g[v]:\n                if not seen[w]:\n                    seen[w] = True\n                    q.append(w)\nprint(cnt)",
+          "explain": "그래프 문제의 첫 단계는 언제나 인접 리스트 만들기."
+        },
+        {
+          "id": "15-4-02",
+          "prompt": "R×C 거울 미로에서 왼쪽 위 (1,1)에서 오른쪽 아래 (R,C)까지 가는 최단 경로가 지나는 **칸의 수**(시작·끝 포함)를 출력하세요. `1`은 길, `0`은 벽. 항상 도착할 수 있습니다.\n\n**입력 예**\n```\n3 4\n1011\n1110\n0011\n```\n**출력 예**\n```\n6\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "3 4\n1011\n1110\n0011\n",
+              "expected": "6"
+            },
+            {
+              "stdin": "1 1\n1\n",
+              "expected": "1"
+            },
+            {
+              "stdin": "2 3\n111\n001\n",
+              "expected": "4"
+            }
+          ],
+          "hints": [
+            "BFS로 각 칸까지의 거리를 기록하세요.",
+            "시작 칸 거리는 1.",
+            "dist[r][c] = dist[y][x] + 1"
+          ],
+          "solution": "from collections import deque\nR, C = map(int, input().split())\nmaze = [input() for _ in range(R)]\ndist = [[0] * C for _ in range(R)]\ndist[0][0] = 1\nq = deque([(0, 0)])\nwhile q:\n    y, x = q.popleft()\n    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n        ny, nx = y + dy, x + dx\n        if 0 <= ny < R and 0 <= nx < C and maze[ny][nx] == \"1\" and dist[ny][nx] == 0:\n            dist[ny][nx] = dist[y][x] + 1\n            q.append((ny, nx))\nprint(dist[R - 1][C - 1])",
+          "explain": "격자 BFS: 방향 배열 + 범위 체크 + 거리 배열."
+        },
+        {
+          "id": "15-4-03",
+          "prompt": "원판 N개를 1번 기둥에서 3번 기둥으로 옮기는 '별의 탑' 의식입니다. 큰 원판은 작은 원판 위에 올릴 수 없어요. 첫 줄에 이동 횟수, 다음 줄부터 `from to`를 출력하세요.\n\n**입력 예**\n```\n2\n```\n**출력 예**\n```\n3\n1 2\n1 3\n2 3\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "2\n",
+              "expected": "3\n1 2\n1 3\n2 3"
+            },
+            {
+              "stdin": "1\n",
+              "expected": "1\n1 3"
+            },
+            {
+              "stdin": "3\n",
+              "expected": "7\n1 3\n1 2\n3 2\n1 3\n2 1\n2 3\n1 3"
+            }
+          ],
+          "hints": [
+            "n-1개를 보조 기둥으로 → 가장 큰 것을 목표로 → n-1개를 목표로.",
+            "이동 횟수는 2ⁿ - 1.",
+            "이동을 리스트에 모았다가 한 번에 출력하면 편해요."
+          ],
+          "solution": "n = int(input())\nmoves = []\ndef move(k, a, b, c):\n    if k == 0:\n        return\n    move(k - 1, a, c, b)\n    moves.append(f\"{a} {c}\")\n    move(k - 1, b, a, c)\nmove(n, 1, 2, 3)\nprint(len(moves))\nprint(\"\\n\".join(moves))",
+          "explain": "하노이 탑: 큰 문제를 '같은 모양의 작은 문제 두 개 + 한 번의 이동'으로 쪼갠다."
+        }
+      ]
+    },
+    {
+      "id": "15-5",
+      "type": "debug",
+      "timeLimitSec": 140,
+      "problems": [
+        {
+          "id": "15-5-01",
+          "prompt": "곱의 재귀인데 항상 0이 나옵니다. 저주받은 줄을 고치세요.",
+          "code": "def fact(n):\n    if n == 0:\n        return 0\n    return n * fact(n - 1)\nprint(fact(4))",
+          "bugLines": [
+            3
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "24"
+            }
+          ],
+          "hints": [
+            "곱셈의 마지막에 0이 곱해지고 있어요.",
+            "0!은 1이에요.",
+            "`return 1`"
+          ],
+          "solution": "def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(n - 1)\nprint(fact(4))",
+          "explain": "종료 조건의 값이 전체 결과를 좌우한다."
+        },
+        {
+          "id": "15-5-02",
+          "prompt": "BFS로 최단 거리를 구하는데 4번 방까지 거리가 이상합니다. 저주받은 줄을 고치세요.",
+          "code": "from collections import deque\ng = {1: [2, 3], 2: [4], 3: [5], 4: [], 5: [4]}\ndist = {1: 0}\nq = deque([1])\nwhile q:\n    v = q.pop()\n    for w in g[v]:\n        if w not in dist:\n            dist[w] = dist[v] + 1\n            q.append(w)\nprint(dist[4])",
+          "bugLines": [
+            6
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "2"
+            }
+          ],
+          "hints": [
+            "이건 큐가 아니라 스택처럼 동작해요.",
+            "BFS는 먼저 들어온 것부터 꺼내야 해요.",
+            "`v = q.popleft()`"
+          ],
+          "solution": "from collections import deque\ng = {1: [2, 3], 2: [4], 3: [5], 4: [], 5: [4]}\ndist = {1: 0}\nq = deque([1])\nwhile q:\n    v = q.popleft()\n    for w in g[v]:\n        if w not in dist:\n            dist[w] = dist[v] + 1\n            q.append(w)\nprint(dist[4])",
+          "explain": "오른쪽에서 꺼내면 DFS가 되어 최단 거리가 보장되지 않는다."
+        },
+        {
+          "id": "15-5-03",
+          "prompt": "가로로 긴 격자에서 땅 칸을 세는데 개수가 모자랍니다. 저주받은 줄을 고치세요.",
+          "code": "grid = [\"#.#.#\", \"##..#\"]\nR, C = len(grid), len(grid[0])\ncnt = 0\nfor r in range(R):\n    for c in range(R):\n        if grid[r][c] == \"#\":\n            cnt += 1\nprint(cnt)",
+          "bugLines": [
+            5
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "6"
+            }
+          ],
+          "hints": [
+            "열을 세는 반복의 범위를 보세요.",
+            "R은 행의 수예요.",
+            "`for c in range(C):`"
+          ],
+          "solution": "grid = [\"#.#.#\", \"##..#\"]\nR, C = len(grid), len(grid[0])\ncnt = 0\nfor r in range(R):\n    for c in range(C):\n        if grid[r][c] == \"#\":\n            cnt += 1\nprint(cnt)",
+          "explain": "행(R)과 열(C)을 헷갈리는 것은 격자 문제의 단골 실수."
+        }
+      ]
+    }
+  ]
+}

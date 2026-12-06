@@ -137,7 +137,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
 
   // Ctrl+Enter: 화면에 시전 버튼이 있으면 어디서든 시전
   const onKey = (e: KeyboardEvent) => {
-    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
+    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || document.querySelector('.quit-ask')) return;
     const btn = workEl.querySelector<HTMLButtonElement>('[data-act="cast"]');
     if (!btn) return;
     e.preventDefault();
@@ -145,12 +145,57 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   };
   document.addEventListener('keydown', onKey);
 
-  $(el, '#quit').addEventListener('click', () => {
+  const leave = () => {
     stopTimer();
     ended = true;
     document.removeEventListener('keydown', onKey);
     if (review) showNotes();
     else showMap(chapters.indexOf(chapter));
+  };
+  // 이미 의뢰를 풀었거나 그림자가 생겼다면, 한 번 더 묻는다. 묻는 동안 모래시계는 멈춘다.
+  $(el, '#quit').addEventListener('click', () => {
+    if (ended || (idx === 0 && score === 0 && shadow === 0)) return leave();
+    if (document.querySelector('.modal-backdrop')) return;
+    const running = timer !== undefined;
+    if (running) {
+      clearInterval(timer);
+      timer = undefined;
+    }
+    sfx.click();
+    const done = statuses.filter((x) => x === 'done').length;
+    const back = document.createElement('div');
+    back.className = 'modal-backdrop quit-ask';
+    back.innerHTML = `
+      <div class="panel modal" role="dialog" aria-modal="true" aria-labelledby="quit-title">
+        <div class="qa-hourglass" aria-hidden="true">⏳</div>
+        <h2 id="quit-title">${review ? '오답 노트로 돌아갈까요?' : '별자리로 돌아갈까요?'}</h2>
+        <p>${done ? `지금까지 푼 의뢰 <b>${done}개</b>와 점수 <b>${score}점</b>은 별로 남지 않고 흩어져요.` : '이번 도전은 기록되지 않고 흩어져요.'}<br />모래시계는 잠시 멈춰 두었어요.</p>
+        <div class="qa-actions">
+          <button class="btn btn-ghost" data-q="leave">돌아가기</button>
+          <button class="btn btn-primary" data-q="stay">계속 도전 ✦</button>
+        </div>
+      </div>`;
+    document.body.appendChild(back);
+    const close = (go: boolean) => {
+      document.removeEventListener('keydown', onEsc, true);
+      back.classList.add('out');
+      setTimeout(() => back.remove(), 200);
+      if (go) leave();
+      else if (running && !ended) startTimer();
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        close(false);
+      }
+    };
+    document.addEventListener('keydown', onEsc, true);
+    back.addEventListener('click', (e) => {
+      if (e.target === back) close(false);
+    });
+    back.querySelector('[data-q="leave"]')!.addEventListener('click', () => close(true));
+    back.querySelector('[data-q="stay"]')!.addEventListener('click', () => close(false));
+    back.querySelector<HTMLElement>('[data-q="stay"]')!.focus();
   });
   hintBtn.addEventListener('click', showNextHint);
 

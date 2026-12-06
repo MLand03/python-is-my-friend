@@ -97,6 +97,8 @@ export function showMap(chapterIndex?: number) {
     .join('');
 
   const freshNodes: number[] = [];
+  // 아직 별이 없는 첫 번째 열린 별: 그 별의 첫 의뢰인이 머리 위에서 기다린다
+  const firstOpen = stages.findIndex((st, k) => isStageUnlocked(chapter, k) && !(progress.stars[st.id] ?? 0));
   const nodes = stages
     .map((s, i) => {
       const [x, y] = POINTS[i];
@@ -118,6 +120,7 @@ export function showMap(chapterIndex?: number) {
             </svg>
             ${state === 'open' ? '<span class="orbit"><i></i><i></i><i></i></span>' : ''}
           </span>
+          ${state === 'open' && i === firstOpen ? `<span class="quest-giver" aria-hidden="true">${requesterFor(s.problems[0].id).icon}<i>!</i></span>` : ''}
           <span class="label"><b>${s.id}</b> ${TYPE_LABEL[s.type]}</span>
           <span class="rating" aria-hidden="true">${starText(stars)}</span>
         </button>`;

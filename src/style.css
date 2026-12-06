@@ -1682,3 +1682,15 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(92, 225, 2
 }
 @keyframes snow-fall { to { top: 105%; } }
 @keyframes snow-sway { from { translate: calc(var(--sway) * -1) 0; } to { translate: var(--sway) 0; } }
+
+/* 지도: 다음 별 위에서 기다리는 의뢰인 */
+.quest-giver {
+  position: absolute; left: 50%; bottom: calc(100% + 2px); translate: -50% 0; pointer-events: none;
+  width: 30px; height: 30px; display: grid; place-items: center; font-size: 16px; border-radius: 50% 50% 50% 6px;
+  background: radial-gradient(circle, rgba(40, 30, 80, .95), rgba(20, 14, 50, .95)); border: 1px solid rgba(232, 196, 106, .6);
+  box-shadow: 0 0 12px rgba(232, 196, 106, .45); animation: quest-bob 2.2s ease-in-out infinite;
+}
+.quest-giver i { position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; border-radius: 50%; font: 700 10px/14px var(--font-ui);
+  font-style: normal; color: #1a1030; background: #ffd86b; box-shadow: 0 0 8px #ffd86b; text-align: center; }
+@keyframes quest-bob { 0%, 100% { margin-bottom: 0; } 50% { margin-bottom: 5px; } }
+.reduce-motion .quest-giver { animation: none; }

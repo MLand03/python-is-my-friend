@@ -13,6 +13,7 @@ import { showTrophies } from './trophies';
 import { currentTitle, unlocked, ACHIEVEMENTS } from '../achievements';
 import { hasSeen, markSeen } from './guide';
 import { FLOOR_LORE } from '../lore';
+import { settings } from '../settings';
 
 // 별자리 모양: 챕터마다 다른 모양을 돌려 쓴다 (화면 비율 %). 스테이지가 5개보다 많으면 자동 배치.
 const LAYOUTS_WIDE = [
@@ -198,6 +199,8 @@ export function showMap(chapterIndex?: number) {
     floorCard(el, chapter, firstVisit);
   }
 
+  parallax(el);
+
   // 새로 깨어난 별: 선이 이어지고 별이 불붙듯 켜진다
   if (freshNodes.length) {
     const svgLines = el.querySelectorAll<SVGLineElement>('.constellation line');
@@ -246,4 +249,43 @@ function floorCard(host: HTMLElement, chapter: Chapter, withLore: boolean) {
   };
   card.addEventListener('click', close);
   setTimeout(close, withLore ? 3200 : 1500);
+}
+
+// ---------- 시차 효과: 마우스(또는 휴대폰 기울기)를 따라 별자리와 마법진이 서로 다른 깊이로 움직인다 ----------
+const tilt = { x: 0, y: 0 };
+let tiltHooked = false;
+function hookTilt() {
+  if (tiltHooked) return;
+  tiltHooked = true;
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    tilt.x = (e.clientX / window.innerWidth) * 2 - 1;
+    tilt.y = (e.clientY / window.innerHeight) * 2 - 1;
+  }, { passive: true });
+  window.addEventListener('deviceorientation', (e) => {
+    if (e.gamma == null || e.beta == null) return;
+    // 휴대폰을 편하게 든 자세(약 40도 기울임)를 중심으로 삼는다
+    tilt.x = Math.max(-1, Math.min(1, e.gamma / 25));
+    tilt.y = Math.max(-1, Math.min(1, (e.beta - 40) / 25));
+  });
+}
+
+function parallax(el: HTMLElement) {
+  if (settings.reduceMotion || settings.lite) return;
+  hookTilt();
+  const layers: [HTMLElement | null, number][] = [
+    [el.querySelector<HTMLElement>('.map-circle'), -10],
+    [el.querySelector<HTMLElement>('.constellation'), 7],
+  ];
+  const cur = { x: 0, y: 0 };
+  const step = () => {
+    if (!el.isConnected || el.classList.contains('leaving')) return;
+    cur.x += (tilt.x - cur.x) * 0.06;
+    cur.y += (tilt.y - cur.y) * 0.06;
+    for (const [node, depth] of layers) {
+      if (node) node.style.translate = `${(cur.x * depth).toFixed(2)}px ${(cur.y * depth).toFixed(2)}px`;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }

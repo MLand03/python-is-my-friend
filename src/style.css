@@ -1671,3 +1671,14 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(92, 225, 2
   padding: 5px 10px; border-radius: 10px; background: rgba(20, 16, 50, .85); border: 1px solid rgba(232, 212, 154, .4);
   animation: rq-say-in .35s cubic-bezier(.3, 1.5, .5, 1) both, rq-say-out .45s ease-in 2.1s forwards;
 }
+
+/* 겨울: 별가루 눈 */
+.snowfall { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.snowfall i {
+  position: absolute; top: -10px; border-radius: 50%;
+  background: radial-gradient(circle, #ffffff, rgba(200, 230, 255, .6) 60%, transparent 70%);
+  box-shadow: 0 0 8px 1px rgba(210, 235, 255, .75);
+  animation: snow-fall linear infinite, snow-sway ease-in-out infinite alternate;
+}
+@keyframes snow-fall { to { top: 105%; } }
+@keyframes snow-sway { from { translate: calc(var(--sway) * -1) 0; } to { translate: var(--sway) 0; } }

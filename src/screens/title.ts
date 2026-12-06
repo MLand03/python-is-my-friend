@@ -11,6 +11,7 @@ import { setBgmFloor, setBgmTension, sfx } from '../audio';
 import { settings } from '../settings';
 import { startRush } from './result';
 import { driftRunes } from '../fx/runeDrift';
+import { snowfall, seasonLine } from '../fx/season';
 import { moonBadge, moonPhase, moonName, daysToFull } from '../fx/moon';
 
 let firstShow = true;
@@ -65,6 +66,7 @@ export function showTitle() {
   };
   moon?.addEventListener('click', moonTalk);
   moon?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moonTalk(); } });
+  snowfall(el.querySelector<HTMLElement>('.title-screen') ?? el);
   driftRunes(el.querySelector<HTMLElement>('.title-screen') ?? el, 3200);
   let opening = false;
   $(el, '#start').addEventListener('click', async () => {
@@ -115,5 +117,5 @@ function greeting(returning: boolean): string {
     : '밤이 깊었어요. 별이 가장 잘 보이는 시간이지요.';
   const moon = moonName(moonPhase());
   const extra = moon === '보름달' ? ' 오늘은 보름달, 주문이 유난히 잘 듣는 밤이에요.' : moon === '삭' ? ' 달이 숨은 밤이라 별빛이 더 진하네요.' : '';
-  return `<b>${who}</b> ${line}${extra}`;
+  return `<b>${who}</b> ${line}${extra || seasonLine()}`;
 }

@@ -302,6 +302,14 @@ export const sfx = {
     noise(0.25, 0.05, 6000);
     tone({ freq: 330, slideTo: 165, dur: 0.4, gain: 0.05, type: 'sine', delay: 0.05 });
   },
+  /** 봉인된 별을 건드렸을 때: 낮은 사슬 소리 두 번 */
+  sealed() {
+    [0, 0.09].forEach((d, i) => {
+      tone({ freq: 220 - i * 30, dur: 0.12, gain: 0.05, type: 'square', delay: d, slideTo: 180 - i * 30 });
+      noise(0.08, 0.06, 2400, d);
+    });
+    buzz([20, 40, 20]);
+  },
   /** 키워드 룬이 새겨질 때: 맑은 두 음 */
   rune(step: number) {
     tone({ freq: hz(PENTA[step % PENTA.length], 1046.5), dur: 0.18, gain: 0.03, type: 'sine', attack: 0.01 });

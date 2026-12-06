@@ -288,7 +288,7 @@ input.blank:focus { box-shadow: 0 4px 14px -6px var(--gold); }
 .star-node.locked .halo { stroke: rgba(160, 160, 190, 0.25); animation: none; }
 .star-node.locked .spark { fill: #555270; filter: none; animation: none; transform: scale(0.6); }
 .star-node.locked .dot { fill: #6f6a9a; }
-.star-node:hover:not(:disabled) .core { transform: scale(1.2); }
+.star-node:hover:not(.locked) .core { transform: scale(1.2); }
 @keyframes twinkle { 50% { transform: scale(0.8) rotate(20deg); opacity: 0.75; } }
 .orbit { position: absolute; inset: -8px; animation: spin 5s linear infinite; }
 .orbit i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); top: 0; left: 50%; }
@@ -1786,3 +1786,23 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 @keyframes portrait-in { from { opacity: 0; transform: rotate(-8deg) translateY(20px) scale(.9); } }
 @media (max-width: 760px) { .rq-portrait { font-size: 96px; } }
 .lite .rq-aura { display: block; } .lite .rq-aura i { display: none; }
+
+/* 봉인된 별을 건드리면: 사슬 고리 번쩍 + 속삭임 */
+.seal-ring {
+  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+  border-radius: 50%; border: 2px dashed rgba(200, 190, 255, 0.7); pointer-events: none;
+  animation: seal-ring 0.65s ease-out forwards;
+}
+@keyframes seal-ring {
+  0% { transform: scale(0.6) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.5) rotate(60deg); opacity: 0; }
+}
+.seal-say {
+  position: fixed; z-index: 60; transform: translate(-50%, -100%); pointer-events: none;
+  padding: 6px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap;
+  background: rgba(20, 14, 44, 0.92); border: 1px solid rgba(180, 170, 240, 0.4); color: #d9d3ff;
+  animation: seal-say-in 0.25s ease-out; transition: opacity 0.4s;
+}
+.seal-say.out { opacity: 0; }
+.reduce-motion .seal-ring { display: none; }
+@keyframes seal-say-in { from { opacity: 0; margin-top: 6px; } }

@@ -1,5 +1,8 @@
 import './style.css';
-import { startSky, initCursorDust } from './stars';
+import { startSky, initCursorDust, catchMeteor, burst, runeWord } from './stars';
+import { WISHES } from './lore';
+import { stats, checkAchievements } from './achievements';
+import { saveProgress } from './progress';
 import './grader/instance';
 import { showTitle } from './screens/title';
 import { applyDocumentSettings } from './settings';
@@ -36,6 +39,23 @@ document.addEventListener('pointerover', (e) => {
   if (!b || now - lastHover < 90) return;
   lastHover = now;
   sfx.hover();
+});
+
+// 타이틀·별자리 화면에서 지나가는 별똥별을 누르면 소원을 빈다
+document.addEventListener('pointerdown', (e) => {
+  if (!document.querySelector('.title-screen, .map-screen')) return;
+  if ((e.target as HTMLElement).closest('button, a, input, label, summary, .star-node, .modal-backdrop, .panel')) return;
+  if (!catchMeteor(e.clientX, e.clientY)) return;
+  burst(e.clientX, e.clientY, 40);
+  sfx.star(2);
+  const wish = WISHES[Math.floor(Math.random() * WISHES.length)];
+  const half = Math.min(180, innerWidth / 2);
+  runeWord(Math.min(Math.max(e.clientX, half), innerWidth - half), e.clientY - 10, `🌠 ${wish}`, '#ffe9a8', 'wish', 2600);
+  const s = stats();
+  s.wishes = (s.wishes ?? 0) + 1;
+  saveProgress();
+  // 소원 문구가 다 사라진 뒤에 업적 알림이 뜨도록
+  setTimeout(checkAchievements, 1800);
 });
 
 startSky();

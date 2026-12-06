@@ -1518,3 +1518,6 @@ input.blank:focus { border-bottom-color: #ffe6a0; }
 /* 친밀도 알림: 분홍 빛 */
 .ach-toast.friend-toast { border-color: rgba(255, 143, 177, .55); box-shadow: 0 8px 30px rgba(0, 0, 0, .35), 0 0 22px rgba(255, 143, 177, .25); }
 .ach-toast.friend-toast small { color: #ff9fbd; }
+
+/* 별똥별 소원: 룬 이름표보다 크고 오래 */
+.rune-word.wish { font-size: 14px; letter-spacing: .04em; animation-duration: 2.6s; white-space: normal; width: max-content; max-width: min(90vw, 340px); text-align: center; line-height: 1.5; }

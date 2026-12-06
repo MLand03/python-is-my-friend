@@ -549,14 +549,31 @@ export function manaLevel(): number {
 }
 
 /** 키워드를 다 쓰면 그 자리에서 작은 룬 이름표가 떠올랐다 사라진다. */
-export function runeWord(x: number, y: number, label: string, color: string) {
+export function runeWord(x: number, y: number, label: string, color: string, cls = '', ms = 1100) {
   if (settings.reduceMotion) return;
   const d = document.createElement('div');
-  d.className = 'rune-word';
+  d.className = `rune-word ${cls}`.trim();
   d.textContent = label;
   d.style.left = `${x}px`;
   d.style.top = `${y}px`;
   d.style.setProperty('--c', color);
   layer().appendChild(d);
-  setTimeout(() => d.remove(), 1100);
+  setTimeout(() => d.remove(), ms);
+}
+
+/** 그 자리를 지나가는 별똥별이 있으면 붙잡는다(꼬리 근처 48px 안). 붙잡으면 그 별똥별은 사라진다. */
+export function catchMeteor(x: number, y: number): boolean {
+  for (let i = meteors.length - 1; i >= 0; i--) {
+    const m = meteors[i];
+    const ax = m.x - m.vx * 14;
+    const ay = m.y - m.vy * 14;
+    const dx = m.x - ax;
+    const dy = m.y - ay;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+    if (Math.hypot(ax + dx * t - x, ay + dy * t - y) < 48) {
+      meteors.splice(i, 1);
+      return true;
+    }
+  }
+  return false;
 }

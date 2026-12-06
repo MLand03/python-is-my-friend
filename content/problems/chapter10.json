@@ -1,0 +1,516 @@
+{
+  "chapter": 10,
+  "title": "예외 처리와 클래스",
+  "floorName": "열 번째 층: 수호 결계와 골렘 공방",
+  "stages": [
+    {
+      "id": "10-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "10-1-01",
+          "prompt": "숫자로 바꿀 수 없는 값이 들어와도 주문이 멈추지 않게 **결계**를 치세요.",
+          "code": "try:\n    n = int(\"abc\")\n___ ValueError:\n    print(\"숫자가 아니에요\")",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "숫자가 아니에요"
+            }
+          ],
+          "hints": [
+            "`try` 블럭에서 오류가 나면 실행될 블럭의 키워드예요.",
+            "'제외하다'라는 뜻이에요.",
+            "`except`"
+          ],
+          "solution": "try:\n    n = int(\"abc\")\nexcept ValueError:\n    print(\"숫자가 아니에요\")",
+          "explain": "`try:` 안에서 오류가 나면 맞는 `except` 블럭으로 건너뛴다."
+        },
+        {
+          "id": "10-1-02",
+          "prompt": "골렘의 이름을 **자기 자신**에게 새기세요. 메서드의 첫 매개변수 이름은 관례로 정해져 있어요.",
+          "code": "class Golem:\n    def __init__(___, name):\n        self.name = name\ng = Golem(\"돌돌이\")\nprint(g.name)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "돌돌이"
+            }
+          ],
+          "hints": [
+            "아래 줄에서 쓰는 이름을 보세요.",
+            "객체 자기 자신을 가리키는 이름이에요.",
+            "`self`"
+          ],
+          "solution": "class Golem:\n    def __init__(self, name):\n        self.name = name\ng = Golem(\"돌돌이\")\nprint(g.name)",
+          "explain": "메서드의 첫 매개변수 `self`에는 그 객체 자신이 자동으로 들어온다."
+        },
+        {
+          "id": "10-1-03",
+          "prompt": "물약이 **만들어질 때** 자동으로 실행되는 메서드 이름을 채우세요.",
+          "code": "class Potion:\n    def ___(self, power):\n        self.power = power\np = Potion(5)\nprint(p.power)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "5"
+            }
+          ],
+          "hints": [
+            "밑줄 두 개로 감싼 특별한 이름이에요.",
+            "initialize의 줄임말.",
+            "`__init__`"
+          ],
+          "solution": "class Potion:\n    def __init__(self, power):\n        self.power = power\np = Potion(5)\nprint(p.power)",
+          "explain": "`__init__`은 생성자. `클래스이름(값)`으로 만들 때 호출된다."
+        },
+        {
+          "id": "10-1-04",
+          "prompt": "오류가 나든 안 나든 **마지막에 반드시** 실행되는 블럭을 만드세요.",
+          "code": "try:\n    x = 1 / 0\nexcept ZeroDivisionError:\n    print(\"0으로 나눌 수 없음\")\n___:\n    print(\"결계 해제\")",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "0으로 나눌 수 없음\n결계 해제"
+            }
+          ],
+          "hints": [
+            "'마지막으로'라는 뜻의 키워드예요.",
+            "파일 닫기 같은 정리 작업에 써요.",
+            "`finally`"
+          ],
+          "solution": "try:\n    x = 1 / 0\nexcept ZeroDivisionError:\n    print(\"0으로 나눌 수 없음\")\nfinally:\n    print(\"결계 해제\")",
+          "explain": "`finally`는 예외 여부와 상관없이 항상 실행된다."
+        },
+        {
+          "id": "10-1-05",
+          "prompt": "잘못된 나이가 들어오면 직접 오류를 **일으키세요**.",
+          "code": "def check(age):\n    if age < 0:\n        ___ ValueError(\"나이 오류\")\n    return age\ntry:\n    check(-1)\nexcept ValueError as e:\n    print(e)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "나이 오류"
+            }
+          ],
+          "hints": [
+            "예외를 던지는 키워드예요.",
+            "'일으키다'라는 뜻.",
+            "`raise`"
+          ],
+          "solution": "def check(age):\n    if age < 0:\n        raise ValueError(\"나이 오류\")\n    return age\ntry:\n    check(-1)\nexcept ValueError as e:\n    print(e)",
+          "explain": "`raise 예외(메시지)`로 직접 오류를 낼 수 있다. `except ... as e`로 메시지를 받는다."
+        }
+      ]
+    },
+    {
+      "id": "10-2",
+      "type": "predict",
+      "timeLimitSec": 45,
+      "problems": [
+        {
+          "id": "10-2-01",
+          "prompt": "출력되는 모든 줄을 적으세요.",
+          "code": "try:\n    print(\"A\")\n    x = int(\"z\")\n    print(\"B\")\nexcept ValueError:\n    print(\"C\")",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "A\nC"
+            }
+          ],
+          "hints": [
+            "오류가 난 줄 아래는 건너뛰어요.",
+            "B는 출력되지 않아요."
+          ],
+          "solution": "A\nC",
+          "explain": "예외가 나는 순간 `try`의 나머지는 실행되지 않는다."
+        },
+        {
+          "id": "10-2-02",
+          "prompt": "결과는?",
+          "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n    def up(self):\n        self.n += 1\nc = Counter()\nc.up()\nc.up()\nprint(c.n)",
+          "choices": [
+            "0",
+            "1",
+            "2",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "2"
+            }
+          ],
+          "hints": [
+            "`self.n`은 객체에 저장돼요.",
+            "`up`을 두 번 불렀어요."
+          ],
+          "solution": "2",
+          "explain": "객체는 자기 상태(속성)를 기억한다."
+        },
+        {
+          "id": "10-2-03",
+          "prompt": "객체를 `print`하면?",
+          "code": "class A:\n    def __str__(self):\n        return \"별빛 A\"\nprint(A())",
+          "choices": [
+            "별빛 A",
+            "<A object>",
+            "A",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "별빛 A"
+            }
+          ],
+          "hints": [
+            "`__str__`은 문자열로 바꿀 때 쓰는 특별 메서드예요.",
+            "`print`는 `str()`을 거쳐 출력해요."
+          ],
+          "solution": "별빛 A",
+          "explain": "`__str__`을 정의하면 객체를 보기 좋게 출력할 수 있다."
+        },
+        {
+          "id": "10-2-04",
+          "prompt": "클래스 변수의 함정! 결과는?",
+          "code": "class Bag:\n    items = []\na = Bag()\nb = Bag()\na.items.append(1)\nprint(len(b.items))",
+          "choices": [
+            "0",
+            "1",
+            "2",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "1"
+            }
+          ],
+          "hints": [
+            "`items`는 `__init__`이 아니라 클래스에 직접 만들어졌어요.",
+            "모든 객체가 같은 리스트를 공유해요."
+          ],
+          "solution": "1",
+          "explain": "객체마다 따로 가질 값은 `__init__`에서 `self.items = []`로 만든다."
+        },
+        {
+          "id": "10-2-05",
+          "prompt": "상속받은 주문의 결과는?",
+          "code": "class Spell:\n    def cast(self):\n        return \"주문\"\nclass Fire(Spell):\n    def cast(self):\n        return \"불\" + super().cast()\nprint(Fire().cast())",
+          "choices": [
+            "불주문",
+            "주문",
+            "불",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "불주문"
+            }
+          ],
+          "hints": [
+            "`Fire`가 `cast`를 다시 정의했어요.",
+            "`super().cast()`는 부모의 `cast`예요."
+          ],
+          "solution": "불주문",
+          "explain": "상속: 자식 클래스는 부모의 메서드를 물려받고, 덮어쓰거나 `super()`로 부모 것을 부를 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "10-3",
+      "type": "block",
+      "timeLimitSec": 120,
+      "problems": [
+        {
+          "id": "10-3-01",
+          "prompt": "`safe_div(a, b)`는 `a / b`를 돌려주되, 0으로 나누면 `None`을 돌려줍니다.",
+          "starter": "def safe_div(a, b):\n    ",
+          "entry": "safe_div",
+          "tests": [
+            {
+              "args": [
+                6,
+                3
+              ],
+              "expected": 2.0
+            },
+            {
+              "args": [
+                1,
+                0
+              ],
+              "expected": null
+            },
+            {
+              "args": [
+                7,
+                2
+              ],
+              "expected": 3.5
+            }
+          ],
+          "hints": [
+            "`try:`에서 나누고,",
+            "`except ZeroDivisionError:`에서 `None`을 돌려주세요.",
+            "`try: return a / b` / `except ZeroDivisionError: return None`"
+          ],
+          "solution": "def safe_div(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None",
+          "explain": "예상 가능한 오류만 골라 잡는다. `except:`만 쓰면 다른 버그까지 숨겨 버린다."
+        },
+        {
+          "id": "10-3-02",
+          "prompt": "`parse_ints(items)`는 문자열 리스트에서 정수로 바꿀 수 있는 것만 바꿔 리스트로 돌려줍니다. 예: `[\"1\", \"x\", \"3\"]` → `[1, 3]`",
+          "starter": "def parse_ints(items):\n    ",
+          "entry": "parse_ints",
+          "tests": [
+            {
+              "args": [
+                [
+                  "1",
+                  "x",
+                  "3"
+                ]
+              ],
+              "expected": [
+                1,
+                3
+              ]
+            },
+            {
+              "args": [
+                [
+                  "a",
+                  "b"
+                ]
+              ],
+              "expected": []
+            },
+            {
+              "args": [
+                [
+                  "-7",
+                  "2.5",
+                  "10"
+                ]
+              ],
+              "expected": [
+                -7,
+                10
+              ]
+            }
+          ],
+          "hints": [
+            "하나씩 `int()`를 시도하세요.",
+            "실패하면 `ValueError`가 나요. 그때는 건너뛰기(`pass` 또는 `continue`).",
+            "`try: out.append(int(s))` / `except ValueError: pass`"
+          ],
+          "solution": "def parse_ints(items):\n    out = []\n    for s in items:\n        try:\n            out.append(int(s))\n        except ValueError:\n            pass\n    return out",
+          "explain": "'시도해 보고 안 되면 넘어가기(EAFP)'는 파이썬다운 방식이다."
+        },
+        {
+          "id": "10-3-03",
+          "prompt": "`level_of(levels, name)`은 딕셔너리에서 이름의 레벨을 돌려주고, 없으면 `-1`을 돌려줍니다. **`try`/`except KeyError`** 로 풀어 보세요.",
+          "starter": "def level_of(levels, name):\n    ",
+          "entry": "level_of",
+          "tests": [
+            {
+              "args": [
+                {
+                  "루나": 3
+                },
+                "루나"
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                {
+                  "루나": 3
+                },
+                "아르"
+              ],
+              "expected": -1
+            },
+            {
+              "args": [
+                {},
+                "x"
+              ],
+              "expected": -1
+            }
+          ],
+          "hints": [
+            "`levels[name]`은 키가 없으면 `KeyError`.",
+            "그 오류를 잡아 -1을 돌려주세요.",
+            "`try: return levels[name]` / `except KeyError: return -1`"
+          ],
+          "solution": "def level_of(levels, name):\n    try:\n        return levels[name]\n    except KeyError:\n        return -1",
+          "explain": "같은 일을 `levels.get(name, -1)`로도 할 수 있다. 상황에 맞게 고르자."
+        }
+      ]
+    },
+    {
+      "id": "10-4",
+      "type": "full",
+      "timeLimitSec": 220,
+      "problems": [
+        {
+          "id": "10-4-01",
+          "prompt": "마나 주머니 클래스 `ManaPouch`를 완성하세요. `add(n)`은 마나를 채우고, `use(n)`은 마나가 n 이상이면 빼고 `True`, 부족하면 `False`를 돌려줍니다. 아래쪽 실행 코드는 이미 작성되어 있어요.\n\n**입력 예**\n```\n3\nadd 10\nuse 4\nuse 9\n```\n**출력 예**\n```\n성공\n부족\n6\n```",
+          "starter": "class ManaPouch:\n    def __init__(self):\n        self.mana = 0\n\n    def add(self, n):\n        # 마나를 n만큼 채우세요\n        pass\n\n    def use(self, n):\n        # 마나가 n보다 적으면 False, 아니면 n만큼 빼고 True\n        pass\n\n\n# ---- 아래는 고치지 마세요 ----\npouch = ManaPouch()\nfor _ in range(int(input())):\n    cmd, n = input().split()\n    if cmd == \"add\":\n        pouch.add(int(n))\n    else:\n        print(\"성공\" if pouch.use(int(n)) else \"부족\")\nprint(pouch.mana)",
+          "tests": [
+            {
+              "stdin": "3\nadd 10\nuse 4\nuse 9\n",
+              "expected": "성공\n부족\n6"
+            },
+            {
+              "stdin": "1\nuse 1\n",
+              "expected": "부족\n0"
+            },
+            {
+              "stdin": "3\nadd 5\nuse 5\nadd 2\n",
+              "expected": "성공\n2"
+            }
+          ],
+          "hints": [
+            "속성은 항상 `self.mana`로 읽고 써요.",
+            "`use`에서는 부족한 경우를 먼저 처리하세요.",
+            "`if self.mana < n: return False` / `self.mana -= n` / `return True`"
+          ],
+          "solution": "class ManaPouch:\n    def __init__(self):\n        self.mana = 0\n\n    def add(self, n):\n        self.mana += n\n\n    def use(self, n):\n        if self.mana < n:\n            return False\n        self.mana -= n\n        return True\n\n\n# ---- 아래는 고치지 마세요 ----\npouch = ManaPouch()\nfor _ in range(int(input())):\n    cmd, n = input().split()\n    if cmd == \"add\":\n        pouch.add(int(n))\n    else:\n        print(\"성공\" if pouch.use(int(n)) else \"부족\")\nprint(pouch.mana)",
+          "explain": "클래스 = 데이터(속성) + 그 데이터를 다루는 동작(메서드)."
+        },
+        {
+          "id": "10-4-02",
+          "prompt": "스택 클래스 `Stack`을 완성하세요. `push`는 위에 쌓고, `pop`은 맨 위를 꺼내 돌려주며, `peek`은 꺼내지 않고 맨 위를 돌려줍니다. 비어 있으면 `None`.\n\n**입력 예**\n```\n5\npush 3\npush 7\npeek\npop\npop\n```\n**출력 예**\n```\n7\n7\n3\n```",
+          "starter": "class Stack:\n    def __init__(self):\n        self.items = []\n\n    def push(self, x):\n        pass\n\n    def pop(self):\n        # 비어 있으면 None을 돌려주세요\n        pass\n\n    def peek(self):\n        # 맨 위 값을 꺼내지 않고 돌려주세요. 비어 있으면 None\n        pass\n\n\n# ---- 아래는 고치지 마세요 ----\ns = Stack()\nfor _ in range(int(input())):\n    parts = input().split()\n    if parts[0] == \"push\":\n        s.push(int(parts[1]))\n    else:\n        v = s.pop() if parts[0] == \"pop\" else s.peek()\n        print(\"비어 있음\" if v is None else v)",
+          "tests": [
+            {
+              "stdin": "5\npush 3\npush 7\npeek\npop\npop\n",
+              "expected": "7\n7\n3"
+            },
+            {
+              "stdin": "2\npop\npeek\n",
+              "expected": "비어 있음\n비어 있음"
+            },
+            {
+              "stdin": "4\npush 1\npop\npush 2\npeek\n",
+              "expected": "1\n2"
+            }
+          ],
+          "hints": [
+            "파이썬 리스트의 `append`와 `pop()`이 스택처럼 동작해요.",
+            "맨 위는 `self.items[-1]`.",
+            "빈 경우: `if not self.items: return None`"
+          ],
+          "solution": "class Stack:\n    def __init__(self):\n        self.items = []\n\n    def push(self, x):\n        self.items.append(x)\n\n    def pop(self):\n        if not self.items:\n            return None\n        return self.items.pop()\n\n    def peek(self):\n        if not self.items:\n            return None\n        return self.items[-1]\n\n\n# ---- 아래는 고치지 마세요 ----\ns = Stack()\nfor _ in range(int(input())):\n    parts = input().split()\n    if parts[0] == \"push\":\n        s.push(int(parts[1]))\n    else:\n        v = s.pop() if parts[0] == \"pop\" else s.peek()\n        print(\"비어 있음\" if v is None else v)",
+          "explain": "스택(나중에 넣은 것을 먼저 꺼냄)은 14장 코테 문제의 기초가 된다."
+        },
+        {
+          "id": "10-4-03",
+          "prompt": "첫 줄에 N, 다음 N줄에 값이 하나씩 주어집니다. 정수로 읽을 수 있는 값의 **합**과 읽을 수 없는 값의 **개수**를 두 줄로 출력하세요.\n\n**입력 예**\n```\n4\n10\n별\n-3\n2.5\n```\n**출력 예**\n```\n7\n2\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "4\n10\n별\n-3\n2.5\n",
+              "expected": "7\n2"
+            },
+            {
+              "stdin": "2\n1\n2\n",
+              "expected": "3\n0"
+            },
+            {
+              "stdin": "1\nabc\n",
+              "expected": "0\n1"
+            }
+          ],
+          "hints": [
+            "반복하면서 `int()`를 시도하세요.",
+            "실패하면 개수를 1 올리세요.",
+            "`try: total += int(input())` / `except ValueError: bad += 1`"
+          ],
+          "solution": "n = int(input())\ntotal = 0\nbad = 0\nfor _ in range(n):\n    try:\n        total += int(input())\n    except ValueError:\n        bad += 1\nprint(total)\nprint(bad)",
+          "explain": "입력 검증은 실무에서도 예외 처리의 대표적인 쓰임이다."
+        }
+      ]
+    },
+    {
+      "id": "10-5",
+      "type": "debug",
+      "timeLimitSec": 120,
+      "problems": [
+        {
+          "id": "10-5-01",
+          "prompt": "골렘에게 인사를 시켰는데 `TypeError`가 납니다. 저주받은 줄을 고치세요. (기대: `나는 돌돌이`)",
+          "code": "class Golem:\n    def __init__(self, name):\n        self.name = name\n    def hello():\n        return \"나는 \" + self.name\nprint(Golem(\"돌돌이\").hello())",
+          "bugLines": [
+            4
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "나는 돌돌이"
+            }
+          ],
+          "hints": [
+            "메서드를 부르면 객체가 첫 인자로 자동 전달돼요.",
+            "받을 자리가 없어요.",
+            "`    def hello(self):`"
+          ],
+          "solution": "class Golem:\n    def __init__(self, name):\n        self.name = name\n    def hello(self):\n        return \"나는 \" + self.name\nprint(Golem(\"돌돌이\").hello())",
+          "explain": "모든 인스턴스 메서드의 첫 매개변수는 `self`."
+        },
+        {
+          "id": "10-5-02",
+          "prompt": "골렘 이름을 출력하려는데 `AttributeError`가 납니다. 저주받은 줄을 고치세요. (기대: `단단`)",
+          "code": "class Golem:\n    def __init__(self, name):\n        name = name\ng = Golem(\"단단\")\nprint(g.name)",
+          "bugLines": [
+            3
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "단단"
+            }
+          ],
+          "hints": [
+            "3번 줄은 지역 변수에 자기 자신을 넣을 뿐이에요.",
+            "객체에 저장하려면 `self.`가 필요해요.",
+            "`        self.name = name`"
+          ],
+          "solution": "class Golem:\n    def __init__(self, name):\n        self.name = name\ng = Golem(\"단단\")\nprint(g.name)",
+          "explain": "`self.이름 = 값`으로 써야 객체의 속성이 된다."
+        },
+        {
+          "id": "10-5-03",
+          "prompt": "0이나 숫자가 아닌 값이 들어오면 `오류`를 출력해야 하는데, 0을 넣으면 주문이 멈춥니다. 저주받은 줄을 고치세요.",
+          "code": "try:\n    n = int(input())\n    print(10 // n)\nexcept ValueError:\n    print(\"오류\")",
+          "bugLines": [
+            4
+          ],
+          "tests": [
+            {
+              "stdin": "0\n",
+              "expected": "오류"
+            },
+            {
+              "stdin": "5\n",
+              "expected": "2"
+            },
+            {
+              "stdin": "x\n",
+              "expected": "오류"
+            }
+          ],
+          "hints": [
+            "0으로 나누면 어떤 예외가 나나요?",
+            "`except`에 여러 예외를 튜플로 적을 수 있어요.",
+            "`except (ValueError, ZeroDivisionError):`"
+          ],
+          "solution": "try:\n    n = int(input())\n    print(10 // n)\nexcept (ValueError, ZeroDivisionError):\n    print(\"오류\")",
+          "explain": "잡을 예외를 정확히 나열하자. 튜플로 여러 개를 한 번에 잡을 수 있다."
+        }
+      ]
+    }
+  ]
+}

@@ -228,6 +228,17 @@ export const sfx = {
     const steps = level >= 2 ? [0, 2, 4, 7, 9, 12, 14] : [0, 4, 7, 12];
     steps.forEach((s, i) => tone({ freq: hz(s, 659.25), dur: 0.5, gain: 0.05, type: 'triangle', delay: i * 0.045, attack: 0.005 }));
   },
+  /** 의뢰가 끝나는 순간: 성공은 쓸어 올리는 바람 + 종, 실패는 낮게 꺼지는 바람 */
+  finale(won: boolean) {
+    if (won) {
+      noise(0.6, 0.07, 3000);
+      tone({ freq: 330, slideTo: 990, dur: 0.5, gain: 0.05, type: 'sine', attack: 0.05 });
+      bell(hz(12), 0.3, 0.12);
+    } else {
+      noise(0.9, 0.08, 500);
+      tone({ freq: 160, slideTo: 60, dur: 1.1, gain: 0.12, type: 'sawtooth', attack: 0.05 });
+    }
+  },
   /** 위기의 심장박동: 낮은 두 번의 쿵-쿵 */
   heartbeat(hard: boolean) {
     tone({ freq: 62, slideTo: 40, dur: 0.18, gain: hard ? 0.5 : 0.35, type: 'sine', attack: 0.01 });

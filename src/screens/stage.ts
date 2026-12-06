@@ -532,6 +532,24 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     });
   }
 
+  /** 의뢰가 끝나는 순간: 화면을 가로지르는 띠에 결과가 새겨진다 */
+  function finaleBanner(cleared: boolean, stars: number) {
+    const b = document.createElement('div');
+    b.className = `finale-banner ${cleared ? 'won' : 'lost'}`;
+    const title = cleared ? (rush ? '러시 완주' : '의뢰 완수') : rush ? '러시 종료' : '그림자에 잠식…';
+    const sub = cleared && !rush ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
+    b.innerHTML = `<div class="fb-band"><span class="fb-title">${[...title].map((ch, i) => `<i style="animation-delay:${0.12 + i * 0.05}s">${ch === ' ' ? '&nbsp;' : ch}</i>`).join('')}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+    // 패널들보다 위에 떠야 하므로 화면 밖(body)에 붙이고, 결과 화면이 뜬 뒤 스르르 사라진다
+    document.body.appendChild(b);
+    setTimeout(() => b.classList.add('out'), cleared ? 1500 : 1900);
+    setTimeout(() => b.remove(), cleared ? 2000 : 2400);
+    sfx.finale(cleared);
+    if (cleared) {
+      const r = b.getBoundingClientRect();
+      setTimeout(() => burst(r.left + r.width / 2, r.top + r.height / 2, 90), 200);
+    }
+  }
+
   /** 정답 점수가 떠오르고, 콤보가 2 이상이면 크게 외친다 */
   function popScore(gained: number, mult: number) {
     const r = workEl.getBoundingClientRect();
@@ -638,13 +656,15 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       return;
     }
     if (!cleared) sfx.defeat();
+    finaleBanner(cleared, stars);
+    const wait = cleared ? 1500 : 1900;
     if (rush) {
       const solvedN = statuses.filter((x) => x === 'done').length;
-      setTimeout(() => showRushResult({ chapter, score, solved: solvedN, total: stage.problems.length, maxCombo, cleared, wrongIds: [...wrongIds] }), cleared ? 400 : 1200);
+      setTimeout(() => showRushResult({ chapter, score, solved: solvedN, total: stage.problems.length, maxCombo, cleared, wrongIds: [...wrongIds] }), wait);
       return;
     }
     const outcome: StageOutcome = { chapter, stage, cleared, stars, score, maxCombo, shadow, wrongIds: [...wrongIds], practice };
-    setTimeout(() => showResult(outcome), cleared ? 400 : 1200);
+    setTimeout(() => showResult(outcome), wait);
   }
 
   renderRail();

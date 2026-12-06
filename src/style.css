@@ -943,3 +943,21 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .in-flow #combo { color: #f3d27a; text-shadow: 0 0 10px rgba(243, 210, 122, 0.8); }
 @media (max-width: 760px) { .flow-aura { position: fixed; } }
 .reduce-motion .flow-aura i { animation: none; display: none; }
+
+/* ---------- 의뢰가 끝나는 순간: 가로지르는 띠 ---------- */
+.finale-banner { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 50; pointer-events: none; display: flex; justify-content: center; }
+.fb-band { width: 100%; padding: 22px 0 18px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: linear-gradient(90deg, transparent, rgba(20, 14, 50, 0.88) 18%, rgba(20, 14, 50, 0.88) 82%, transparent);
+  border-top: 1px solid rgba(243, 210, 122, 0.7); border-bottom: 1px solid rgba(243, 210, 122, 0.7);
+  animation: fb-open 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@keyframes fb-open { from { clip-path: inset(50% 0 50% 0); } to { clip-path: inset(0 0 0 0); } }
+.fb-title { font-size: clamp(30px, 6vw, 54px); font-weight: 800; letter-spacing: 0.18em; color: #f3d27a; text-shadow: 0 0 22px rgba(243, 210, 122, 0.75); }
+.fb-title i { font-style: normal; display: inline-block; animation: fb-letter 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes fb-letter { from { transform: translateY(18px) scale(1.6); opacity: 0; filter: blur(6px); } }
+.fb-band small { font-size: 22px; letter-spacing: 6px; color: #f3d27a; animation: ending-rise 0.5s ease-out 0.55s both; }
+.finale-banner.lost .fb-band { border-color: rgba(255, 111, 181, 0.6); background: linear-gradient(90deg, transparent, rgba(30, 6, 28, 0.9) 18%, rgba(30, 6, 28, 0.9) 82%, transparent); }
+.finale-banner.lost .fb-title { color: #d9a3c9; text-shadow: 0 0 22px rgba(160, 40, 120, 0.9); }
+.finale-banner.lost .fb-title i { animation: fb-sink 0.9s ease-out both; }
+@keyframes fb-sink { from { transform: translateY(-14px); opacity: 0; filter: blur(5px); } 60% { opacity: 1; } to { transform: none; } }
+.reduce-motion .fb-band, .reduce-motion .fb-title i, .reduce-motion .fb-band small { animation: none; }
+.finale-banner.out { transition: opacity 0.45s ease-in, filter 0.45s; opacity: 0; filter: blur(4px); }

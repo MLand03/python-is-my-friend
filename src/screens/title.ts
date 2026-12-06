@@ -11,6 +11,7 @@ import { setBgmFloor, setBgmTension, sfx } from '../audio';
 import { settings } from '../settings';
 import { startRush } from './result';
 import { driftRunes } from '../fx/runeDrift';
+import { moonBadge, moonPhase, moonName } from '../fx/moon';
 
 let firstShow = true;
 
@@ -28,6 +29,7 @@ export function showTitle() {
       <div class="light-beams" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="beam-motes" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
       <div class="title-circle">${magicCircle()}</div>
+      ${moonBadge()}
       <div class="title-content">
         <div class="title-ornament" aria-hidden="true">✦ ─── ✧ ─── ✦</div>
         <h1 class="game-title" data-text="아스트라 서고">아스트라 서고</h1>
@@ -96,5 +98,7 @@ function greeting(returning: boolean): string {
     : h < 18 ? '오후의 서고에 별 먼지가 천천히 내려앉고 있어요.'
     : h < 21 ? '해가 지고, 서고의 별들이 하나둘 깨어나고 있어요.'
     : '밤이 깊었어요. 별이 가장 잘 보이는 시간이지요.';
-  return `<b>${who}</b> ${line}`;
+  const moon = moonName(moonPhase());
+  const extra = moon === '보름달' ? ' 오늘은 보름달, 주문이 유난히 잘 듣는 밤이에요.' : moon === '삭' ? ' 달이 숨은 밤이라 별빛이 더 진하네요.' : '';
+  return `<b>${who}</b> ${line}${extra}`;
 }

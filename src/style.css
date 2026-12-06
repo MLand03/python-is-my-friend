@@ -1478,3 +1478,13 @@ input.blank:focus { border-bottom-color: #ffe6a0; }
   20% { opacity: 1; translate: 0 -4px; filter: none; }
   100% { opacity: 0; translate: 0 -26px; }
 }
+
+/* 타이틀: 실제 오늘 밤의 달 */
+.sky-moon { position: absolute; top: 6%; right: 7%; width: 72px; text-align: center; z-index: 1; pointer-events: auto; animation: moon-rise 2.4s ease-out both; }
+.sky-moon svg { width: 72px; height: 72px; overflow: visible; filter: drop-shadow(0 0 14px rgba(255, 236, 180, .45)) drop-shadow(0 0 40px rgba(255, 236, 180, .18)); animation: moon-breathe 7s ease-in-out infinite; }
+.sky-moon small { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .15em; color: rgba(232, 212, 154, .7); }
+@keyframes moon-rise { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+@keyframes moon-breathe { 0%, 100% { filter: drop-shadow(0 0 14px rgba(255, 236, 180, .45)) drop-shadow(0 0 40px rgba(255, 236, 180, .18)); } 50% { filter: drop-shadow(0 0 18px rgba(255, 236, 180, .6)) drop-shadow(0 0 56px rgba(255, 236, 180, .26)); } }
+.title-screen.opening .sky-moon { animation: screen-leave .5s ease-in forwards; }
+.lite .sky-moon svg { animation: none; }
+@media (max-width: 640px) { .sky-moon { top: 3%; right: 5%; width: 48px; } .sky-moon svg { width: 48px; height: 48px; } .sky-moon small { font-size: 10px; } }

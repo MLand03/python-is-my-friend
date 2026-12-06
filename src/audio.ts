@@ -162,6 +162,11 @@ export const sfx = {
   countdown(final: boolean) {
     bell(final ? hz(12) : hz(0), 0, 0.15);
   },
+  /** 층 이동: 바람 소리와 함께 음이 올라가거나 내려간다 */
+  warp(up: boolean) {
+    tone({ freq: up ? 220 : 660, slideTo: up ? 660 : 220, dur: 0.7, gain: 0.06, type: 'triangle', attack: 0.15 });
+    noise(0.8, 0.07, up ? 2400 : 900);
+  },
 };
 
 // ---------- 배경음: 느린 화음이 바뀌며 가끔 반짝이는 음이 떠오르는 앰비언트 ----------

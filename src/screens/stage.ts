@@ -6,7 +6,7 @@ import { judge, type JudgeReport } from '../grader/grader';
 import { createEditor, markErrorLine } from '../editor';
 import { explainError, friendlyText } from '../grader/explain';
 import { escapeHtml, md } from '../md';
-import { burst, gloom } from '../stars';
+import { burst, gloom, setSkyHue, hueForChapter } from '../stars';
 import { magicCircle } from '../fx/magicCircle';
 import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
@@ -48,6 +48,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   const review = !!opts.review;
   const rush = !!opts.rush;
   const typeOf = (p: Problem): StageType => p.type ?? stage.type;
+  setSkyHue(hueForChapter(chapter.chapter));
   const practice = (progress.practice && !rush) || review;
   let conquered = 0;
   const statuses: Status[] = stage.problems.map(() => 'pending');

@@ -592,3 +592,76 @@ html, body { height: 100%; height: 100dvh; height: var(--app-h, 100dvh); }
   .map-header .toggle small { display: none; }
   .map-header .icon-btn { padding: 7px 10px; }
 }
+
+/* =====================================================================
+   스테이지 연출: 카운트다운, 점수/콤보 팝업, 빛의 흐름, 그림자 비네트
+   ===================================================================== */
+.fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+.countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(6, 5, 18, 0.35); }
+.countdown span {
+  font-family: var(--font-title); font-size: 120px; color: var(--gold);
+  text-shadow: 0 0 40px rgba(232, 196, 106, 0.9), 0 0 90px rgba(155, 123, 255, 0.7);
+  animation: count-pop 0.65s ease-out both;
+}
+@keyframes count-pop {
+  0% { transform: scale(2.2); opacity: 0; filter: blur(8px); }
+  40% { transform: scale(1); opacity: 1; filter: none; }
+  100% { transform: scale(0.85); opacity: 0.2; }
+}
+.score-pop {
+  position: absolute; transform: translate(-50%, -50%); font-family: var(--font-title); font-weight: 700; font-size: 40px;
+  color: #fff6d8; text-shadow: 0 0 14px var(--gold), 0 0 30px rgba(232, 196, 106, 0.8);
+  animation: score-rise 1.4s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+@keyframes score-rise {
+  0% { opacity: 0; transform: translate(-50%, -20%) scale(0.5); }
+  20% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -220%) scale(1); }
+}
+.combo-flash {
+  position: absolute; right: 6%; top: 18%; display: flex; flex-direction: column; align-items: center; line-height: 1;
+  color: var(--teal); text-shadow: 0 0 18px var(--teal); animation: combo-in 1.3s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+}
+.combo-flash b { font-family: var(--font-title); font-size: 76px; }
+.combo-flash span { letter-spacing: 0.4em; font-weight: 700; font-size: 14px; margin-top: 4px; }
+.combo-flash small { font-size: 22px; color: var(--gold); text-shadow: 0 0 12px var(--gold); margin-top: 4px; }
+.combo-flash.tier-2 { color: #c89bff; text-shadow: 0 0 22px #9b7bff; }
+.combo-flash.tier-3 { color: #ffe9a8; text-shadow: 0 0 24px var(--gold), 0 0 50px #ff6fb5; }
+@keyframes combo-in {
+  0% { opacity: 0; transform: scale(2) rotate(-8deg); }
+  25% { opacity: 1; transform: scale(1) rotate(0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-30px); }
+}
+.flow { position: relative; }
+.flow::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 0%, rgba(232, 196, 106, 0.0) 30%, rgba(255, 246, 216, 0.55) 50%, rgba(92, 225, 230, 0.0) 70%, transparent 100%);
+  background-size: 250% 100%; background-position: 150% 0; mix-blend-mode: screen;
+  animation: flow 0.7s ease-out var(--flow-delay, 0ms) both;
+}
+@keyframes flow { to { background-position: -100% 0; } }
+.vignette { position: absolute; inset: 0; pointer-events: none; z-index: 4; opacity: 0; box-shadow: inset 0 0 160px 40px rgba(90, 10, 70, 0.9); }
+.vignette.on { animation: vignette 0.9s ease-out; }
+@keyframes vignette { 15% { opacity: 1; } 100% { opacity: 0; } }
+.scroll.urgent { border-color: #ff6fb5; box-shadow: 0 0 18px rgba(255, 111, 181, 0.45); animation: urgent 0.5s ease-in-out infinite alternate; }
+.scroll.urgent small { color: #ff9ccf; font-weight: 700; }
+.scroll.urgent .timebar i { background: linear-gradient(90deg, #7a2a5a, #ff6fb5); box-shadow: 0 0 8px #ff6fb5; }
+@keyframes urgent { to { transform: translateY(-2px) rotate(-0.6deg); } }
+@media (max-width: 760px) {
+  .countdown { position: fixed; }
+  .countdown span { font-size: 88px; }
+  .score-pop { font-size: 32px; }
+  .combo-flash { position: fixed; top: 14%; right: 4%; }
+  .combo-flash b { font-size: 56px; }
+  .vignette { position: fixed; }
+}
+.result-stats > div { position: relative; }
+.ribbon {
+  position: absolute; top: -18px; left: 50%; transform: translateX(-50%) rotate(-6deg); white-space: nowrap;
+  font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; color: #1a1030;
+  background: linear-gradient(135deg, #ffe9a8, #ff9ccf); box-shadow: 0 0 14px rgba(255, 156, 207, 0.7);
+  animation: star-pop 0.6s 1.2s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+.first-clear { color: var(--teal); letter-spacing: 0.15em; font-size: 14px; text-shadow: 0 0 12px var(--teal); animation: fade-in 1s 0.8s both; }

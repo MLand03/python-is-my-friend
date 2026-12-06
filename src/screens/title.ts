@@ -6,9 +6,11 @@ import { showIntro, hasSeen } from './guide';
 import { chapters } from '../content';
 import { progress, chapterStars, defaultChapterIndex } from '../progress';
 import { showEnding } from './ending';
+import { setSkyHue } from '../stars';
 import { startRush } from './result';
 
 export function showTitle() {
+  setSkyHue(0);
   const total = chapters.reduce((s, c) => s + chapterStars(c), 0);
   const returning = total > 0;
   const ch = chapters[defaultChapterIndex()];

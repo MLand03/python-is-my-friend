@@ -803,3 +803,11 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .rush-result { grid-template-columns: minmax(0, 560px) !important; justify-content: center; }
 .rush-result .result-stats { grid-template-columns: repeat(3, 1fr); }
 #rush small { color: var(--gold); font-size: 12px; margin-left: 2px; }
+
+/* ── 층 이동 전환 + 층별 하늘 색조 ── */
+#sky { transition: filter 1.6s ease; }
+.map-screen.floor-up .constellation, .map-screen.floor-up .map-header h2 { animation: floor-in-up 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.map-screen.floor-down .constellation, .map-screen.floor-down .map-header h2 { animation: floor-in-down 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes floor-in-up { from { opacity: 0; transform: translateY(-60px) scale(0.97); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes floor-in-down { from { opacity: 0; transform: translateY(60px) scale(0.97); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.reduce-motion .map-screen.floor-up *, .reduce-motion .map-screen.floor-down * { animation: none !important; }

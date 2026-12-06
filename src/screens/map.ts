@@ -1,3 +1,5 @@
+import { setSkyHue, hueForChapter, warp } from '../stars';
+import { sfx } from '../audio';
 import { startRush } from './result';
 import { chapters, TYPE_LABEL, type Chapter } from '../content';
 import { progress, saveProgress, chapterStars, isChapterUnlocked, isStageUnlocked, defaultChapterIndex } from '../progress';
@@ -41,10 +43,19 @@ function pointsFor(ch: Chapter, tall: boolean): number[][] {
 let resizeHooked = false;
 let current = -1;
 
+let shownChapter = -1;
+
 export function showMap(chapterIndex?: number) {
   if (chapterIndex !== undefined) current = chapterIndex;
   if (current < 0 || current >= chapters.length || !isChapterUnlocked(current)) current = defaultChapterIndex();
   const chapter = chapters[current];
+  const moved = shownChapter >= 0 && shownChapter !== current ? (current > shownChapter ? 1 : -1) : 0;
+  shownChapter = current;
+  setSkyHue(hueForChapter(chapter.chapter));
+  if (moved) {
+    warp(moved as 1 | -1);
+    sfx.warp(moved > 0);
+  }
   progress.lastChapter = chapter.chapter;
   saveProgress();
 
@@ -113,7 +124,7 @@ export function showMap(chapterIndex?: number) {
   const nextOpen = current + 1 < chapters.length && isChapterUnlocked(current + 1);
 
   const el = mount(`
-    <div class="map-screen" data-tall="${tallNow}">
+    <div class="map-screen ${moved > 0 ? 'floor-up' : moved < 0 ? 'floor-down' : ''}" data-tall="${tallNow}">
       <header class="map-header">
         <button class="btn btn-ghost" id="back">← 타이틀</button>
         <div>

@@ -24,8 +24,17 @@ let mouseX = 0.5;
 let mouseY = 0.5;
 let nextMeteor = 200;
 let lastTrail = 0;
+// 마우스/기울기 시차: 목표값을 향해 부드럽게 따라간다
+let targetX = 0.5;
+let targetY = 0.5;
+// 층 이동 워프: 별이 세로로 흐르며 꼬리를 남긴다
+let warpStart = -1;
+let warpDir = 1;
+let warpShift = 0;
+let warpK = 0; // 0..1, 현재 워프 세기
+const WARP_MS = 950;
 
-const LAYER_DEPTH = [6, 14, 26]; // 마우스 시차(px)
+const LAYER_DEPTH = [10, 22, 40]; // 마우스 시차(px)
 
 function makeNebula(): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -112,7 +121,21 @@ function resize() {
 
 function starPos(s: Star) {
   const d = LAYER_DEPTH[s.layer];
-  return { x: s.x - (mouseX - 0.5) * d, y: s.y - (mouseY - 0.5) * d };
+  let y = s.y - (mouseY - 0.5) * d;
+  if (warpShift) y = (((y + warpShift * (s.layer + 1)) % h) + h) % h;
+  return { x: s.x - (mouseX - 0.5) * d, y };
+}
+
+/** 층을 오르내릴 때 별이 흐르는 워프 연출. dir 1 = 위층으로(별이 아래로 흐름) */
+export function warp(dir: 1 | -1) {
+  if (settings.reduceMotion) return;
+  warpDir = dir;
+  warpStart = performance.now();
+}
+
+/** 층마다 밤하늘 색조를 바꾼다 (deg, 0 = 기본 보랏빛) */
+export function setSkyHue(deg: number) {
+  canvas.style.filter = deg ? `hue-rotate(${deg}deg)` : '';
 }
 
 function drawFlare(x: number, y: number, size: number, alpha: number, hue: number) {
@@ -148,6 +171,17 @@ function drawStarShape(x: number, y: number, r: number) {
 
 function frame() {
   t++;
+  mouseX += (targetX - mouseX) * 0.08;
+  mouseY += (targetY - mouseY) * 0.08;
+  warpK = 0;
+  if (warpStart >= 0) {
+    const p = (performance.now() - warpStart) / WARP_MS;
+    if (p >= 1) warpStart = -1;
+    else {
+      warpK = Math.sin(p * Math.PI);
+      warpShift += warpDir * (2 + warpK * 22);
+    }
+  }
   ctx.clearRect(0, 0, w, h);
 
   // 성운: 천천히 흔들리며 숨쉬듯 밝기 변화
@@ -195,6 +229,15 @@ function frame() {
     s.phase += s.speed;
     const { x, y } = starPos(s);
     const a = 0.45 + Math.sin(s.phase) * 0.4;
+    if (warpK > 0.05) {
+      const len = warpK * 26 * (s.layer + 1);
+      ctx.strokeStyle = `hsla(${s.hue}, 70%, 88%, ${Math.max(0.1, a) * 0.8})`;
+      ctx.lineWidth = s.r;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y - warpDir * len);
+      ctx.stroke();
+    }
     if (s.bright) {
       drawFlare(x, y, s.r, Math.max(0.15, a), s.hue);
     }
@@ -331,8 +374,8 @@ export function gloom(x: number, y: number, count = 24) {
 export function startSky() {
   window.addEventListener('resize', resize);
   window.addEventListener('pointermove', (e) => {
-    mouseX = e.clientX / w;
-    mouseY = e.clientY / h;
+    targetX = e.clientX / w;
+    targetY = e.clientY / h;
     // 마우스를 따라 작은 별가루가 흩날린다
     if (t - lastTrail >= 2) {
       lastTrail = t;
@@ -350,6 +393,19 @@ export function startSky() {
       });
     }
   });
+  // 휴대폰: 기울이면 별이 입체적으로 움직인다 (권한이 필요 없는 기기에서만)
+  window.addEventListener('deviceorientation', (e) => {
+    if (e.gamma == null || e.beta == null) return;
+    targetX = 0.5 + Math.max(-1, Math.min(1, e.gamma / 30)) * 0.9;
+    targetY = 0.5 + Math.max(-1, Math.min(1, (e.beta - 45) / 30)) * 0.9;
+  });
   resize();
   requestAnimationFrame(frame);
+}
+
+/** 챕터 번호별 하늘 색조: 층마다 조금씩 다른 밤하늘 (꼭대기 층은 황금빛) */
+export function hueForChapter(n: number): number {
+  if (n >= 18) return -40;
+  const table = [0, 24, -22, 48, -46, 70, 14, -60, 36, -34, 60, -12, 82, -70, 28, -50, 52, -28];
+  return table[n % table.length];
 }

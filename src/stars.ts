@@ -481,3 +481,45 @@ export function initCursorDust() {
     { passive: true },
   );
 }
+
+/**
+ * 빛 구슬이 from 영역 안 여기저기서 솟아 곡선을 그리며 to 지점으로 날아간다.
+ * 첫 구슬이 닿을 때 onArrive가 한 번 불린다. 움직임 줄이기면 바로 onArrive.
+ */
+export function flyOrbs(from: DOMRect, to: { x: number; y: number }, n: number, onArrive?: () => void) {
+  if (settings.reduceMotion || typeof Element.prototype.animate !== 'function') {
+    onArrive?.();
+    return;
+  }
+  const host = layer();
+  let arrived = false;
+  for (let i = 0; i < n; i++) {
+    const o = document.createElement('i');
+    o.className = 'orb-fly';
+    const sx = from.left + from.width * (0.15 + Math.random() * 0.7);
+    const sy = from.top + from.height * (0.2 + Math.random() * 0.6);
+    o.style.setProperty('--c', i % 3 === 0 ? '#7fe9ef' : '#f3d27a');
+    host.appendChild(o);
+    // 위로 솟았다가 휘어 들어가는 곡선 (중간점을 옆으로 밀어 낸다)
+    const mx = (sx + to.x) / 2 + (Math.random() - 0.5) * 220;
+    const my = Math.min(sy, to.y) - 40 - Math.random() * 80;
+    const delay = 120 + i * 70;
+    const dur = 650 + Math.random() * 250;
+    const anim = o.animate(
+      [
+        { transform: `translate(${sx}px, ${sy}px) scale(0.2)`, opacity: 0 },
+        { transform: `translate(${sx}px, ${sy - 24}px) scale(1.2)`, opacity: 1, offset: 0.15 },
+        { transform: `translate(${mx}px, ${my}px) scale(1)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${to.x}px, ${to.y}px) scale(0.5)`, opacity: 0.9 },
+      ],
+      { duration: dur, delay, easing: 'cubic-bezier(0.45, 0, 0.3, 1)', fill: 'both' },
+    );
+    anim.onfinish = () => {
+      o.remove();
+      if (!arrived) {
+        arrived = true;
+        onArrive?.();
+      }
+    };
+  }
+}

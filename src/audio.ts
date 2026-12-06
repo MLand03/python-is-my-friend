@@ -212,6 +212,11 @@ export const sfx = {
     seq.forEach((s, i) => bell(hz(s, opened ? 783.99 : 523.25), i * 0.09, 0.1));
     if (opened) tone({ freq: 196, slideTo: 392, dur: 0.6, gain: 0.05, type: 'triangle', attack: 0.1 });
   },
+  /** 빛 구슬이 두루마리에 닿아 봉인되는 소리 */
+  seal() {
+    bell(hz(12), 0, 0.09);
+    tone({ freq: 1568, dur: 0.12, gain: 0.03, type: 'triangle', delay: 0.04 });
+  },
   /** 위기의 심장박동: 낮은 두 번의 쿵-쿵 */
   heartbeat(hard: boolean) {
     tone({ freq: 62, slideTo: 40, dur: 0.18, gain: hard ? 0.5 : 0.35, type: 'sine', attack: 0.01 });

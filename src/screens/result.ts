@@ -72,7 +72,7 @@ export function showResult(o: StageOutcome) {
         ${firstClear ? '<div class="first-clear">✦ 새로운 별이 깨어났어요 ✦</div>' : ''}
         ${rankUp ? `<div class="rank-up"><small>새 칭호</small><b>${escapeHtml(rankUp)}</b></div>` : ''}
         ${floorDone ? `<div class="floor-clear">🏛 ${escapeHtml(o.chapter.floorName.split(':')[0])} 정복!</div>` : ''}
-        ${!o.cleared ? '<p class="tiny">해설 카드를 읽고 다시 도전해 보세요. 연습 모드에서는 타이머 없이 풀 수 있어요.</p>' : ''}
+        ${!o.cleared ? `<p class="lost-cheer">${(() => { const w = requesterFor(o.wrongIds[0] ?? o.stage.problems[0].id); return `${w.icon} ${escapeHtml(w.cheer)}`; })()}</p><p class="tiny">해설 카드를 읽고 다시 도전해 보세요. 연습 모드에서는 타이머 없이 풀 수 있어요.</p>` : ''}
         <div class="result-emblem">
           ${o.stars === 3 ? '<div class="result-rays" aria-hidden="true"></div>' : ''}
           <div class="result-circle ${o.cleared ? '' : 'dim'}">${magicCircle()}</div>

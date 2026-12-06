@@ -7,6 +7,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { burst } from '../stars';
 import { sfx } from '../audio';
 import { escapeHtml } from '../md';
+import { REQUESTERS } from '../lore';
 
 const STORY = [
   '그림자 결정이 마지막으로 부서지던 밤,',
@@ -45,6 +46,7 @@ export function showEnding(onDone: () => void) {
             <div><small>서고의 의뢰</small><b>${problems}</b></div>
             <div><small>최고 콤보</small><b>${st.bestCombo}</b></div>
           </div>
+          ${friendsLine(st.helped ?? {}, 1.2 + STORY.length * 1.1)}
           <p class="ending-rank" style="animation-delay:${1.6 + STORY.length * 1.1}s">당신의 칭호: <b>${escapeHtml(currentTitle().name)}</b></p>
           <p class="tiny ending-tip" style="animation-delay:${2.2 + STORY.length * 1.1}s">별 3개를 모두 모으면 더 높은 칭호와 업적이 기다리고 있어요.</p>
           <div class="actions center ending-actions" style="animation-delay:${2.4 + STORY.length * 1.1}s">
@@ -68,4 +70,16 @@ export function showEnding(onDone: () => void) {
     burst(Math.random() * innerWidth, innerHeight * (0.15 + Math.random() * 0.5), 50);
   }, 1400);
   STORY.forEach((_, i) => setTimeout(() => el.isConnected && sfx.star(i % 3), 800 + i * 1100));
+}
+
+/** 함께한 의뢰인들이 한 줄로 서서 배웅한다 */
+function friendsLine(helped: Record<string, number>, delay: number) {
+  const met = REQUESTERS.filter((r) => (helped[r.name] ?? 0) > 0);
+  if (!met.length) return '';
+  const best = met.reduce((a, b) => ((helped[b.name] ?? 0) > (helped[a.name] ?? 0) ? b : a));
+  return `<div class="ending-friends" style="animation-delay:${delay}s">
+    <small>서고의 친구들이 배웅합니다</small>
+    <div class="ef-row">${met.map((r) => `<span title="${escapeHtml(r.name)} · ${helped[r.name]}번">${r.icon}<i>${helped[r.name]}</i></span>`).join('')}</div>
+    <p>${best.icon} ${escapeHtml(best.thanks)}</p>
+  </div>`;
 }

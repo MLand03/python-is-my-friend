@@ -1694,3 +1694,8 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(92, 225, 2
   font-style: normal; color: #1a1030; background: #ffd86b; box-shadow: 0 0 8px #ffd86b; text-align: center; }
 @keyframes quest-bob { 0%, 100% { margin-bottom: 0; } 50% { margin-bottom: 5px; } }
 .reduce-motion .quest-giver { animation: none; }
+
+/* 의뢰인 아이콘을 누를 수 있게 */
+button.rq-icon { padding: 0; cursor: pointer; color: inherit; font: inherit; font-size: 16px; }
+button.rq-icon:hover { box-shadow: 0 0 16px rgba(232, 196, 106, .6); }
+.rq-say.friendly { border-color: rgba(232, 196, 106, .6); box-shadow: 0 0 14px rgba(232, 196, 106, .3); background: rgba(30, 24, 66, .94); }

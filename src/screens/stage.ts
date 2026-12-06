@@ -385,13 +385,33 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     token++;
     statuses[idx] = 'fail';
     wrongIds.add(stage.problems[idx].id);
-    combo = 0;
+    breakCombo();
     addShadow(2);
     log('시간이 다 되어 의뢰 두루마리가 사라졌어요. 그림자 결정 2개가 쌓였습니다.', 'bad');
     if (!ended) setTimeout(nextProblem, 1400);
   }
 
   // ---------- 판정 ----------
+  /** 콤보가 끊긴다. 3 이상 쌓았던 콤보라면 숫자가 유리처럼 깨져 흩어진다 */
+  function breakCombo() {
+    const was = combo;
+    combo = 0;
+    if (was < 3) return;
+    sfx.comboBreak();
+    const c = document.createElement('div');
+    c.className = 'combo-break';
+    c.innerHTML = `<b>${was}</b><span>몰입이 흩어졌어요</span>${'<i></i>'.repeat(settings.lite ? 4 : 9)}`;
+    c.querySelectorAll<HTMLElement>('i').forEach((shard, k) => {
+      const a = (k / 9) * Math.PI * 2 + Math.random() * 0.5;
+      const d = 60 + Math.random() * 60;
+      shard.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+      shard.style.setProperty('--dy', `${Math.sin(a) * d + 30}px`);
+      shard.style.setProperty('--r', `${Math.random() * 360}deg`);
+    });
+    fxEl.appendChild(c);
+    setTimeout(() => c.remove(), 1500);
+  }
+
   function addShadow(n: number) {
     shadow = Math.min(MAX_SHADOW, shadow + n);
     renderHud();
@@ -511,7 +531,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       }
       setTimeout(nextProblem, 1300);
     } else {
-      combo = 0;
+      breakCombo();
       wrongIds.add(p.id);
       sfx.fail();
       log(typeOf(p) === 'predict' ? '✗ 아쉬워요. 코드를 한 줄씩 다시 따라가 보세요.' : reportText(rep), 'bad');
@@ -660,7 +680,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       sfx.accuse(right);
       const pickedEls = [...workEl.querySelectorAll<HTMLElement>('.line.picked')];
       if (!right) {
-        combo = 0;
+        breakCombo();
         wrongIds.add(p.id);
         log(`✗ 저주는 다른 곳에 숨어 있어요. (저주받은 줄: ${want.size}개)`, 'bad');
         // 잘못 지목한 줄은 움찔하며 빛이 꺼진다

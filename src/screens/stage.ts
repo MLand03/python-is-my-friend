@@ -243,9 +243,35 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       el.classList.toggle('flow-max', lv > 1);
       setBgmFlow(lv as 0 | 1 | 2);
     }
-    $(el, '#score').textContent = String(score);
+    rollScore(score);
     $(el, '#combo').textContent = combo >= 2 ? `콤보 ×${combo}` : '';
     el.querySelectorAll('#gauge .slot').forEach((s, i) => s.classList.toggle('filled', i < shadow));
+  }
+
+  // 점수는 한 번에 바뀌지 않고 또르르 굴러 올라간다 (빛 구슬이 도착하는 동안)
+  let shownScore = 0;
+  let rollRaf = 0;
+  function rollScore(target: number) {
+    const sEl = $(el, '#score');
+    cancelAnimationFrame(rollRaf);
+    const from = shownScore;
+    if (from === target || settings.reduceMotion) {
+      shownScore = target;
+      sEl.textContent = String(target);
+      return;
+    }
+    const t0 = performance.now();
+    const dur = Math.min(1100, 450 + Math.abs(target - from) * 2);
+    sEl.classList.add('rolling');
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      shownScore = Math.round(from + (target - from) * e);
+      sEl.textContent = String(shownScore);
+      if (k < 1) rollRaf = requestAnimationFrame(step);
+      else sEl.classList.remove('rolling');
+    };
+    rollRaf = requestAnimationFrame(step);
   }
 
   // 수정구슬: 결과가 한 글자씩 떠오르듯 적힌다 (길어도 0.7초 안에 끝)

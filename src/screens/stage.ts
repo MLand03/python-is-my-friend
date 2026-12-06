@@ -758,7 +758,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     workEl.innerHTML = `<div class="work-title">${title}</div><div class="editor-host" id="ed"></div>
       <div class="keybar">${keys.map((k) => `<button class="key" data-k="${escapeHtml(k)}">${escapeHtml(k)}</button>`).join('')}</div>
       ${castButtons(true)}`;
-    const view: EditorView = createEditor($(workEl, '#ed'), { doc });
+    const view: EditorView = createEditor($(workEl, '#ed'), { doc, placeholder: doc.trim() ? undefined : '첫 줄부터 주문을 적어 보세요' });
     // 휴대폰 키보드에서 찾기 힘든 기호를 한 번에 입력하는 막대
     workEl.querySelectorAll<HTMLButtonElement>('.key').forEach((b) => {
       b.addEventListener('pointerdown', (e) => e.preventDefault());

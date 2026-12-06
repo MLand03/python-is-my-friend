@@ -563,18 +563,36 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   function countdown(n: number): Promise<void> {
     if (n <= 0) return Promise.resolve();
     return new Promise((resolve) => {
+      // 마법진이 돌며 한 박자마다 고리가 한 칸씩 차오르고, '시전!'에 터진다
       const box = document.createElement('div');
       box.className = 'countdown';
+      box.innerHTML = `
+        <div class="cd-circle" aria-hidden="true">${magicCircle()}</div>
+        <svg class="cd-ring" viewBox="-100 -100 200 200" aria-hidden="true">
+          <circle r="86" class="cd-track" pathLength="${n}" />
+          <circle r="86" class="cd-fill" pathLength="${n}" style="stroke-dasharray:${n};stroke-dashoffset:${n}" />
+        </svg>
+        <span class="cd-num"></span>`;
       fxEl.appendChild(box);
+      const fill = box.querySelector<SVGCircleElement>('.cd-fill')!;
       let k = n;
       const step = () => {
         if (ended) {
           box.remove();
           return resolve();
         }
-        box.innerHTML = `<span>${k > 0 ? k : '시전!'}</span>`;
+        // 숫자 요소를 새로 바꿔 끼워야 등장 애니메이션이 매번 다시 재생된다
+        const span = document.createElement('span');
+        span.className = 'cd-num';
+        span.textContent = k > 0 ? String(k) : '시전!';
+        box.querySelector('.cd-num')!.replaceWith(span);
+        fill.style.strokeDashoffset = String(Math.max(0, k - 1));
         sfx.countdown(k <= 0);
+        manaPulse(k <= 0 ? 1 : 0.3);
         if (k <= 0) {
+          box.classList.add('go');
+          const r = box.getBoundingClientRect();
+          burst(r.left + r.width / 2, r.top + r.height / 2, 50);
           setTimeout(() => {
             box.remove();
             resolve();

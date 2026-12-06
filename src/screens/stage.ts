@@ -293,6 +293,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   let fastest: { n: number; sec: number } | undefined;
   /** 직접 써서 통과한 주문 (결과 화면에서 모범 주문과 나란히 보여 준다) */
   const mySpells: Record<string, string> = {};
+  const introduced = new Set<string>();
   /** 의뢰인 아이콘이 결과에 반응한다: 기쁘면 폴짝, 아쉬우면 고개를 젓는다 */
   function reactRequester(kind: 'glad' | 'sad') {
     const ic = el.querySelector<HTMLElement>('.requester .rq-icon');
@@ -949,6 +950,11 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     }
     promptEl.innerHTML = `<div class="requester"><button class="rq-icon" type="button" data-silent="1" title="${escapeHtml(who.name)}" aria-label="${escapeHtml(who.name)} 친밀도 보기">${who.icon}</button><span class="rq-name">${escapeHtml(who.name)}의 의뢰</span></div>${md(p.prompt)}`;
     log(`${requesterLine(p.id)}\n준비되면 시전하세요.`);
+    // 처음 만나는 의뢰인이면 소개 말풍선
+    if (!(stats().helped?.[who.name]) && !introduced.has(who.name)) {
+      introduced.add(who.name);
+      setTimeout(() => sayRequester(`✦ 새 친구 · ${who.icon} ${who.name}`, 'friendly'), 700);
+    }
     promptEl.querySelector('.rq-icon')?.addEventListener('click', () => {
       const n = stats().helped?.[who.name] ?? 0;
       const hearts = n >= 30 ? '♥♥♥' : n >= 10 ? '♥♥' : n >= 1 ? '♥' : '♡';

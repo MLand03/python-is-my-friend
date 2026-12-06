@@ -25,6 +25,8 @@ export interface StageOutcome {
   practice?: boolean;
   /** 가장 빨리 푼 의뢰 (번호, 걸린 초) */
   fastest?: { n: number; sec: number };
+  /** 문제 id → 직접 써서 통과한 주문 */
+  mySpells?: Record<string, string>;
 }
 
 export function showResult(o: StageOutcome) {
@@ -50,6 +52,7 @@ export function showResult(o: StageOutcome) {
         <summary>의뢰 ${i + 1} ${o.wrongIds.includes(p.id) ? '· 다시 볼 것' : ''}</summary>
         <div class="explain-body">
           ${md(p.prompt)}
+          ${mySpell(o.mySpells?.[p.id], p.solution)}
           <div class="work-title">모범 주문</div>
           <pre class="code-view">${(p.type ?? o.stage.type) === 'predict' ? escapeHtml(p.solution) : highlightPython(p.solution)}</pre>
           <div class="explain-line">✦ ${md(p.explain)}</div>
@@ -258,4 +261,12 @@ function helpedRow(stage: Stage, wrongIds: string[]) {
       .map((w, i) => `<span class="${w.happy ? 'happy' : ''}" title="${escapeHtml(w.name)}" style="animation-delay:${1.2 + i * 0.12}s">${w.icon}</span>`)
       .join('')}</div>
   </div>`;
+}
+
+/** 직접 쓴 주문: 모범 주문과 같으면 한 줄 칭찬, 다르면 나란히 보여 준다 */
+function mySpell(mine: string | undefined, solution: string) {
+  if (!mine) return '';
+  const norm = (c: string) => c.replace(/#.*$/gm, '').replace(/\s+/g, ' ').trim();
+  if (norm(mine) === norm(solution)) return '<div class="my-spell same">✦ 내 주문이 모범 주문과 똑같아요!</div>';
+  return `<div class="work-title my-spell-title">내 주문 <small>통과 ✦ 다른 길도 정답이에요</small></div><pre class="code-view my-spell">${highlightPython(mine.replace(/\s+$/, ''))}</pre>`;
 }

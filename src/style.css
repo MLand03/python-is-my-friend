@@ -552,3 +552,43 @@ html, body { height: 100%; height: 100dvh; height: var(--app-h, 100dvh); }
   animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important;
 }
 .reduce-motion .scroll.current, .reduce-motion .slot.filled { animation: none !important; }
+
+/* =====================================================================
+   오답 노트
+   ===================================================================== */
+.notes-btn b { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: #a8327e; color: #fff; font-size: 12px; }
+.notes-screen { height: 100%; display: flex; flex-direction: column; padding: 24px 32px; }
+.notes-screen .map-header #all { margin-left: auto; }
+.notes-body { flex: 1; overflow: auto; margin-top: 18px; padding: 4px 4px 24px; }
+.note-group h3 { font-family: var(--font-title); color: var(--gold); margin: 6px 0 12px; font-size: 18px; }
+.note-group h3 small { color: var(--muted); font-size: 13px; font-family: var(--font-ui); }
+.note-group { margin-bottom: 18px; }
+.note-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.note-group h3 { grid-column: 1 / -1; }
+.note-card { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.note-card header { display: flex; align-items: center; gap: 10px; }
+.note-card header .btn { margin-left: auto; }
+.note-type { color: var(--teal); font-size: 13px; }
+.note-prompt { font-size: calc(14px * var(--font-scale, 1)); line-height: 1.6; color: var(--text); }
+.note-prompt p { margin: 0; }
+.note-code { max-height: 140px; overflow: auto; font-size: calc(13px * var(--font-scale, 1)); }
+.note-answer summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.notes-empty { text-align: center; margin-top: 12vh; color: var(--text); }
+.empty-glyph { font-size: 64px; color: var(--gold); text-shadow: 0 0 30px rgba(232, 196, 106, 0.8); animation: breathe 4s ease-in-out infinite; }
+.toast {
+  align-self: center; margin-top: 12px; padding: 10px 22px; border-radius: 999px; color: #1a1030; font-weight: 700;
+  background: linear-gradient(135deg, rgba(232, 196, 106, 0.95), rgba(92, 225, 230, 0.9));
+  box-shadow: 0 0 30px rgba(232, 196, 106, 0.5); animation: toast-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes toast-in { from { transform: translateY(-20px) scale(0.8); opacity: 0; } }
+@media (max-width: 760px) {
+  .notes-screen { padding: 14px 12px; height: auto; min-height: 100%; }
+  .notes-body { overflow: visible; }
+  .note-group { grid-template-columns: 1fr; }
+  .notes-btn { padding: 8px 12px; font-size: 13px; }
+}
+@media (max-width: 760px) {
+  .notes-btn .nb-label { display: none; }
+  .map-header .toggle small { display: none; }
+  .map-header .icon-btn { padding: 7px 10px; }
+}

@@ -39,6 +39,20 @@ export interface Chapter {
 const files = import.meta.glob<Chapter>('../content/problems/chapter*.json', { eager: true, import: 'default' });
 export const chapters: Chapter[] = Object.values(files).sort((a, b) => a.chapter - b.chapter);
 
+export interface ProblemRef {
+  chapter: Chapter;
+  stage: Stage;
+  problem: Problem;
+}
+
+/** 문제 id로 문제와 그 문제가 속한 챕터/스테이지를 찾는다. */
+export function findProblem(id: string): ProblemRef | undefined {
+  for (const chapter of chapters)
+    for (const stage of chapter.stages)
+      for (const problem of stage.problems) if (problem.id === id) return { chapter, stage, problem };
+  return undefined;
+}
+
 /** 스테이지가 속한 챕터와 다음 스테이지(챕터 끝이면 다음 챕터의 첫 스테이지)를 찾는다. */
 export function nextStageOf(stage: Stage): { chapter: Chapter; stage: Stage } | undefined {
   for (let c = 0; c < chapters.length; c++) {

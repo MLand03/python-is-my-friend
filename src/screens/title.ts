@@ -11,7 +11,11 @@ import { setBgmFloor, setBgmTension, sfx } from '../audio';
 import { settings } from '../settings';
 import { startRush } from './result';
 
+let firstShow = true;
+
 export function showTitle() {
+  const intro = firstShow;
+  firstShow = false;
   setSkyHue(0);
   setBgmFloor(-1);
   setBgmTension(0);
@@ -19,13 +23,14 @@ export function showTitle() {
   const returning = total > 0;
   const ch = chapters[defaultChapterIndex()];
   const el = mount(`
-    <div class="title-screen">
+    <div class="title-screen ${intro ? 'intro' : ''}">
       <div class="light-beams" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="beam-motes" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
       <div class="title-circle">${magicCircle()}</div>
       <div class="title-content">
         <div class="title-ornament" aria-hidden="true">✦ ─── ✧ ─── ✦</div>
         <h1 class="game-title" data-text="아스트라 서고">아스트라 서고</h1>
-        <p class="subtitle">파이썬 주문술 견습 과정</p>
+        <p class="subtitle">${[...'파이썬 주문술 견습 과정'].map((c, i) => `<span style="--d:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</p>
         <button class="btn btn-primary btn-large" id="start">
           <span>${returning ? '이어하기' : '서고에 들어가기'}</span>
         </button>
@@ -39,6 +44,8 @@ export function showTitle() {
         <p class="tiny">별빛이 꺼진 탑에서, 코드는 곧 주문이 된다.</p>
       </div>
     </div>`);
+  // 제목 번짐이 끝나면 마스크를 걷어 낸다 (빛 번짐이 잘리지 않게)
+  if (intro) setTimeout(() => el.querySelector('.title-screen')?.classList.remove('intro'), 2800);
   let opening = false;
   $(el, '#start').addEventListener('click', async () => {
     if (opening) return;

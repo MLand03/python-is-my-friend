@@ -1085,3 +1085,39 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
   background: linear-gradient(120deg, transparent 47%, rgba(255, 111, 181, 0.8) 48%, rgba(255, 111, 181, 0.8) 49%, transparent 50%),
     linear-gradient(60deg, transparent 58%, rgba(255, 111, 181, 0.6) 59%, transparent 60%); }
 .reduce-motion .choice.chosen, .reduce-motion .choice.right, .reduce-motion .choice.wrong { animation: none; }
+
+/* ---------- 타이틀: 처음 켤 때 제목이 잉크처럼 번지고 부제가 한 자씩 ---------- */
+.subtitle span { display: inline-block; }
+.title-screen.intro .title-ornament { animation: ending-rise 0.8s ease-out 0.2s both; }
+.title-screen.intro .game-title {
+  -webkit-mask-image: linear-gradient(100deg, #000 40%, transparent 60%); mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 260% 100%; mask-size: 260% 100%;
+  padding: 30px 48px; margin: -30px -48px; /* 마스크가 빛 번짐(drop-shadow)을 네모나게 자르지 않도록 여유를 둔다 */
+  animation: shimmer 8s linear infinite, title-ink 1.6s ease-out 0.4s both; }
+@keyframes title-ink { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.title-screen.intro .subtitle span { animation: sub-in 0.5s ease-out both; animation-delay: calc(1.3s + var(--d) * 45ms); }
+@keyframes sub-in { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } }
+.title-screen.intro #start, .title-screen.intro .continue-info, .title-screen.intro .title-sub, .title-screen.intro .tiny { animation: ending-rise 0.7s ease-out 2s both; }
+/* 빛줄기 속을 떠도는 먼지 */
+.beam-motes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.beam-motes i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 244, 214, 0.8); box-shadow: 0 0 6px rgba(255, 244, 214, 0.7);
+  animation: mote-drift 14s ease-in-out infinite; opacity: 0; }
+.beam-motes i:nth-child(3n) { background: rgba(185, 162, 255, 0.8); box-shadow: 0 0 6px rgba(185, 162, 255, 0.7); }
+.beam-motes i:nth-child(1) { left: 20%; top: 30%; animation-delay: 0s; }
+.beam-motes i:nth-child(2) { left: 25%; top: 60%; animation-delay: -2s; animation-duration: 17s; }
+.beam-motes i:nth-child(3) { left: 44%; top: 20%; animation-delay: -4s; }
+.beam-motes i:nth-child(4) { left: 50%; top: 70%; animation-delay: -6s; animation-duration: 12s; }
+.beam-motes i:nth-child(5) { left: 47%; top: 45%; animation-delay: -8s; animation-duration: 19s; }
+.beam-motes i:nth-child(6) { left: 69%; top: 25%; animation-delay: -1s; }
+.beam-motes i:nth-child(7) { left: 73%; top: 55%; animation-delay: -3s; animation-duration: 16s; }
+.beam-motes i:nth-child(8) { left: 66%; top: 80%; animation-delay: -5s; }
+.beam-motes i:nth-child(9) { left: 23%; top: 85%; animation-delay: -7s; animation-duration: 13s; }
+.beam-motes i:nth-child(10) { left: 52%; top: 10%; animation-delay: -9s; }
+.beam-motes i:nth-child(11) { left: 30%; top: 45%; animation-delay: -11s; animation-duration: 18s; }
+.beam-motes i:nth-child(12) { left: 62%; top: 40%; animation-delay: -10s; }
+.beam-motes i:nth-child(13) { left: 40%; top: 88%; animation-delay: -12s; animation-duration: 15s; }
+.beam-motes i:nth-child(14) { left: 78%; top: 68%; animation-delay: -13s; }
+@keyframes mote-drift { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 0.9; } 50% { transform: translate(18px, -40px); opacity: 0.6; } 85% { opacity: 0.8; } 100% { transform: translate(-10px, -90px); opacity: 0; } }
+.reduce-motion .title-screen.intro *, .reduce-motion .beam-motes i { animation: none !important; }
+.reduce-motion .title-screen.intro .game-title { -webkit-mask-image: none; mask-image: none; }
+.reduce-motion .beam-motes { display: none; }

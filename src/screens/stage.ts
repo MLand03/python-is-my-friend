@@ -6,6 +6,7 @@ import { judge, type JudgeReport } from '../grader/grader';
 import { createEditor, markErrorLine } from '../editor';
 import { explainError, friendlyText } from '../grader/explain';
 import { escapeHtml, md } from '../md';
+import { highlightLines, highlightPython } from '../highlight';
 import { burst, gloom, setSkyHue, hueForChapter, sparkle, flyOrbs, manaPulse, manaLevel } from '../stars';
 import { magicCircle } from '../fx/magicCircle';
 import { progress, saveProgress } from '../progress';
@@ -557,9 +558,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
 
   function buildBlank(p: Problem): WorkArea {
     const pieces = (p.code ?? '').split('___');
-    const html = pieces
-      .map((piece, i) => escapeHtml(piece) + (i < pieces.length - 1 ? `<input class="blank" data-i="${i}" size="4" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" />` : ''))
-      .join('');
+    const html = highlightPython(p.code ?? '', (i) => `<input class="blank" data-i="${i}" size="4" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" />`);
     workEl.innerHTML = `<div class="work-title">주문서</div><pre class="code-view">${html}</pre>${castButtons(false)}`;
     const inputs = Array.from(workEl.querySelectorAll<HTMLInputElement>('input.blank'));
     inputs.forEach((inp) => {
@@ -636,10 +635,11 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
 
   function buildDebug(p: Problem): WorkArea {
     const lines = (p.code ?? '').split('\n');
+    const inked = highlightLines(p.code ?? '');
     const picked = new Set<number>();
     workEl.innerHTML = `<div class="work-title">1. 저주받은 줄을 모두 눌러 지목하세요</div>
       <div class="line-picker">${lines
-        .map((l, i) => `<button class="line" data-n="${i + 1}"><span class="ln">${i + 1}</span><code>${escapeHtml(l) || ' '}</code></button>`)
+        .map((l, i) => `<button class="line" data-n="${i + 1}"><span class="ln">${i + 1}</span><code>${l ? inked[i] ?? escapeHtml(l) : ' '}</code></button>`)
         .join('')}</div>
       <div class="actions"><button class="btn btn-primary" id="accuse">저주 지목 ✦</button></div>`;
     workEl.querySelectorAll<HTMLButtonElement>('.line').forEach((b) =>

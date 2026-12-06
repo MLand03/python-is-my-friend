@@ -1,6 +1,7 @@
 import type { Chapter, Stage } from '../content';
 import { TYPE_LABEL, nextStageOf, chapters, buildRush } from '../content';
 import { md, escapeHtml } from '../md';
+import { highlightPython } from '../highlight';
 import { recordStage, progress, saveProgress } from '../progress';
 import { burst, gloom, sparkle } from '../stars';
 import { mount, $ } from './ui';
@@ -44,7 +45,7 @@ export function showResult(o: StageOutcome) {
         <div class="explain-body">
           ${md(p.prompt)}
           <div class="work-title">모범 주문</div>
-          <pre class="code-view">${escapeHtml(p.solution)}</pre>
+          <pre class="code-view">${highlightPython(p.solution)}</pre>
           <p class="explain-line">✦ ${md(p.explain)}</p>
         </div>
       </details>`,

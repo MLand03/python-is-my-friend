@@ -1,6 +1,7 @@
 import { chapters, findProblem, TYPE_LABEL, type ProblemRef } from '../content';
 import { progress, saveProgress } from '../progress';
 import { md, escapeHtml } from '../md';
+import { highlightPython } from '../highlight';
 import { mount, $ } from './ui';
 import { showMap } from './map';
 import { startStage } from './stage';
@@ -35,10 +36,10 @@ export function showNotes(toast?: string) {
               <button class="btn btn-primary btn-small" data-id="${r.problem.id}">다시 풀기 ✦</button>
             </header>
             <div class="note-prompt">${md(r.problem.prompt.split('\n\n')[0])}</div>
-            ${r.problem.code ? `<pre class="code-view note-code">${escapeHtml(r.problem.code)}</pre>` : ''}
+            ${r.problem.code ? `<pre class="code-view note-code">${highlightPython(r.problem.code)}</pre>` : ''}
             <details class="note-answer">
               <summary>모범 주문 보기</summary>
-              <pre class="code-view">${escapeHtml(r.problem.solution)}</pre>
+              <pre class="code-view">${highlightPython(r.problem.solution)}</pre>
               <p class="explain-line">✦ ${md(r.problem.explain)}</p>
             </details>
           </article>`,

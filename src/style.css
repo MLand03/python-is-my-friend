@@ -1230,3 +1230,20 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 /* ---------- 점수 굴러 올라가기 ---------- */
 #score { font-variant-numeric: tabular-nums; transition: color 0.3s, text-shadow 0.3s; }
 #score.rolling { color: #fff4cf; text-shadow: 0 0 10px rgba(232, 196, 106, 0.9), 0 0 2px #fff; }
+
+/* ---------- 읽기용 주문에도 룬 색 (에디터 oneDark + 룬 빛과 같은 팔레트) ---------- */
+.code-view .tok-keyword, .line code .tok-keyword { color: #c678dd; text-shadow: 0 0 6px rgba(200, 155, 255, 0.5); }
+.code-view .tok-string, .line code .tok-string { color: #98c379; text-shadow: 0 0 5px rgba(152, 195, 121, 0.3); }
+.code-view .tok-number, .line code .tok-number,
+.code-view .tok-bool, .line code .tok-bool,
+.code-view .tok-atom, .line code .tok-atom { color: #d19a66; text-shadow: 0 0 5px rgba(209, 154, 102, 0.4); }
+.code-view .tok-comment, .line code .tok-comment { color: #7f848e; font-style: italic; }
+.code-view .tok-variableName.tok-definition, .line code .tok-variableName.tok-definition { color: #e5c07b; }
+.code-view .tok-operator, .line code .tok-operator { color: #56b6c2; }
+.code-view .tok-className, .line code .tok-className { color: #e5c07b; }
+.code-view .tok-propertyName, .line code .tok-propertyName { color: #61afef; }
+.lite .code-view span, .lite .line code span { text-shadow: none; }
+.code-view .tok-variableName, .line code .tok-variableName { color: #e06c75; }
+.code-view .tok-fn, .line code .tok-fn { color: #61afef; text-shadow: 0 0 6px rgba(97, 175, 239, 0.4); }
+/* 저주가 드러난 줄은 룬 색 대신 저주의 분홍빛으로 물든다 */
+.line.revealed code span { color: inherit; text-shadow: none; }

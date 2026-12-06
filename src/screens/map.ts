@@ -1,3 +1,4 @@
+import { requesterFor } from '../lore';
 import { setSkyHue, hueForChapter, warp, burst, sparkle } from '../stars';
 import { sfx, setBgmFloor } from '../audio';
 import { startRush } from './result';
@@ -325,6 +326,7 @@ function starPeek(el: HTMLElement, chapter: Chapter) {
       <div class="pk-head"><b>${s.id}</b> ${TYPE_LABEL[s.type]}</div>
       <p>${locked ? '앞의 별을 밝히면 깨어나요.' : TYPE_GUIDE[s.type]}</p>
       <div class="pk-meta"><span>의뢰 ${s.problems.length}개</span><span>⏳ ${s.timeLimitSec}초</span></div>
+      ${locked ? '' : `<div class="pk-who" title="이 별의 의뢰인">${[...new Set(s.problems.map((q) => requesterFor(q.id).icon))].map((ic) => `<span>${ic}</span>`).join('')}</div>`}
       ${locked ? '' : `<div class="pk-best">${best ? `최고 ${best}점` : '아직 도전 전'} <span class="pk-stars">${'★'.repeat(stars)}<i>${'★'.repeat(3 - stars)}</i></span></div>`}`;
     const f = field.getBoundingClientRect();
     const r = (node.querySelector('.core') ?? node).getBoundingClientRect();

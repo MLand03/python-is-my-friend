@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#3a2470"/>
+      <stop offset="0.6" stop-color="#1a1338"/>
+      <stop offset="1" stop-color="#0b0a1f"/>
+    </radialGradient>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset="0.5" stop-color="#e8c46a"/>
+      <stop offset="1" stop-color="#e8c46a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="none" stroke="#e8c46a" stroke-opacity="0.55" stroke-width="6"/>
+  <g transform="translate(256 256)" filter="url(#glow)">
+    <circle r="170" fill="none" stroke="#9b7bff" stroke-width="5" stroke-opacity="0.8"/>
+    <circle r="150" fill="none" stroke="#5ce1e6" stroke-width="3" stroke-dasharray="10 9" stroke-opacity="0.8"/>
+    <polygon points="0,-150 129.9,75 -129.9,75" fill="none" stroke="#e8c46a" stroke-width="4" stroke-opacity="0.7"/>
+    <polygon points="0,150 129.9,-75 -129.9,-75" fill="none" stroke="#e8c46a" stroke-width="4" stroke-opacity="0.7"/>
+    <circle r="70" fill="url(#core)" opacity="0.6"/>
+    <path d="M0,-118 L22,-22 L118,0 L22,22 L0,118 L-22,22 L-118,0 L-22,-22Z" fill="#fff6d8"/>
+    <circle r="12" fill="#ffffff"/>
+    <circle cx="0" cy="-170" r="10" fill="#5ce1e6"/>
+    <circle cx="147" cy="85" r="10" fill="#e8c46a"/>
+    <circle cx="-147" cy="85" r="10" fill="#9b7bff"/>
+  </g>
+</svg>

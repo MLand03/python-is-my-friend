@@ -11,21 +11,74 @@
     "check:content": "node scripts/check-content.mjs",
     "test": "npm run check:content && npm run build",
     "preview": "vite preview",
-    "app": "vite build && electron ."
+    "app": "vite build && electron .",
+    "dist:win": "vite build && electron-builder --win",
+    "dist": "vite build && electron-builder"
   },
   "devDependencies": {
-    "electron": "^45.6.1",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1",
-    "vite-plugin-static-copy": "^4.1.1"
-  },
-  "dependencies": {
     "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/theme-one-dark": "^6.1.3",
     "@codemirror/view": "^6.44.2",
     "codemirror": "^6.0.2",
-    "pyodide": "^314.0.8"
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "pyodide": "^314.0.8",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-static-copy": "^4.1.1"
+  },
+  "author": "최성욱",
+  "build": {
+    "appId": "com.mland03.astra-library",
+    "productName": "아스트라 서고",
+    "copyright": "© 2026 최성욱",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "AstraLibrary-Setup-${version}.${ext}",
+      "shortcutName": "아스트라 서고"
+    },
+    "portable": {
+      "artifactName": "AstraLibrary-Portable-${version}.${ext}"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.png",
+      "artifactName": "AstraLibrary-${version}.${ext}"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "artifactName": "AstraLibrary-${version}.${ext}"
+    }
   }
 }

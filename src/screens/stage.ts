@@ -17,7 +17,7 @@ import { settings } from '../settings';
 import { sfx, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
 import { mount, $ } from './ui';
 import { showMap } from './map';
-import { LIBRARY_TIPS, requesterFor, requesterLine } from '../lore';
+import { LIBRARY_TIPS, requesterFor, requesterLine, requesterThanks } from '../lore';
 import { showResult, showRushResult, type StageOutcome } from './result';
 
 const CRYSTAL = `<span class="slot"><svg viewBox="0 0 40 48" aria-hidden="true">
@@ -583,7 +583,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         const took = stage.timeLimitSec - remaining;
         if (!fastest || took < fastest.sec) fastest = { n: idx + 1, sec: took };
       }
-      log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}\n${who.icon} ${who.thanks}`, 'good');
+      log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}\n${who.icon} ${requesterThanks(p.id)}`, 'good');
       workEl.classList.add('cast-success');
       manaPulse(1);
       popScore(gained, mult);

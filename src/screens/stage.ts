@@ -252,6 +252,12 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     }
     rollScore(score);
     $(el, '#combo').textContent = combo >= 2 ? `콤보 ×${combo}` : '';
+    // 이번에 성공하면 붙을 배율을 시전 버튼 귀퉁이에 미리 보여 준다
+    const nextMult = combo + 1 >= 6 ? 2 : combo + 1 >= 4 ? 1.5 : combo + 1 >= 2 ? 1.2 : 1;
+    workEl.querySelectorAll<HTMLElement>('[data-act="cast"]').forEach((b) => {
+      if (nextMult > 1 && !practice) b.dataset.mult = `×${nextMult}`;
+      else delete b.dataset.mult;
+    });
     el.querySelectorAll('#gauge .slot').forEach((s, i) => s.classList.toggle('filled', i < shadow));
   }
 

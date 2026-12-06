@@ -9,7 +9,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { showMap } from './map';
 import { startStage } from './stage';
 import { sfx } from '../audio';
-import { checkAchievements, recordOutcomeStats, stats } from '../achievements';
+import { checkAchievements, recordOutcomeStats, stats, currentTitle } from '../achievements';
 import { isGameComplete, showEnding } from './ending';
 
 export interface StageOutcome {
@@ -29,7 +29,10 @@ export function showResult(o: StageOutcome) {
   const prevStars = progress.stars[o.stage.id] ?? 0;
   const newBest = o.cleared && prevBest > 0 && o.score > prevBest;
   const firstClear = o.cleared && prevStars === 0;
+  const titleBefore = currentTitle().name;
   recordStage(o.stage.id, o.stars, o.cleared ? o.score : 0, o.wrongIds);
+  const titleAfter = currentTitle().name;
+  const rankUp = titleAfter !== titleBefore ? titleAfter : '';
   recordOutcomeStats({ cleared: o.cleared, stars: o.stars, maxCombo: o.maxCombo, shadow: o.shadow, type: o.stage.type, practice: !!o.practice });
   const solved = o.stage.problems.length - o.wrongIds.length;
   const next = o.cleared ? nextStageOf(o.stage) : undefined;
@@ -58,6 +61,7 @@ export function showResult(o: StageOutcome) {
         <div class="floor">${o.stage.id} · ${TYPE_LABEL[o.stage.type]}</div>
         <h2>${o.cleared ? '의뢰 완수' : '그림자에 잠식당했어요'}</h2>
         ${firstClear ? '<div class="first-clear">✦ 새로운 별이 깨어났어요 ✦</div>' : ''}
+        ${rankUp ? `<div class="rank-up"><small>새 칭호</small><b>${escapeHtml(rankUp)}</b></div>` : ''}
         ${floorDone ? `<div class="floor-clear">🏛 ${escapeHtml(o.chapter.floorName.split(':')[0])} 정복!</div>` : ''}
         ${!o.cleared ? '<p class="tiny">해설 카드를 읽고 다시 도전해 보세요. 연습 모드에서는 타이머 없이 풀 수 있어요.</p>' : ''}
         <div class="result-emblem">
@@ -126,6 +130,15 @@ export function showResult(o: StageOutcome) {
   };
   requestAnimationFrame(tick);
 
+  if (rankUp)
+    setTimeout(() => {
+      const r = el.querySelector('.rank-up');
+      if (!r?.isConnected) return;
+      sfx.achieve();
+      const b = r.getBoundingClientRect();
+      burst(b.left + b.width / 2, b.top + b.height / 2, 70);
+      for (let k = 0; k < 6; k++) sparkle(b.left + Math.random() * b.width, b.top + Math.random() * b.height);
+    }, 1900);
   if (o.cleared) {
     sfx.clear();
     const starEls = el.querySelectorAll<HTMLElement>('.big-stars span');

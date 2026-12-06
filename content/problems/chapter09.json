@@ -1,0 +1,657 @@
+{
+  "chapter": 9,
+  "title": "내장 함수와 컴프리헨션",
+  "floorName": "아홉 번째 층: 거울 회랑",
+  "stages": [
+    {
+      "id": "9-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "9-1-01",
+          "prompt": "1부터 4까지의 **제곱** 리스트를 한 줄로 만드세요. (`[1, 4, 9, 16]`)",
+          "code": "squares = [x ___ 2 for x in range(1, 5)]\nprint(squares)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[1, 4, 9, 16]"
+            }
+          ],
+          "hints": [
+            "리스트 컴프리헨션: `[식 for 변수 in 범위]`.",
+            "거듭제곱 연산자예요.",
+            "`**`"
+          ],
+          "solution": "squares = [x ** 2 for x in range(1, 5)]\nprint(squares)",
+          "explain": "`[식 for x in 반복가능]`은 반복문 + append를 한 줄로 줄인 것이다."
+        },
+        {
+          "id": "9-1-02",
+          "prompt": "공백으로 구분된 수를 한 번에 **정수 리스트**로 바꾸세요.",
+          "code": "nums = list(___(int, input().split()))\nprint(sum(nums))",
+          "tests": [
+            {
+              "stdin": "1 2 3\n",
+              "expected": "6"
+            },
+            {
+              "stdin": "10 -4\n",
+              "expected": "6"
+            }
+          ],
+          "hints": [
+            "모든 원소에 같은 함수를 적용하는 내장 함수예요.",
+            "`___(함수, 리스트)`",
+            "`map`"
+          ],
+          "solution": "nums = list(map(int, input().split()))\nprint(sum(nums))",
+          "explain": "`list(map(int, input().split()))`은 코테 입력의 표준 관용구다."
+        },
+        {
+          "id": "9-1-03",
+          "prompt": "번호와 이름을 **함께** 꺼내며 반복하세요.",
+          "code": "names = [\"루나\", \"아르\"]\nfor i, name in ___(names):\n    print(i, name)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "0 루나\n1 아르"
+            }
+          ],
+          "hints": [
+            "`(번호, 원소)` 쌍을 만들어 주는 함수예요.",
+            "'열거하다'라는 뜻이에요.",
+            "`enumerate`"
+          ],
+          "solution": "names = [\"루나\", \"아르\"]\nfor i, name in enumerate(names):\n    print(i, name)",
+          "explain": "`enumerate(x, start=1)`처럼 시작 번호도 정할 수 있다."
+        },
+        {
+          "id": "9-1-04",
+          "prompt": "두 리스트를 **지퍼처럼** 짝지어 반복하세요. (`1x`, `2y`, `3z`)",
+          "code": "a = [1, 2, 3]\nb = [\"x\", \"y\", \"z\"]\nfor n, c in ___(a, b):\n    print(n, c, sep=\"\")",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "1x\n2y\n3z"
+            }
+          ],
+          "hints": [
+            "같은 위치끼리 묶어 주는 함수예요.",
+            "옷의 지퍼를 영어로.",
+            "`zip`"
+          ],
+          "solution": "a = [1, 2, 3]\nb = [\"x\", \"y\", \"z\"]\nfor n, c in zip(a, b):\n    print(n, c, sep=\"\")",
+          "explain": "`zip`은 가장 짧은 쪽 길이에서 멈춘다."
+        },
+        {
+          "id": "9-1-05",
+          "prompt": "단어를 **길이 순**으로 정렬하세요.",
+          "code": "words = [\"bbb\", \"a\", \"cc\"]\nprint(sorted(words, key=___))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "['a', 'cc', 'bbb']"
+            }
+          ],
+          "hints": [
+            "`key`에는 '무엇을 기준으로 비교할지' 함수를 넘겨요.",
+            "길이를 재는 내장 함수를 괄호 없이 넘기세요.",
+            "`len`"
+          ],
+          "solution": "words = [\"bbb\", \"a\", \"cc\"]\nprint(sorted(words, key=len))",
+          "explain": "`key=함수`는 각 원소에 함수를 적용한 값으로 비교한다. 함수 자체를 넘기므로 `()`를 붙이지 않는다."
+        },
+        {
+          "id": "9-1-06",
+          "prompt": "튜플의 **두 번째 값** 기준으로 정렬하세요. 이름 없는 작은 함수를 쓰면 됩니다.",
+          "code": "pairs = [(1, \"b\"), (2, \"a\")]\npairs.sort(key=___ p: p[1])\nprint(pairs)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[(2, 'a'), (1, 'b')]"
+            }
+          ],
+          "hints": [
+            "한 줄짜리 익명 함수 키워드예요.",
+            "`___ 매개변수: 돌려줄 식`",
+            "`lambda`"
+          ],
+          "solution": "pairs = [(1, \"b\"), (2, \"a\")]\npairs.sort(key=lambda p: p[1])\nprint(pairs)",
+          "explain": "`lambda x: 식`은 `def`로 만들기엔 짧은 함수를 즉석에서 만든다."
+        }
+      ]
+    },
+    {
+      "id": "9-2",
+      "type": "predict",
+      "timeLimitSec": 45,
+      "problems": [
+        {
+          "id": "9-2-01",
+          "prompt": "결과는?",
+          "code": "print([x for x in range(10) if x % 3 == 0])",
+          "choices": [
+            "[0, 3, 6, 9]",
+            "[3, 6, 9]",
+            "[0, 3, 6]",
+            "[1, 4, 7]"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[0, 3, 6, 9]"
+            }
+          ],
+          "hints": [
+            "0도 3으로 나누어떨어져요.",
+            "range(10)은 9까지예요."
+          ],
+          "solution": "[0, 3, 6, 9]",
+          "explain": "컴프리헨션 뒤의 `if`는 거르기 조건이다."
+        },
+        {
+          "id": "9-2-02",
+          "prompt": "결과는?",
+          "code": "print(list(map(str, [1, 2])))",
+          "choices": [
+            "[1, 2]",
+            "['1', '2']",
+            "12",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "['1', '2']"
+            }
+          ],
+          "hints": [
+            "각 원소에 `str`을 적용해요.",
+            "문자열 리스트는 따옴표가 붙어 출력돼요."
+          ],
+          "solution": "['1', '2']",
+          "explain": "`map`의 결과는 바로 출력하면 안 보이므로 `list()`로 감싼다."
+        },
+        {
+          "id": "9-2-03",
+          "prompt": "딕셔너리 컴프리헨션의 결과는?",
+          "code": "print({k: k * 2 for k in \"ab\"})",
+          "choices": [
+            "{'a': 'aa', 'b': 'bb'}",
+            "{'a': 2, 'b': 2}",
+            "['aa', 'bb']",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "{'a': 'aa', 'b': 'bb'}"
+            }
+          ],
+          "hints": [
+            "`{키: 값 for ...}`",
+            "문자열 * 2는 반복이에요."
+          ],
+          "solution": "{'a': 'aa', 'b': 'bb'}",
+          "explain": "딕셔너리 컴프리헨션 `{k: v for ...}`, 집합 컴프리헨션 `{x for ...}`도 있다."
+        },
+        {
+          "id": "9-2-04",
+          "prompt": "결과는?",
+          "code": "print(any([0, 0, 1]), all([1, 0]))",
+          "choices": [
+            "True False",
+            "False True",
+            "True True",
+            "False False"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "True False"
+            }
+          ],
+          "hints": [
+            "`any`는 하나라도 참이면 참.",
+            "`all`은 전부 참이어야 참."
+          ],
+          "solution": "True False",
+          "explain": "`any`/`all`은 조건 검사를 반복문 없이 한 줄로 해 준다."
+        },
+        {
+          "id": "9-2-05",
+          "prompt": "결과를 적으세요.",
+          "code": "nums = [3, 1, 2]\nprint(sorted(nums, reverse=True)[0], nums[0])",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3 3"
+            }
+          ],
+          "hints": [
+            "`sorted`는 새 리스트를 만들어요.",
+            "원래 `nums`는 그대로예요."
+          ],
+          "solution": "3 3",
+          "explain": "`sorted`는 원본을 바꾸지 않는다."
+        },
+        {
+          "id": "9-2-06",
+          "prompt": "결과를 적으세요.",
+          "code": "f = lambda x, y: x * y\nprint(f(3, 4))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "12"
+            }
+          ],
+          "hints": [
+            "`lambda`도 함수예요.",
+            "3 × 4"
+          ],
+          "solution": "12",
+          "explain": "lambda도 변수에 담아 함수처럼 부를 수 있다(다만 이럴 땐 `def`가 더 읽기 좋다)."
+        }
+      ]
+    },
+    {
+      "id": "9-3",
+      "type": "block",
+      "timeLimitSec": 120,
+      "problems": [
+        {
+          "id": "9-3-01",
+          "prompt": "`squares_of_evens(nums)`는 짝수만 골라 제곱한 리스트를 돌려줍니다. **한 줄 컴프리헨션**으로 도전해 보세요.",
+          "starter": "def squares_of_evens(nums):\n    ",
+          "entry": "squares_of_evens",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              ],
+              "expected": [
+                4,
+                16
+              ]
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": []
+            },
+            {
+              "args": [
+                [
+                  -2,
+                  5
+                ]
+              ],
+              "expected": [
+                4
+              ]
+            }
+          ],
+          "hints": [
+            "`[식 for x in nums if 조건]`",
+            "식은 `x * x`, 조건은 `x % 2 == 0`.",
+            "`return [x * x for x in nums if x % 2 == 0]`"
+          ],
+          "solution": "def squares_of_evens(nums):\n    return [x * x for x in nums if x % 2 == 0]",
+          "explain": "거르기 + 변환을 한 번에 하는 것이 컴프리헨션의 힘이다."
+        },
+        {
+          "id": "9-3-02",
+          "prompt": "`rank(pairs)`는 `[이름, 점수]` 목록을 받아 **점수 내림차순, 동점이면 이름 오름차순**으로 정렬한 이름 리스트를 돌려줍니다.",
+          "starter": "def rank(pairs):\n    ",
+          "entry": "rank",
+          "tests": [
+            {
+              "args": [
+                [
+                  [
+                    "a",
+                    80
+                  ],
+                  [
+                    "b",
+                    95
+                  ],
+                  [
+                    "c",
+                    80
+                  ]
+                ]
+              ],
+              "expected": [
+                "b",
+                "a",
+                "c"
+              ]
+            },
+            {
+              "args": [
+                [
+                  [
+                    "z",
+                    1
+                  ]
+                ]
+              ],
+              "expected": [
+                "z"
+              ]
+            },
+            {
+              "args": [
+                [
+                  [
+                    "d",
+                    50
+                  ],
+                  [
+                    "c",
+                    50
+                  ],
+                  [
+                    "e",
+                    70
+                  ]
+                ]
+              ],
+              "expected": [
+                "e",
+                "c",
+                "d"
+              ]
+            }
+          ],
+          "hints": [
+            "`key`가 튜플을 돌려주면 앞 값부터 차례로 비교해요.",
+            "내림차순은 점수에 `-`를 붙이면 쉬워요.",
+            "`return [n for n, s in sorted(pairs, key=lambda p: (-p[1], p[0]))]`"
+          ],
+          "solution": "def rank(pairs):\n    ordered = sorted(pairs, key=lambda p: (-p[1], p[0]))\n    return [p[0] for p in ordered]",
+          "explain": "여러 기준 정렬은 `key=lambda x: (기준1, 기준2)`. 숫자 내림차순은 음수로 뒤집는다."
+        },
+        {
+          "id": "9-3-03",
+          "prompt": "`word_lengths(words)`는 `{단어: 길이}` 딕셔너리를 돌려줍니다.",
+          "starter": "def word_lengths(words):\n    ",
+          "entry": "word_lengths",
+          "tests": [
+            {
+              "args": [
+                [
+                  "별",
+                  "달빛"
+                ]
+              ],
+              "expected": {
+                "별": 1,
+                "달빛": 2
+              }
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": {}
+            }
+          ],
+          "hints": [
+            "딕셔너리 컴프리헨션을 써 보세요.",
+            "`{w: ... for w in words}`",
+            "`return {w: len(w) for w in words}`"
+          ],
+          "solution": "def word_lengths(words):\n    return {w: len(w) for w in words}",
+          "explain": "`{k: v for ...}` 한 줄로 딕셔너리를 만든다."
+        },
+        {
+          "id": "9-3-04",
+          "prompt": "`transpose(m)`은 행과 열을 바꾼 2차원 리스트를 돌려줍니다. 예: `[[1,2,3],[4,5,6]]` → `[[1,4],[2,5],[3,6]]`",
+          "starter": "def transpose(m):\n    ",
+          "entry": "transpose",
+          "tests": [
+            {
+              "args": [
+                [
+                  [
+                    1,
+                    2,
+                    3
+                  ],
+                  [
+                    4,
+                    5,
+                    6
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  3,
+                  6
+                ]
+              ]
+            },
+            {
+              "args": [
+                [
+                  [
+                    1
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1
+                ]
+              ]
+            },
+            {
+              "args": [
+                [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    3,
+                    4
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ]
+            }
+          ],
+          "hints": [
+            "`zip(*m)`은 각 행의 같은 위치끼리 묶어요.",
+            "결과의 튜플을 리스트로 바꿔야 해요.",
+            "`return [list(col) for col in zip(*m)]`"
+          ],
+          "solution": "def transpose(m):\n    return [list(col) for col in zip(*m)]",
+          "explain": "`zip(*행렬)`은 전치의 관용구. `*`는 리스트를 인자 여러 개로 풀어 준다."
+        }
+      ]
+    },
+    {
+      "id": "9-4",
+      "type": "full",
+      "timeLimitSec": 180,
+      "problems": [
+        {
+          "id": "9-4-01",
+          "prompt": "첫 줄에 N(3 이상), 둘째 줄에 점수 N개가 주어집니다. **상위 3개**를 큰 순서로 공백 구분해 출력하세요.\n\n**입력 예**\n```\n5\n70 95 88 60 99\n```\n**출력 예**\n```\n99 95 88\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "5\n70 95 88 60 99\n",
+              "expected": "99 95 88"
+            },
+            {
+              "stdin": "3\n1 1 1\n",
+              "expected": "1 1 1"
+            },
+            {
+              "stdin": "4\n-1 -5 0 3\n",
+              "expected": "3 0 -1"
+            }
+          ],
+          "hints": [
+            "`map`으로 정수 리스트를 만드세요.",
+            "내림차순 정렬 후 앞의 3개를 슬라이싱.",
+            "`print(*sorted(nums, reverse=True)[:3])`"
+          ],
+          "solution": "n = int(input())\nnums = list(map(int, input().split()))\nprint(*sorted(nums, reverse=True)[:3])",
+          "explain": "정렬 + 슬라이싱 + 언패킹 출력, 한 줄 조합."
+        },
+        {
+          "id": "9-4-02",
+          "prompt": "첫 줄에 N, 다음 N줄에 `이름 점수`가 주어집니다. **점수 내림차순, 동점이면 이름 오름차순**으로 `이름 점수`를 출력하세요.\n\n**입력 예**\n```\n3\n세린 80\n루나 95\n아르 80\n```\n**출력 예**\n```\n루나 95\n세린 80\n아르 80\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "3\n세린 80\n루나 95\n아르 80\n",
+              "expected": "루나 95\n세린 80\n아르 80"
+            },
+            {
+              "stdin": "2\nb 1\na 1\n",
+              "expected": "a 1\nb 1"
+            }
+          ],
+          "hints": [
+            "`(이름, 정수 점수)` 튜플 리스트를 만드세요.",
+            "`key=lambda p: (-p[1], p[0])`",
+            "정렬 후 `for name, score in ...: print(name, score)`"
+          ],
+          "solution": "n = int(input())\nrows = []\nfor _ in range(n):\n    name, score = input().split()\n    rows.append((name, int(score)))\nfor name, score in sorted(rows, key=lambda p: (-p[1], p[0])):\n    print(name, score)",
+          "explain": "한글도 문자열 비교로 가나다순 정렬이 된다(유니코드 순)."
+        },
+        {
+          "id": "9-4-03",
+          "prompt": "한 줄에 주문어들이 주어집니다. 중복을 없애고 **길이가 짧은 순, 같으면 사전순**으로 한 줄에 하나씩 출력하세요.\n\n**입력 예**\n```\nlumos nox lumos ignis aqua\n```\n**출력 예**\n```\nnox\naqua\nignis\nlumos\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "lumos nox lumos ignis aqua\n",
+              "expected": "nox\naqua\nignis\nlumos"
+            },
+            {
+              "stdin": "b a b a\n",
+              "expected": "a\nb"
+            }
+          ],
+          "hints": [
+            "중복 제거는 `set`.",
+            "`key=lambda w: (len(w), w)`",
+            "`for w in sorted(set(words), key=lambda w: (len(w), w)): print(w)`"
+          ],
+          "solution": "words = input().split()\nfor w in sorted(set(words), key=lambda w: (len(w), w)):\n    print(w)",
+          "explain": "집합으로 중복 제거 → 다중 기준 정렬. 코테 정렬 문제의 기본기."
+        }
+      ]
+    },
+    {
+      "id": "9-5",
+      "type": "debug",
+      "timeLimitSec": 110,
+      "problems": [
+        {
+          "id": "9-5-01",
+          "prompt": "첫 번째 수를 출력하려는데 `TypeError`가 납니다. 저주받은 줄을 고치세요.",
+          "code": "nums = map(int, input().split())\nprint(nums[0])",
+          "bugLines": [
+            1
+          ],
+          "tests": [
+            {
+              "stdin": "5 6\n",
+              "expected": "5"
+            },
+            {
+              "stdin": "9\n",
+              "expected": "9"
+            }
+          ],
+          "hints": [
+            "`map`의 결과는 리스트가 아니에요.",
+            "`[0]`으로 꺼내려면 리스트로 바꿔야 해요.",
+            "`nums = list(map(int, input().split()))`"
+          ],
+          "solution": "nums = list(map(int, input().split()))\nprint(nums[0])",
+          "explain": "`map`, `zip`, `filter`의 결과는 한 번 쓰고 사라지는 반복자다. 인덱스가 필요하면 `list()`."
+        },
+        {
+          "id": "9-5-02",
+          "prompt": "길이 순으로 정렬하려는데 `TypeError`가 납니다. 저주받은 줄을 고치세요.",
+          "code": "words = input().split()\nprint(sorted(words, key=len()))",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "ccc a bb\n",
+              "expected": "['a', 'bb', 'ccc']"
+            }
+          ],
+          "hints": [
+            "`len()`은 함수를 '부른' 결과예요.",
+            "`key`에는 함수 자체를 넘겨야 해요.",
+            "`key=len`"
+          ],
+          "solution": "words = input().split()\nprint(sorted(words, key=len))",
+          "explain": "함수를 넘길 땐 괄호 없이 이름만 쓴다."
+        },
+        {
+          "id": "9-5-03",
+          "prompt": "홀수만 골라야 하는데 짝수가 나옵니다. 저주받은 줄을 고치세요.",
+          "code": "nums = [int(x) for x in input().split()]\nodds = [x for x in nums if x % 2 == 0]\nprint(odds)",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "1 2 3\n",
+              "expected": "[1, 3]"
+            },
+            {
+              "stdin": "-3 4\n",
+              "expected": "[-3]"
+            }
+          ],
+          "hints": [
+            "조건이 반대예요.",
+            "홀수는 2로 나눈 나머지가 1이에요(파이썬에서는 음수도 1).",
+            "`if x % 2 == 1`"
+          ],
+          "solution": "nums = [int(x) for x in input().split()]\nodds = [x for x in nums if x % 2 == 1]\nprint(odds)",
+          "explain": "파이썬의 `%`는 결과의 부호가 나누는 수를 따라서 `-3 % 2 == 1`이다."
+        }
+      ]
+    }
+  ]
+}

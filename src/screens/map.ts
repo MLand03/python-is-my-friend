@@ -104,10 +104,11 @@ export function showMap(chapterIndex?: number) {
       known.set(s.id, state);
       if (fresh) freshNodes.push(i);
       return `
-        <button class="star-node ${state} ${fresh}" style="left:${x}%;top:${y}%" data-i="${i}" ${state === 'locked' ? 'disabled' : ''}
+        <button class="star-node ${state} ${fresh} ${stars >= 3 ? 'perfect' : ''}" style="left:${x}%;top:${y}%" data-i="${i}" ${state === 'locked' ? 'disabled' : ''}
           aria-label="${s.id} ${TYPE_LABEL[s.type]}, ${state === 'locked' ? '잠김' : `별 ${stars}개`}">
           <span class="core">
             <svg viewBox="-20 -20 40 40" aria-hidden="true">
+              ${stars >= 3 ? '<g class="crown"><circle r="19" /><path d="M0,-22 L1.2,-19 L0,-16 L-1.2,-19Z M0,22 L1.2,19 L0,16 L-1.2,19Z M22,0 L19,1.2 L16,0 L19,-1.2Z M-22,0 L-19,1.2 L-16,0 L-19,-1.2Z" /></g>' : ''}
               <circle r="15" class="halo" />
               <path d="M0,-16 L3.5,-3.5 L16,0 L3.5,3.5 L0,16 L-3.5,3.5 L-16,0 L-3.5,-3.5Z" class="spark" />
               <circle r="3" class="dot" />

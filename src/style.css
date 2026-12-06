@@ -1530,3 +1530,11 @@ input.blank:focus { border-bottom-color: #ffe6a0; }
 .ef-row span:nth-child(2n) { animation-delay: -1.3s; }
 .ef-row i { position: absolute; right: -8px; bottom: -4px; font: 600 10px var(--font-ui); font-style: normal; color: #ffd9e6; background: rgba(255, 143, 177, .35); border-radius: 8px; padding: 0 4px; }
 .ending-friends p { margin: 4px 0 0; font-size: 14px; color: #f0e9ff; font-style: italic; }
+
+/* 별 3개 별: 천천히 도는 금빛 왕관 고리 */
+.star-node .core svg { overflow: visible; }
+.star-node .crown { transform-box: fill-box; transform-origin: center; animation: crown-spin 14s linear infinite; }
+.star-node .crown circle { fill: none; stroke: rgba(255, 225, 150, .75); stroke-width: 1; stroke-dasharray: 1.5 3.2; }
+.star-node .crown path { fill: #ffe9a8; filter: drop-shadow(0 0 2px #e8c46a); }
+@keyframes crown-spin { to { transform: rotate(360deg); } }
+.lite .star-node .crown, .reduce-motion .star-node .crown { animation: none; }

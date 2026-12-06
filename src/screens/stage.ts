@@ -585,6 +585,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     inputs.forEach((inp) => {
       inp.addEventListener('input', (e) => {
         inp.size = Math.max(4, inp.value.length + 1);
+        inp.classList.toggle('filled', inp.value.trim() !== '');
         const r = inp.getBoundingClientRect();
         sparkle(r.right - 6, r.top + r.height / 2);
         const ie = e as InputEvent;
@@ -624,6 +625,18 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       return { answer: () => picked };
     }
     const ta = $<HTMLTextAreaElement>(workEl, '.predict-input');
+    // 예측을 적을 때도 펜 끝에서 별가루가 튀고 타자 소리가 난다
+    ta.addEventListener('input', (e) => {
+      const ie = e as InputEvent;
+      sfx.type(ie.inputType === 'insertLineBreak' ? 'enter' : ie.inputType?.startsWith('delete') ? 'delete' : ie.data && /^[^\w\s가-힣]+$/.test(ie.data) ? 'symbol' : 'char');
+      const r = ta.getBoundingClientRect();
+      const lines = ta.value.slice(0, ta.selectionStart).split('\n');
+      const lh = parseFloat(getComputedStyle(ta).lineHeight) || 22;
+      const y = Math.min(r.bottom - 8, r.top + 10 + (lines.length - 0.5) * lh - ta.scrollTop);
+      sparkle(Math.min(r.right - 10, r.left + 14 + lines[lines.length - 1].length * 9), y);
+      ta.classList.toggle('filled', ta.value.trim() !== '');
+      manaPulse();
+    });
     bindButtons();
     return { answer: () => ta.value, focus: () => ta.focus() };
   }

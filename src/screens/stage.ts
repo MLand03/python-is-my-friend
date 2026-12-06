@@ -1,5 +1,5 @@
 import type { EditorView } from 'codemirror';
-import type { Chapter, Problem, Stage } from '../content';
+import type { Chapter, Problem, Stage, StageType } from '../content';
 import { TYPE_GUIDE, TYPE_LABEL, chapters } from '../content';
 import { grader } from '../grader/instance';
 import { judge, type JudgeReport } from '../grader/grader';
@@ -15,7 +15,7 @@ import { recordConquered, checkAchievements } from '../achievements';
 import { sfx } from '../audio';
 import { mount, $ } from './ui';
 import { showMap } from './map';
-import { showResult, type StageOutcome } from './result';
+import { showResult, showRushResult, type StageOutcome } from './result';
 
 const CRYSTAL = `<span class="slot"><svg viewBox="0 0 40 48" aria-hidden="true">
   <polygon points="20,1 37,14 31,46 9,46 3,14" class="c-body" />
@@ -40,11 +40,15 @@ interface WorkArea {
 export interface StageOptions {
   /** 오답 노트 복습: 타이머 없음, 별/점수 기록 없음, 맞히면 오답 노트에서 지운다. */
   review?: boolean;
+  /** 별똥별 러시: 유형이 섞인 무작위 문제, 기록은 러시 최고 점수로만 남는다. */
+  rush?: boolean;
 }
 
 export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = {}) {
   const review = !!opts.review;
-  const practice = progress.practice || review;
+  const rush = !!opts.rush;
+  const typeOf = (p: Problem): StageType => p.type ?? stage.type;
+  const practice = (progress.practice && !rush) || review;
   let conquered = 0;
   const statuses: Status[] = stage.problems.map(() => 'pending');
   const wrongIds = new Set<string>();
@@ -67,8 +71,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       <header class="hud">
         <button class="btn btn-ghost" id="quit">${review ? '← 오답 노트' : '← 별자리로'}</button>
         <div class="hud-title">
-          <span class="badge">${stage.id}</span>
-          <span>${TYPE_LABEL[stage.type]}</span>
+          <span class="badge">${rush ? '🌠 러시' : stage.id}</span>
+          <span id="type-label">${TYPE_LABEL[stage.type]}</span>
           ${review ? '<span class="badge practice">복습</span>' : practice ? '<span class="badge practice">연습</span>' : ''}
         </div>
         <div class="hud-stats">
@@ -79,7 +83,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       <div class="rail" id="rail"></div>
       <div class="stage-main">
         <section class="panel prompt-panel">
-          <div class="guide">${TYPE_GUIDE[stage.type]}</div>
+          <div class="guide" id="guide">${TYPE_GUIDE[stage.type]}</div>
           <div class="prompt" id="prompt"></div>
           <div class="hints" id="hints"></div>
           <button class="btn btn-ghost btn-small" id="hint-btn">힌트 보기</button>
@@ -239,7 +243,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     busy = true;
     log('주문 시전 중…');
     const p = stage.problems[idx];
-    const rep = await judge(grader, stage.type, p, work.answer());
+    const rep = await judge(grader, typeOf(p), p, work.answer());
     busy = false;
     if (myToken !== token || ended) return;
 
@@ -261,7 +265,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       }
       renderHud();
       renderRail();
-      log(`${stage.type === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}`, 'good');
+      log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}`, 'good');
       workEl.classList.add('cast-success');
       popScore(gained, mult);
       lightFlow();
@@ -276,7 +280,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       combo = 0;
       wrongIds.add(p.id);
       sfx.fail();
-      log(stage.type === 'predict' ? '✗ 아쉬워요. 코드를 한 줄씩 다시 따라가 보세요.' : reportText(rep), 'bad');
+      log(typeOf(p) === 'predict' ? '✗ 아쉬워요. 코드를 한 줄씩 다시 따라가 보세요.' : reportText(rep), 'bad');
       const firstErr = rep.cases.find((c) => c.error && !c.timeout)?.error;
       work?.markError?.(firstErr ? explainError(firstErr).line ?? null : null);
       addShadow(1);
@@ -292,13 +296,13 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     const r = await grader.run({
       code: work.answer(),
       stdin: t.stdin ?? '',
-      entry: stage.type === 'block' ? p.entry : undefined,
-      args: stage.type === 'block' ? t.args : undefined,
+      entry: typeOf(p) === 'block' ? p.entry : undefined,
+      args: typeOf(p) === 'block' ? t.args : undefined,
     });
     busy = false;
-    let text = stage.type === 'block' ? `${p.entry}(${(t.args ?? []).map((a) => JSON.stringify(a)).join(', ')}) 호출\n` : '첫 번째 예제 입력으로 실행\n';
+    let text = typeOf(p) === 'block' ? `${p.entry}(${(t.args ?? []).map((a) => JSON.stringify(a)).join(', ')}) 호출\n` : '첫 번째 예제 입력으로 실행\n';
     if (r.stdout) text += `\n${r.stdout}`;
-    if (stage.type === 'block' && !r.error) text += `\n반환값: ${JSON.stringify(r.result)}`;
+    if (typeOf(p) === 'block' && !r.error) text += `\n반환값: ${JSON.stringify(r.result)}`;
     if (r.error) text += `\n${friendlyText(r.error)}`;
     work.markError?.(r.error && !r.timeout ? explainError(r.error).line ?? null : null);
     log(text.trim(), r.error ? 'bad' : '');
@@ -500,7 +504,9 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     workEl.classList.remove('cast-success', 'shake');
     promptEl.innerHTML = md(p.prompt);
     log('준비되면 시전하세요.');
-    switch (stage.type) {
+    $(el, '#type-label').textContent = TYPE_LABEL[typeOf(p)];
+    $(el, '#guide').innerHTML = TYPE_GUIDE[typeOf(p)];
+    switch (typeOf(p)) {
       case 'blank':
         work = buildBlank(p);
         break;
@@ -549,6 +555,11 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       return;
     }
     if (!cleared) sfx.defeat();
+    if (rush) {
+      const solvedN = statuses.filter((x) => x === 'done').length;
+      setTimeout(() => showRushResult({ chapter, score, solved: solvedN, total: stage.problems.length, maxCombo, cleared, wrongIds: [...wrongIds] }), cleared ? 400 : 1200);
+      return;
+    }
     const outcome: StageOutcome = { chapter, stage, cleared, stars, score, maxCombo, shadow, wrongIds: [...wrongIds], practice };
     setTimeout(() => showResult(outcome), cleared ? 400 : 1200);
   }
@@ -559,7 +570,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     .then(() => {
       if (ended) return;
       loadingEl.remove();
-      introduceType(stage.type)
+      (rush ? Promise.resolve() : introduceType(stage.type))
         .then(() => countdown(review ? 0 : 3))
         .then(() => {
           if (!ended) loadProblem();

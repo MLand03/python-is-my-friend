@@ -18,6 +18,8 @@ export interface Problem {
   hints: string[];
   solution: string;
   explain: string;
+  /** 별똥별 러시처럼 여러 유형이 섞인 스테이지에서만 쓰는 문제별 유형 */
+  type?: StageType;
 }
 
 export interface Stage {
@@ -80,3 +82,18 @@ export const TYPE_GUIDE: Record<StageType, string> = {
   full: '빈 주문서에 처음부터 끝까지 주문을 작성하세요.',
   debug: '저주받은 줄을 찾아 지목한 뒤, 고쳐서 다시 시전하세요.',
 };
+
+/** 별똥별 러시: 깨운 스테이지의 빈칸·예측 문제 중 무작위 n개 (유형이 섞여 있다) */
+export function buildRush(isCleared: (stageId: string) => boolean, n = 10): Stage | null {
+  const pool: Problem[] = [];
+  for (const c of chapters)
+    for (const st of c.stages)
+      if ((st.type === 'blank' || st.type === 'predict') && isCleared(st.id))
+        for (const p of st.problems) pool.push({ ...p, type: st.type });
+  if (pool.length < 4) return null;
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return { id: 'rush', type: pool[0].type!, timeLimitSec: 35, problems: pool.slice(0, n) };
+}

@@ -6,6 +6,7 @@ import { showIntro, hasSeen } from './guide';
 import { chapters } from '../content';
 import { progress, chapterStars, defaultChapterIndex } from '../progress';
 import { showEnding } from './ending';
+import { startRush } from './result';
 
 export function showTitle() {
   const total = chapters.reduce((s, c) => s + chapterStars(c), 0);
@@ -24,6 +25,7 @@ export function showTitle() {
         </button>
         ${returning ? `<div class="continue-info">${ch.chapter}층 · ${ch.title} &nbsp;★ ${total}${progress.wrong.length ? ` &nbsp;📜 ${progress.wrong.length}` : ''}</div>` : ''}
         <div class="title-sub">
+          ${returning ? `<button class="btn btn-ghost" id="rush" title="깨운 층의 빈칸·예측 문제가 무작위로 쏟아져요">🌠 별똥별 러시${progress.rushBest ? ` <small>${progress.rushBest}</small>` : ''}</button>` : ''}
           <button class="btn btn-ghost" id="guide">📖 안내</button>
           <button class="btn btn-ghost" id="settings">⚙ 설정</button>
           ${hasSeen('ending') ? '<button class="btn btn-ghost" id="ending">🌟 엔딩</button>' : ''}
@@ -37,5 +39,12 @@ export function showTitle() {
   });
   $(el, '#guide').addEventListener('click', () => showIntro());
   $(el, '#settings').addEventListener('click', () => openSettings());
+  el.querySelector('#rush')?.addEventListener('click', () => {
+    if (!startRush(ch)) {
+      const b = $(el, '#rush');
+      b.textContent = '빈칸·예측 의뢰를 조금 더 깨워 주세요';
+      b.setAttribute('disabled', '');
+    }
+  });
   el.querySelector('#ending')?.addEventListener('click', () => showEnding(showTitle));
 }

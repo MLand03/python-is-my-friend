@@ -16,6 +16,8 @@ export interface Progress {
   achievements?: string[];
   /** 업적용 누적 통계 (achievements.ts) */
   stats?: import('./achievements').Stats;
+  /** 별똥별 러시 최고 점수 */
+  rushBest?: number;
 }
 
 function load(): Progress {

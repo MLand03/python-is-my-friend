@@ -1,3 +1,4 @@
+import { startRush } from './result';
 import { chapters, TYPE_LABEL, type Chapter } from '../content';
 import { progress, saveProgress, chapterStars, isChapterUnlocked, isStageUnlocked, defaultChapterIndex } from '../progress';
 import { mount, $, starText } from './ui';
@@ -122,6 +123,7 @@ export function showMap(chapterIndex?: number) {
         <div class="total-stars" title="모은 별">★ ${total} <small>/ ${totalMax}</small></div>
         <button class="btn btn-ghost notes-btn" id="notes" title="오답 노트">📜<span class="nb-label"> 오답 노트</span>${progress.wrong.length ? ` <b>${progress.wrong.length}</b>` : ''}</button>
         <button class="btn btn-ghost notes-btn" id="trophies" title="업적">🏅<span class="nb-label"> 업적</span> <small>${unlocked().size}/${ACHIEVEMENTS.length}</small></button>
+        <button class="btn btn-ghost notes-btn" id="rush" title="별똥별 러시: 깨운 빈칸·예측 문제가 무작위로 쏟아져요">🌠<span class="nb-label"> 러시</span>${progress.rushBest ? ` <small>${progress.rushBest}</small>` : ''}</button>
         <button class="btn btn-ghost icon-btn" id="settings" aria-label="설정" title="설정">⚙</button>
         <label class="toggle">
           <input type="checkbox" id="practice" ${progress.practice ? 'checked' : ''} />
@@ -153,6 +155,14 @@ export function showMap(chapterIndex?: number) {
   el.querySelectorAll<HTMLButtonElement>('.floor-btn').forEach((btn) =>
     btn.addEventListener('click', () => showMap(Number(btn.dataset.c))),
   );
+  $(el, '#rush').addEventListener('click', () => {
+    if (!startRush(chapter)) {
+      const b = $(el, '#rush');
+      b.title = '빈칸·예측 의뢰를 조금 더 깨워 주세요';
+      b.classList.add('shake');
+      setTimeout(() => b.classList.remove('shake'), 500);
+    }
+  });
   $(el, '#prev').addEventListener('click', () => showMap(current - 1));
   $(el, '#next').addEventListener('click', () => showMap(current + 1));
   // scrollIntoView는 문서 전체까지 가로로 밀어 버리므로(휴대폰) 층 막대만 직접 스크롤한다.

@@ -1,14 +1,14 @@
 import type { Chapter, Stage } from '../content';
-import { TYPE_LABEL, nextStageOf, chapters } from '../content';
+import { TYPE_LABEL, nextStageOf, chapters, buildRush } from '../content';
 import { md, escapeHtml } from '../md';
-import { recordStage, progress } from '../progress';
+import { recordStage, progress, saveProgress } from '../progress';
 import { burst } from '../stars';
 import { mount, $ } from './ui';
 import { magicCircle } from '../fx/magicCircle';
 import { showMap } from './map';
 import { startStage } from './stage';
 import { sfx } from '../audio';
-import { checkAchievements, recordOutcomeStats } from '../achievements';
+import { checkAchievements, recordOutcomeStats, stats } from '../achievements';
 import { isGameComplete, showEnding } from './ending';
 
 export interface StageOutcome {
@@ -105,4 +105,74 @@ export function showResult(o: StageOutcome) {
     const r = $(el, '.big-stars').getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2, 140);
   }
+}
+
+export interface RushOutcome {
+  chapter: Chapter;
+  score: number;
+  solved: number;
+  total: number;
+  maxCombo: number;
+  cleared: boolean;
+  wrongIds: string[];
+}
+
+/** 별똥별 러시 결과: 최고 점수만 기록하고, 틀린 문제는 오답 노트에 담는다. */
+export function showRushResult(o: RushOutcome) {
+  const prev = progress.rushBest ?? 0;
+  const newBest = o.score > prev;
+  if (newBest) progress.rushBest = o.score;
+  progress.wrong = Array.from(new Set([...progress.wrong, ...o.wrongIds]));
+  saveProgress();
+  const st = stats();
+  st.bestCombo = Math.max(st.bestCombo, o.maxCombo);
+  saveProgress();
+
+  const el = mount(`
+    <div class="result-screen rush-result">
+      <div class="panel result-panel">
+        <div class="floor">🌠 별똥별 러시</div>
+        <h2>${o.cleared ? '모든 별똥별을 붙잡았어요!' : '러시 종료'}</h2>
+        ${newBest ? '<div class="first-clear">✦ 새 최고 기록 ✦</div>' : prev ? `<p class="tiny">최고 기록 ${prev}점</p>` : ''}
+        <div class="result-emblem">
+          <div class="result-circle">${magicCircle()}</div>
+          <div class="rush-meteor" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+        <div class="result-stats">
+          <div><small>점수</small><b id="score-count">0</b>${newBest ? '<em class="ribbon">최고 기록!</em>' : ''}</div>
+          <div><small>붙잡은 별똥별</small><b>${o.solved}/${o.total}</b></div>
+          <div><small>최대 콤보</small><b>${o.maxCombo}</b></div>
+        </div>
+        ${o.wrongIds.length ? `<p class="tiny">틀린 문제 ${o.wrongIds.length}개는 📜 오답 노트에 담았어요.</p>` : ''}
+        <div class="actions center">
+          <button class="btn btn-ghost" id="map">별자리로</button>
+          <button class="btn btn-primary" id="again">한 번 더 🌠</button>
+        </div>
+      </div>
+    </div>`);
+  $(el, '#map').addEventListener('click', () => showMap(chapters.indexOf(o.chapter)));
+  $(el, '#again').addEventListener('click', () => startRush(o.chapter));
+  checkAchievements();
+  const scoreEl = $(el, '#score-count');
+  const t0 = performance.now();
+  const dur = Math.min(1800, 400 + o.score / 2);
+  const tick = (t: number) => {
+    const k = Math.min(1, (t - t0) / dur);
+    scoreEl.textContent = String(Math.round(o.score * (1 - Math.pow(1 - k, 3))));
+    if (k < 1 && scoreEl.isConnected) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  sfx.clear();
+  if (newBest) {
+    const r = $(el, '.result-emblem').getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 160);
+  }
+}
+
+/** 깨운 스테이지의 빈칸·예측 문제로 러시를 시작한다. 문제가 모자라면 false. */
+export function startRush(chapter: Chapter): boolean {
+  const stage = buildRush((id) => (progress.stars[id] ?? 0) > 0);
+  if (!stage) return false;
+  startStage(chapter, stage, { rush: true });
+  return true;
 }

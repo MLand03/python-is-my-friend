@@ -1,5 +1,7 @@
 import { ACHIEVEMENTS, unlocked, currentTitle, stats } from '../achievements';
 import { mount, $, attachTilt } from './ui';
+import { REQUESTERS } from '../lore';
+import { escapeHtml } from '../md';
 import { showMap } from './map';
 
 /** 업적 전시실 */
@@ -37,8 +39,26 @@ export function showTrophies() {
           <span>극복한 오답 <b>${s.conquered}</b></span>
         </div>
       </section>
-      <div class="notes-body"><div class="trophy-grid">${cards}</div></div>
+      <div class="notes-body"><div class="trophy-grid">${cards}</div>${friends(s.helped ?? {})}</div>
     </div>`);
   $(el, '#back').addEventListener('click', () => showMap());
-  el.querySelectorAll<HTMLElement>('.trophy, .title-card').forEach((c) => attachTilt(c, c.classList.contains('title-card') ? 4 : 12));
+  el.querySelectorAll<HTMLElement>('.trophy, .title-card, .friend.on').forEach((c) => attachTilt(c, c.classList.contains('title-card') ? 4 : 12));
+}
+
+/** 서고의 친구들: 의뢰인마다 도운 횟수와 친밀도(♥). 만나기 전엔 실루엣. */
+function friends(helped: Record<string, number>) {
+  const met = REQUESTERS.filter((r) => (helped[r.name] ?? 0) > 0).length;
+  const cards = REQUESTERS.map((r, i) => {
+    const n = helped[r.name] ?? 0;
+    const hearts = n >= 30 ? 3 : n >= 10 ? 2 : n >= 1 ? 1 : 0;
+    const nextAt = hearts === 1 ? 10 : hearts === 2 ? 30 : 0;
+    return `<div class="friend ${n ? 'on' : ''}" style="--i:${i}">
+      <span class="f-icon" aria-hidden="true">${r.icon}</span>
+      <b>${n ? escapeHtml(r.name) : '아직 만나지 못한 의뢰인'}</b>
+      <span class="f-hearts" aria-label="친밀도 ${hearts}">${[0, 1, 2].map((k) => `<i class="${k < hearts ? 'on' : ''}">♥</i>`).join('')}</span>
+      <small>${n ? `도운 의뢰 ${n}번${nextAt ? ` · ${nextAt - n}번 더 도우면 ♥` : ' · 단짝'}` : '의뢰를 풀다 보면 만날 수 있어요'}</small>
+      ${n ? `<q>${escapeHtml(hearts >= 2 ? r.thanks : r.line)}</q>` : ''}
+    </div>`;
+  }).join('');
+  return `<h3 class="friends-title">서고의 친구들 <small>${met} / ${REQUESTERS.length}</small></h3><div class="friend-grid">${cards}</div>`;
 }

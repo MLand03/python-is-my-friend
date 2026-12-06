@@ -14,6 +14,8 @@ export interface Stats {
   practiceClears: number;
   byType: Partial<Record<StageType, number>>;
   nightOwl: number;
+  /** 의뢰인 이름 → 도운 횟수 */
+  helped?: Record<string, number>;
 }
 
 export function stats(): Stats {

@@ -12,7 +12,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
 import { introduceType } from './guide';
-import { recordConquered, checkAchievements } from '../achievements';
+import { recordConquered, checkAchievements, stats } from '../achievements';
 import { settings } from '../settings';
 import { sfx, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
 import { mount, $ } from './ui';
@@ -553,6 +553,9 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       renderRail();
       const who = requesterFor(p.id);
       reactRequester('glad');
+      const hp = (stats().helped ??= {});
+      hp[who.name] = (hp[who.name] ?? 0) + 1;
+      saveProgress();
       log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}\n${who.icon} ${who.thanks}`, 'good');
       workEl.classList.add('cast-success');
       manaPulse(1);

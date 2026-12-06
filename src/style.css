@@ -1373,3 +1373,13 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .floor-seal span::after { background: linear-gradient(90deg, currentColor, transparent); }
 @media (max-width: 760px) { .floor-seal { font-size: 12px; letter-spacing: 0.2em; } .floor-seal span::before, .floor-seal span::after { width: 28px; margin: 0 8px; } }
 .reduce-motion .floor-complete .star-node.cleared .core { animation: none; }
+
+/* ---------- 잉크 칸: 빈칸은 잉크를 기다리며 숨 쉬고, 채우면 빛이 머문다 ---------- */
+input.blank:not(.filled):not(:focus) { animation: blank-wait 2.4s ease-in-out infinite; }
+@keyframes blank-wait { 50% { border-bottom-color: rgba(232, 196, 106, 0.35); background: rgba(232, 196, 106, 0.03); } }
+input.blank.filled { color: #ffe6a0; text-shadow: 0 0 8px rgba(232, 196, 106, 0.6); border-bottom-color: var(--teal); background: rgba(92, 225, 230, 0.07); }
+input.blank:focus { border-bottom-color: #ffe6a0; }
+.predict-input { transition: border-color 0.25s, box-shadow 0.25s; line-height: 1.5; }
+.predict-input:focus { outline: none; border-color: rgba(232, 196, 106, 0.6); box-shadow: 0 0 0 3px rgba(232, 196, 106, 0.12), 0 0 22px rgba(124, 92, 230, 0.25); }
+.predict-input.filled { color: #fff4cf; }
+.reduce-motion input.blank:not(.filled):not(:focus) { animation: none; }

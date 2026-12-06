@@ -980,9 +980,8 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes orb-scry { 50% { box-shadow: inset 0 0 40px rgba(127, 233, 239, 0.22), 0 0 18px rgba(155, 123, 255, 0.35); border-color: rgba(127, 233, 239, 0.5); } }
 .orb.scrying pre { background: linear-gradient(90deg, var(--muted) 30%, #e9fbff 50%, var(--muted) 70%); background-size: 300% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 1.4s linear infinite; }
-.orb.reveal::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(ellipse at 30% 0%, rgba(127, 233, 239, 0.25), transparent 60%); animation: orb-reveal 0.9s ease-out forwards; }
-@keyframes orb-reveal { from { opacity: 1; } to { opacity: 0; } }
+.orb.reveal { animation: orb-reveal 0.9s ease-out; }
+@keyframes orb-reveal { from { box-shadow: inset 0 18px 40px -10px rgba(127, 233, 239, 0.35); } }
 .reduce-motion .orb.scrying, .reduce-motion .orb.scrying pre { animation: none; }
 
 /* ---------- 의뢰 화면 뒤 마법진 (마나에 반응) ---------- */
@@ -1021,3 +1020,19 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .title-card { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.4s ease; }
 .title-card.tilting { transition: transform 0.08s linear; }
 .reduce-motion .trophy, .reduce-motion .trophy.on::before { animation: none; }
+
+/* ---------- 오답 노트: 그림자가 아직 남아 있는 카드 ---------- */
+.note-card { position: relative; animation: trophy-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+
+@keyframes shade-breathe { 50% { box-shadow: inset 0 0 40px rgba(170, 50, 150, 0.5); } }
+.note-card .shade { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; overflow: hidden;
+  box-shadow: inset 0 0 26px rgba(140, 40, 130, 0.35); animation: shade-breathe 4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.7s); }
+.note-card .shade i { position: absolute; bottom: -8px; width: 6px; height: 6px; border-radius: 50%; background: #2a0b2c; box-shadow: 0 0 10px 3px rgba(200, 70, 170, 0.55);
+  animation: shade-rise 6s linear infinite; opacity: 0; }
+.note-card .shade i:nth-child(1) { left: 12%; animation-delay: calc(var(--i, 0) * 0.3s); }
+.note-card .shade i:nth-child(2) { left: 38%; animation-delay: calc(var(--i, 0) * 0.3s + 1.6s); animation-duration: 7s; }
+.note-card .shade i:nth-child(3) { left: 66%; animation-delay: calc(var(--i, 0) * 0.3s + 3.2s); }
+.note-card .shade i:nth-child(4) { left: 88%; animation-delay: calc(var(--i, 0) * 0.3s + 4.4s); animation-duration: 8s; }
+@keyframes shade-rise { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: translate(10px, -160px) scale(1.2); opacity: 0; } }
+.note-card > :not(.shade) { position: relative; }
+.reduce-motion .note-card, .reduce-motion .note-card .shade, .reduce-motion .note-card .shade i { animation: none; }

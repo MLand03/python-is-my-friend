@@ -783,7 +783,7 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .ending-rank b { color: var(--teal); text-shadow: 0 0 12px var(--teal); }
 .ending-skip { position: absolute; top: 16px; right: 16px; }
 .skipped .ending-line, .skipped .ending-stats, .skipped .ending-rank,
-.skipped .ending-tip, .skipped .ending-actions { animation-delay: 0s !important; animation-duration: 0.3s; }
+.skipped .ending-tip, .skipped .ending-actions, .skipped .ending-friends { animation-delay: 0s !important; animation-duration: 0.3s; }
 @media (max-width: 560px) {
   .ending-stats { grid-template-columns: repeat(2, 1fr); }
   .ending-line { font-size: 15px; line-height: 1.8; word-break: keep-all; }
@@ -1521,3 +1521,12 @@ input.blank:focus { border-bottom-color: #ffe6a0; }
 
 /* 별똥별 소원: 룬 이름표보다 크고 오래 */
 .rune-word.wish { font-size: 14px; letter-spacing: .04em; animation-duration: 2.6s; white-space: normal; width: max-content; max-width: min(90vw, 340px); text-align: center; line-height: 1.5; }
+
+/* 엔딩: 배웅하는 친구들 */
+.ending-friends { animation: ending-rise 1.2s both; margin: 14px 0 4px; }
+.ending-friends small { color: var(--muted); letter-spacing: .12em; font-size: 12px; }
+.ef-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 8px 0 6px; }
+.ef-row span { position: relative; font-size: 26px; filter: drop-shadow(0 0 8px rgba(232, 196, 106, .5)); animation: helped-bob 2.6s ease-in-out infinite; }
+.ef-row span:nth-child(2n) { animation-delay: -1.3s; }
+.ef-row i { position: absolute; right: -8px; bottom: -4px; font: 600 10px var(--font-ui); font-style: normal; color: #ffd9e6; background: rgba(255, 143, 177, .35); border-radius: 8px; padding: 0 4px; }
+.ending-friends p { margin: 4px 0 0; font-size: 14px; color: #f0e9ff; font-style: italic; }

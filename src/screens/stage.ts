@@ -17,7 +17,7 @@ import { settings } from '../settings';
 import { sfx, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
 import { mount, $ } from './ui';
 import { showMap } from './map';
-import { LIBRARY_TIPS, requesterFor } from '../lore';
+import { LIBRARY_TIPS, requesterFor, requesterLine } from '../lore';
 import { showResult, showRushResult, type StageOutcome } from './result';
 
 const CRYSTAL = `<span class="slot"><svg viewBox="0 0 40 48" aria-hidden="true">
@@ -927,7 +927,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     workEl.classList.remove('cast-success', 'shake');
     const who = requesterFor(p.id);
     promptEl.innerHTML = `<div class="requester"><span class="rq-icon" aria-hidden="true">${who.icon}</span><span class="rq-name">${escapeHtml(who.name)}의 의뢰</span></div>${md(p.prompt)}`;
-    log(`${who.line}\n준비되면 시전하세요.`);
+    log(`${requesterLine(p.id)}\n준비되면 시전하세요.`);
     $(el, '#type-label').textContent = TYPE_LABEL[typeOf(p)];
     $(el, '#guide').innerHTML = TYPE_GUIDE[typeOf(p)];
     switch (typeOf(p)) {

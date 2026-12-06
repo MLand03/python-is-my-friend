@@ -1036,3 +1036,17 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes shade-rise { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: translate(10px, -160px) scale(1.2); opacity: 0; } }
 .note-card > :not(.shade) { position: relative; }
 .reduce-motion .note-card, .reduce-motion .note-card .shade, .reduce-motion .note-card .shade i { animation: none; }
+
+/* ---------- 카운트다운: 도는 마법진 + 한 박자씩 차오르는 고리 ---------- */
+.countdown .cd-circle { position: absolute; width: 300px; height: 300px; opacity: 0.55; animation: spin 6s linear infinite; }
+.countdown .cd-ring { position: absolute; width: 230px; height: 230px; transform: rotate(-90deg); overflow: visible; }
+.cd-track { fill: none; stroke: rgba(243, 210, 122, 0.15); stroke-width: 3; }
+.cd-fill { fill: none; stroke: #f3d27a; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 6px #f3d27a); transition: stroke-dashoffset 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.countdown .cd-num { position: relative; font-family: var(--font-title); font-size: 120px; color: var(--gold);
+  text-shadow: 0 0 40px rgba(232, 196, 106, 0.9), 0 0 90px rgba(155, 123, 255, 0.7); animation: count-pop 0.65s ease-out both; }
+.countdown.go .cd-num { font-size: 72px; letter-spacing: 0.1em; }
+.countdown.go .cd-ring { animation: cd-burst 0.45s ease-out forwards; }
+.countdown.go .cd-circle { animation: cd-burst 0.45s ease-out forwards; }
+@keyframes cd-burst { to { transform: rotate(-90deg) scale(1.8); opacity: 0; } }
+@media (max-width: 760px) { .countdown .cd-num { font-size: 88px; } .countdown .cd-circle { width: 240px; height: 240px; } .countdown .cd-ring { width: 190px; height: 190px; } }
+.reduce-motion .countdown .cd-circle { animation: none; }

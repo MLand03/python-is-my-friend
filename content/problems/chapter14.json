@@ -1,0 +1,552 @@
+{
+  "chapter": 14,
+  "title": "스택, 큐, 덱, 우선순위 큐",
+  "floorName": "열네 번째 층: 쌓이는 두루마리 탑",
+  "stages": [
+    {
+      "id": "14-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "14-1-01",
+          "prompt": "두루마리 더미(스택)의 **맨 위**를 꺼내 출력하세요.",
+          "code": "stack = [1, 2, 3]\nprint(stack.___())",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3"
+            }
+          ],
+          "hints": [
+            "리스트 끝이 스택의 맨 위예요.",
+            "끝에서 꺼내는 메서드.",
+            "`pop`"
+          ],
+          "solution": "stack = [1, 2, 3]\nprint(stack.pop())",
+          "explain": "파이썬 리스트의 `append`/`pop`은 그대로 스택이다(LIFO)."
+        },
+        {
+          "id": "14-1-02",
+          "prompt": "괄호의 짝이 맞는지 검사합니다. 닫는 괄호를 만나면 여는 괄호 하나를 **지워야** 해요.",
+          "code": "s = \"(()())\"\nst = []\nok = True\nfor ch in s:\n    if ch == \"(\":\n        st.append(ch)\n    elif st:\n        st.___()\n    else:\n        ok = False\nprint(ok and not st)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "True"
+            }
+          ],
+          "hints": [
+            "여는 괄호를 하나 꺼내 짝을 맞춰요.",
+            "스택에서 꺼내기.",
+            "`pop`"
+          ],
+          "solution": "s = \"(()())\"\nst = []\nok = True\nfor ch in s:\n    if ch == \"(\":\n        st.append(ch)\n    elif st:\n        st.pop()\n    else:\n        ok = False\nprint(ok and not st)",
+          "explain": "괄호 검사는 스택의 대표 예제. 끝났을 때 스택이 비어 있어야 한다."
+        },
+        {
+          "id": "14-1-03",
+          "prompt": "줄을 선 순서대로(먼저 온 사람 먼저) 입장시키세요.",
+          "code": "from collections import deque\nq = deque()\nq.append(\"루나\")\nq.append(\"아르\")\nprint(q.___())",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "루나"
+            }
+          ],
+          "hints": [
+            "큐는 앞에서 꺼내요.",
+            "왼쪽에서 꺼내는 메서드.",
+            "`popleft`"
+          ],
+          "solution": "from collections import deque\nq = deque()\nq.append(\"루나\")\nq.append(\"아르\")\nprint(q.popleft())",
+          "explain": "큐(FIFO) = `append` + `popleft`."
+        },
+        {
+          "id": "14-1-04",
+          "prompt": "`(우선순위, 이름)` 튜플을 힙에 넣었습니다. 가장 급한 의뢰의 **이름**을 출력하세요.",
+          "code": "import heapq\nh = []\nheapq.heappush(h, (2, \"물\"))\nheapq.heappush(h, (1, \"불\"))\nprint(heapq.heappop(h)[___])",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "불"
+            }
+          ],
+          "hints": [
+            "튜플의 몇 번째가 이름인가요?",
+            "0번은 우선순위.",
+            "`1`"
+          ],
+          "solution": "import heapq\nh = []\nheapq.heappush(h, (2, \"물\"))\nheapq.heappush(h, (1, \"불\"))\nprint(heapq.heappop(h)[1])",
+          "explain": "힙에 튜플을 넣으면 첫 값(우선순위)으로 정렬된다."
+        }
+      ]
+    },
+    {
+      "id": "14-2",
+      "type": "predict",
+      "timeLimitSec": 45,
+      "problems": [
+        {
+          "id": "14-2-01",
+          "prompt": "결과는?",
+          "code": "st = []\nfor x in [1, 2, 3]:\n    st.append(x)\nst.pop()\nst.append(9)\nprint(st)",
+          "choices": [
+            "[1, 2, 9]",
+            "[9, 2, 3]",
+            "[1, 2, 3, 9]",
+            "[2, 3, 9]"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[1, 2, 9]"
+            }
+          ],
+          "hints": [
+            "`pop()`은 3을 꺼내요.",
+            "그 자리에 9가 쌓여요."
+          ],
+          "solution": "[1, 2, 9]",
+          "explain": "스택은 한쪽 끝에서만 넣고 뺀다."
+        },
+        {
+          "id": "14-2-02",
+          "prompt": "덱을 오른쪽으로 한 칸 돌리면?",
+          "code": "from collections import deque\nq = deque([1, 2, 3])\nq.rotate(1)\nprint(list(q))",
+          "choices": [
+            "[3, 1, 2]",
+            "[2, 3, 1]",
+            "[1, 2, 3]",
+            "[3, 2, 1]"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[3, 1, 2]"
+            }
+          ],
+          "hints": [
+            "양수는 오른쪽으로 돌려요.",
+            "맨 끝 원소가 맨 앞으로 와요."
+          ],
+          "solution": "[3, 1, 2]",
+          "explain": "`rotate(k)`: 양수는 오른쪽, 음수는 왼쪽."
+        },
+        {
+          "id": "14-2-03",
+          "prompt": "꺼낸 순서대로 모으면?",
+          "code": "import heapq\nh = [(3, \"c\"), (1, \"a\"), (2, \"b\")]\nheapq.heapify(h)\nprint([heapq.heappop(h)[1] for _ in range(3)])",
+          "choices": [
+            "['a', 'b', 'c']",
+            "['c', 'b', 'a']",
+            "['c', 'a', 'b']",
+            "['a', 'c', 'b']"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "['a', 'b', 'c']"
+            }
+          ],
+          "hints": [
+            "우선순위가 작은 것부터 나와요.",
+            "1, 2, 3 순서."
+          ],
+          "solution": "['a', 'b', 'c']",
+          "explain": "우선순위 큐는 넣은 순서와 무관하게 우선순위 순으로 나온다."
+        },
+        {
+          "id": "14-2-04",
+          "prompt": "결과를 정확히 적으세요.",
+          "code": "st = []\nfor c in \"abc\":\n    st.append(c)\nwhile st:\n    print(st.pop(), end=\"\")",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "cba"
+            }
+          ],
+          "hints": [
+            "마지막에 넣은 것이 먼저 나와요.",
+            "c → b → a"
+          ],
+          "solution": "cba",
+          "explain": "스택으로 순서를 뒤집을 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "14-3",
+      "type": "block",
+      "timeLimitSec": 150,
+      "problems": [
+        {
+          "id": "14-3-01",
+          "prompt": "`balanced(s)`는 `()`, `[]`, `{}` 괄호의 짝과 순서가 모두 맞으면 `True`를 돌려줍니다.",
+          "starter": "def balanced(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    ",
+          "entry": "balanced",
+          "tests": [
+            {
+              "args": [
+                "([]{})"
+              ],
+              "expected": true
+            },
+            {
+              "args": [
+                "([)]"
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                "(("
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                ""
+              ],
+              "expected": true
+            },
+            {
+              "args": [
+                "}"
+              ],
+              "expected": false
+            }
+          ],
+          "hints": [
+            "여는 괄호는 스택에 쌓으세요.",
+            "닫는 괄호를 만나면 스택 맨 위가 짝인지 확인.",
+            "끝나면 스택이 비어 있어야 해요."
+          ],
+          "solution": "def balanced(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    st = []\n    for ch in s:\n        if ch in \"([{\":\n            st.append(ch)\n        elif not st or st.pop() != pairs[ch]:\n            return False\n    return not st",
+          "explain": "닫는 괄호 → 여는 괄호 딕셔너리를 두면 짝 비교가 한 줄이 된다."
+        },
+        {
+          "id": "14-3-02",
+          "prompt": "`next_greater(nums)`는 각 원소의 **오른쪽에서 처음 나오는 더 큰 수**를 담은 리스트를 돌려줍니다. 없으면 `-1`. 예: `[2, 1, 3]` → `[3, 3, -1]`",
+          "starter": "def next_greater(nums):\n    ",
+          "entry": "next_greater",
+          "tests": [
+            {
+              "args": [
+                [
+                  2,
+                  1,
+                  3
+                ]
+              ],
+              "expected": [
+                3,
+                3,
+                -1
+              ]
+            },
+            {
+              "args": [
+                [
+                  3,
+                  2,
+                  1
+                ]
+              ],
+              "expected": [
+                -1,
+                -1,
+                -1
+              ]
+            },
+            {
+              "args": [
+                [
+                  1,
+                  5,
+                  2,
+                  6
+                ]
+              ],
+              "expected": [
+                5,
+                6,
+                6,
+                -1
+              ]
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": []
+            }
+          ],
+          "hints": [
+            "아직 답을 못 찾은 위치를 스택에 쌓아 두세요.",
+            "새 값이 스택 맨 위 위치의 값보다 크면, 그 위치의 답이 새 값이에요.",
+            "`while st and nums[st[-1]] < x: ans[st.pop()] = x`"
+          ],
+          "solution": "def next_greater(nums):\n    ans = [-1] * len(nums)\n    st = []\n    for i, x in enumerate(nums):\n        while st and nums[st[-1]] < x:\n            ans[st.pop()] = x\n        st.append(i)\n    return ans",
+          "explain": "단조 스택: 이중 반복 O(n²)을 O(n)으로 줄이는 코테 필살기."
+        },
+        {
+          "id": "14-3-03",
+          "prompt": "`crush(s)`는 **같은 글자가 붙어 있으면 둘 다 사라지는** 규칙을 더 이상 없을 때까지 적용한 결과를 돌려줍니다. 예: `\"abbaca\"` → `\"ca\"`",
+          "starter": "def crush(s):\n    ",
+          "entry": "crush",
+          "tests": [
+            {
+              "args": [
+                "abbaca"
+              ],
+              "expected": "ca"
+            },
+            {
+              "args": [
+                "aa"
+              ],
+              "expected": ""
+            },
+            {
+              "args": [
+                "abc"
+              ],
+              "expected": "abc"
+            },
+            {
+              "args": [
+                "abccba"
+              ],
+              "expected": ""
+            }
+          ],
+          "hints": [
+            "스택 맨 위가 지금 글자와 같으면 꺼내고, 다르면 쌓으세요.",
+            "연쇄적으로 사라지는 것도 스택이 알아서 처리해요.",
+            "`return \"\".join(st)`"
+          ],
+          "solution": "def crush(s):\n    st = []\n    for ch in s:\n        if st and st[-1] == ch:\n            st.pop()\n        else:\n            st.append(ch)\n    return \"\".join(st)",
+          "explain": "'바로 앞과 비교해 없애기'는 스택 문제의 신호."
+        },
+        {
+          "id": "14-3-04",
+          "prompt": "`last_crystal(ws)`: 마나 결정 중 **가장 무거운 두 개**를 부딪치면, 같으면 둘 다 사라지고 다르면 차이만큼의 결정 하나가 남습니다. 하나 이하가 남을 때까지 반복한 뒤 남은 무게(없으면 0)를 돌려주세요.",
+          "starter": "import heapq\n\ndef last_crystal(ws):\n    ",
+          "entry": "last_crystal",
+          "tests": [
+            {
+              "args": [
+                [
+                  2,
+                  7,
+                  4,
+                  1,
+                  8,
+                  1
+                ]
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                [
+                  3,
+                  3
+                ]
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [
+                  5
+                ]
+              ],
+              "expected": 5
+            },
+            {
+              "args": [
+                [
+                  10,
+                  4
+                ]
+              ],
+              "expected": 6
+            }
+          ],
+          "hints": [
+            "가장 큰 값을 반복해서 꺼내야 하니 최대 힙이 필요해요.",
+            "`heapq`는 최소 힙 → 음수로 넣기.",
+            "`a = -heappop(h)`, `b = -heappop(h)`, 다르면 `heappush(h, -(a - b))`"
+          ],
+          "solution": "import heapq\n\ndef last_crystal(ws):\n    h = [-w for w in ws]\n    heapq.heapify(h)\n    while len(h) > 1:\n        a = -heapq.heappop(h)\n        b = -heapq.heappop(h)\n        if a != b:\n            heapq.heappush(h, -(a - b))\n    return -h[0] if h else 0",
+          "explain": "'매번 가장 큰(작은) 것을 꺼내기'는 우선순위 큐의 신호."
+        }
+      ]
+    },
+    {
+      "id": "14-4",
+      "type": "full",
+      "timeLimitSec": 240,
+      "problems": [
+        {
+          "id": "14-4-01",
+          "prompt": "두루마리 스택에 명령 N개를 처리합니다. `push X`, `pop`(꺼내 출력, 비었으면 -1), `size`, `empty`(비었으면 1, 아니면 0), `top`(비었으면 -1).\n\n**입력 예**\n```\n6\npush 1\npush 2\ntop\nsize\npop\nempty\n```\n**출력 예**\n```\n2\n2\n2\n0\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "6\npush 1\npush 2\ntop\nsize\npop\nempty\n",
+              "expected": "2\n2\n2\n0"
+            },
+            {
+              "stdin": "3\npop\ntop\nempty\n",
+              "expected": "-1\n-1\n1"
+            }
+          ],
+          "hints": [
+            "리스트 하나로 스택을 표현하세요.",
+            "`parts = input().split()`으로 명령과 값을 나누세요.",
+            "명령별로 `if/elif` 분기"
+          ],
+          "solution": "import sys\nst = []\nn = int(input())\nfor _ in range(n):\n    parts = input().split()\n    cmd = parts[0]\n    if cmd == \"push\":\n        st.append(int(parts[1]))\n    elif cmd == \"pop\":\n        print(st.pop() if st else -1)\n    elif cmd == \"size\":\n        print(len(st))\n    elif cmd == \"empty\":\n        print(0 if st else 1)\n    else:\n        print(st[-1] if st else -1)",
+          "explain": "자료구조 명령 처리 문제는 '빈 경우'를 빠뜨리지 않는 것이 핵심."
+        },
+        {
+          "id": "14-4-02",
+          "prompt": "1부터 N까지 적힌 두루마리가 위에서부터 순서대로 쌓여 있습니다. **맨 위를 버리고, 그다음 맨 위를 맨 아래로 옮기는** 일을 한 장 남을 때까지 반복합니다. 마지막 두루마리 번호를 출력하세요.\n\n**입력 예**\n```\n6\n```\n**출력 예**\n```\n4\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "6\n",
+              "expected": "4"
+            },
+            {
+              "stdin": "1\n",
+              "expected": "1"
+            },
+            {
+              "stdin": "7\n",
+              "expected": "6"
+            },
+            {
+              "stdin": "1000\n",
+              "expected": "976"
+            }
+          ],
+          "hints": [
+            "앞에서 빼고 뒤에 넣으니 큐(deque)가 딱이에요.",
+            "`q.popleft()` 한 번, `q.append(q.popleft())` 한 번.",
+            "`while len(q) > 1:`"
+          ],
+          "solution": "from collections import deque\nn = int(input())\nq = deque(range(1, n + 1))\nwhile len(q) > 1:\n    q.popleft()\n    q.append(q.popleft())\nprint(q[0])",
+          "explain": "리스트의 `pop(0)`은 O(n)이라 느리다. 큐는 deque로."
+        },
+        {
+          "id": "14-4-03",
+          "prompt": "N개의 수가 한 줄씩 주어집니다. 양수면 보관함에 넣고, `0`이면 보관함에서 **가장 작은 수**를 꺼내 출력합니다(비었으면 `0`).\n\n**입력 예**\n```\n6\n5\n2\n0\n9\n0\n0\n```\n**출력 예**\n```\n2\n5\n9\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "6\n5\n2\n0\n9\n0\n0\n",
+              "expected": "2\n5\n9"
+            },
+            {
+              "stdin": "2\n0\n0\n",
+              "expected": "0\n0"
+            },
+            {
+              "stdin": "4\n3\n3\n0\n0\n",
+              "expected": "3\n3"
+            }
+          ],
+          "hints": [
+            "가장 작은 값을 빠르게 꺼내려면 최소 힙.",
+            "`heapq.heappush`, `heapq.heappop`",
+            "비었는지 확인 후 꺼내세요."
+          ],
+          "solution": "import heapq\nh = []\nfor _ in range(int(input())):\n    x = int(input())\n    if x == 0:\n        print(heapq.heappop(h) if h else 0)\n    else:\n        heapq.heappush(h, x)",
+          "explain": "최소 힙의 push/pop은 O(log n)."
+        }
+      ]
+    },
+    {
+      "id": "14-5",
+      "type": "debug",
+      "timeLimitSec": 130,
+      "problems": [
+        {
+          "id": "14-5-01",
+          "prompt": "`(((`처럼 닫히지 않은 괄호도 `True`가 나옵니다. 저주받은 줄을 고치세요.",
+          "code": "s = input()\nst = []\nok = True\nfor ch in s:\n    if ch == \"(\":\n        st.append(ch)\n    elif st:\n        st.pop()\n    else:\n        ok = False\nprint(ok)",
+          "bugLines": [
+            11
+          ],
+          "tests": [
+            {
+              "stdin": "(()\n",
+              "expected": "False"
+            },
+            {
+              "stdin": "()()\n",
+              "expected": "True"
+            },
+            {
+              "stdin": ")(\n",
+              "expected": "False"
+            }
+          ],
+          "hints": [
+            "끝났을 때 스택에 남은 것이 있으면?",
+            "남은 여는 괄호는 짝이 없는 거예요.",
+            "`print(ok and not st)`"
+          ],
+          "solution": "s = input()\nst = []\nok = True\nfor ch in s:\n    if ch == \"(\":\n        st.append(ch)\n    elif st:\n        st.pop()\n    else:\n        ok = False\nprint(ok and not st)",
+          "explain": "스택 문제는 '마지막에 남은 것'을 확인하는 걸 잊기 쉽다."
+        },
+        {
+          "id": "14-5-02",
+          "prompt": "먼저 온 손님부터 입장해야 하는데 마지막 손님이 먼저 들어갑니다. 저주받은 줄을 고치세요.",
+          "code": "from collections import deque\nq = deque(input().split())\norder = []\nwhile q:\n    order.append(q.pop())\nprint(*order)",
+          "bugLines": [
+            5
+          ],
+          "tests": [
+            {
+              "stdin": "루나 아르 세린\n",
+              "expected": "루나 아르 세린"
+            }
+          ],
+          "hints": [
+            "`pop`은 오른쪽(마지막)에서 꺼내요.",
+            "큐는 왼쪽에서 꺼내야 해요.",
+            "`    order.append(q.popleft())`"
+          ],
+          "solution": "from collections import deque\nq = deque(input().split())\norder = []\nwhile q:\n    order.append(q.popleft())\nprint(*order)",
+          "explain": "스택(LIFO)과 큐(FIFO)는 꺼내는 쪽만 다르다."
+        },
+        {
+          "id": "14-5-03",
+          "prompt": "우선순위가 작은 의뢰부터 처리해야 하는데 이름 순으로 처리됩니다. 저주받은 줄을 고치세요.",
+          "code": "import heapq\nh = []\nfor name, pr in [(\"불\", 3), (\"물\", 1), (\"흙\", 2)]:\n    heapq.heappush(h, (name, pr))\nwhile h:\n    print(heapq.heappop(h)[1], end=\" \")",
+          "bugLines": [
+            4
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "물 흙 불"
+            }
+          ],
+          "hints": [
+            "튜플은 첫 값으로 먼저 비교해요.",
+            "우선순위가 튜플의 앞에 와야 해요.",
+            "4번 줄 `heapq.heappush(h, (pr, name))`"
+          ],
+          "solution": "import heapq\nh = []\nfor name, pr in [(\"불\", 3), (\"물\", 1), (\"흙\", 2)]:\n    heapq.heappush(h, (pr, name))\nwhile h:\n    print(heapq.heappop(h)[1], end=\" \")",
+          "explain": "힙 튜플의 첫 값이 정렬 기준이다."
+        }
+      ]
+    }
+  ]
+}

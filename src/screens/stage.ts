@@ -3,7 +3,8 @@ import type { Chapter, Problem, Stage } from '../content';
 import { TYPE_GUIDE, TYPE_LABEL, chapters } from '../content';
 import { grader } from '../grader/instance';
 import { judge, type JudgeReport } from '../grader/grader';
-import { createEditor } from '../editor';
+import { createEditor, markErrorLine } from '../editor';
+import { explainError, friendlyText } from '../grader/explain';
 import { escapeHtml, md } from '../md';
 import { burst, gloom } from '../stars';
 import { magicCircle } from '../fx/magicCircle';
@@ -30,6 +31,8 @@ interface WorkArea {
   /** 현재 입력을 채점용 코드(또는 예측 답)로 돌려준다. */
   answer(): string;
   focus?(): void;
+  /** 오류가 난 줄을 표시 (null이면 지움) */
+  markError?(line: number | null): void;
 }
 
 export interface StageOptions {
@@ -222,7 +225,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     return rep.cases
       .map((c, i) => {
         if (c.passed) return `✦ 시험 ${i + 1} 통과`;
-        if (c.error) return `✗ 시험 ${i + 1}: 오류\n${c.error}`;
+        if (c.error) return `✗ 시험 ${i + 1}: 오류\n${friendlyText(c.error)}`;
         return `✗ 시험 ${i + 1}\n  기대한 결과: ${c.expected || '(빈 출력)'}\n  나온 결과:   ${c.actual || '(빈 출력)'}`;
       })
       .join('\n');
@@ -272,6 +275,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       wrongIds.add(p.id);
       sfx.fail();
       log(stage.type === 'predict' ? '✗ 아쉬워요. 코드를 한 줄씩 다시 따라가 보세요.' : reportText(rep), 'bad');
+      const firstErr = rep.cases.find((c) => c.error && !c.timeout)?.error;
+      work?.markError?.(firstErr ? explainError(firstErr).line ?? null : null);
       addShadow(1);
     }
   }
@@ -292,7 +297,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     let text = stage.type === 'block' ? `${p.entry}(${(t.args ?? []).map((a) => JSON.stringify(a)).join(', ')}) 호출\n` : '첫 번째 예제 입력으로 실행\n';
     if (r.stdout) text += `\n${r.stdout}`;
     if (stage.type === 'block' && !r.error) text += `\n반환값: ${JSON.stringify(r.result)}`;
-    if (r.error) text += `\n${r.error}`;
+    if (r.error) text += `\n${friendlyText(r.error)}`;
+    work.markError?.(r.error && !r.timeout ? explainError(r.error).line ?? null : null);
     log(text.trim(), r.error ? 'bad' : '');
   }
 
@@ -370,6 +376,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     bindButtons();
     return {
       answer: () => view.state.doc.toString(),
+      markError: (line) => markErrorLine(view, line),
       focus: () => {
         view.focus();
         view.dispatch({ selection: { anchor: view.state.doc.length } });
@@ -410,6 +417,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       log('✦ 저주를 찾아냈어요! 이제 주문을 고쳐서 시전하세요.', 'good');
       const fixed = buildEditor(p.code ?? '', '2. 저주를 풀어 주문을 고치세요');
       area.answer = fixed.answer;
+      area.markError = fixed.markError;
       fixed.focus?.();
     });
     return area;

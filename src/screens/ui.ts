@@ -39,3 +39,26 @@ export function $<T extends HTMLElement = HTMLElement>(parent: ParentNode, sel: 
 export function starText(n: number, max = 3): string {
   return '★'.repeat(n) + '☆'.repeat(Math.max(0, max - n));
 }
+
+/**
+ * 마우스를 올리면 카드가 살짝 기울고, 빛 반사가 마우스를 따라간다 (PC 전용, 움직임 줄이기면 끔).
+ * CSS 쪽은 --rx, --ry(기울기)와 --mx, --my(반사 위치)를 쓴다.
+ */
+export function attachTilt(card: HTMLElement, max = 10) {
+  card.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || document.documentElement.classList.contains('reduce-motion')) return;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    card.style.setProperty('--ry', `${((x - 0.5) * max).toFixed(2)}deg`);
+    card.style.setProperty('--rx', `${((0.5 - y) * max).toFixed(2)}deg`);
+    card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+    card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    card.classList.add('tilting');
+  });
+  card.addEventListener('pointerleave', () => {
+    card.classList.remove('tilting');
+    card.style.setProperty('--rx', '0deg');
+    card.style.setProperty('--ry', '0deg');
+  });
+}

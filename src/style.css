@@ -1004,3 +1004,20 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes fc-line { from { transform: scaleX(0); } }
 .fc-inner p { margin: 16px 0 0; color: #d9d3f2; line-height: 1.7; font-size: 15px; animation: ending-rise 0.9s ease-out 0.8s both; }
 .reduce-motion .fc-inner *, .reduce-motion .floor-card { animation: none; }
+
+/* ---------- 업적 전시실: 차례로 놓이는 카드, 기울기와 빛 반사, 얻은 업적의 홀로그램 광택 ---------- */
+.trophy { position: relative; overflow: hidden; transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.35s ease, box-shadow 0.35s; animation: trophy-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+.trophy.tilting { transition: transform 0.06s linear; }
+@keyframes trophy-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+.trophy::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.18), transparent 55%); }
+.trophy.tilting::after { opacity: 1; }
+.trophy.on::before { content: ''; position: absolute; inset: -40%; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(243, 210, 122, 0.22) 46%, rgba(127, 233, 239, 0.18) 50%, rgba(185, 162, 255, 0.2) 54%, transparent 60%);
+  animation: holo 5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 0.4s); }
+@keyframes holo { 0%, 70% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+.trophy.on.tilting { box-shadow: 0 10px 30px rgba(232, 196, 106, 0.25); }
+.title-card { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.4s ease; }
+.title-card.tilting { transition: transform 0.08s linear; }
+.reduce-motion .trophy, .reduce-motion .trophy.on::before { animation: none; }

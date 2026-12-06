@@ -369,7 +369,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     sfx.hint();
     hintsEl.innerHTML = p.hints
       .slice(0, hintLevel)
-      .map((h, i) => `<div class="hint ${i === hintLevel - 1 ? 'new' : ''}"><b>힌트 ${i + 1}</b> ${md(h)}</div>`)
+      .map((h, i) => `<div class="hint ${i === hintLevel - 1 ? 'new' : ''}"><b>${requesterFor(p.id).icon} 귀띔 ${i + 1}</b> ${md(h)}</div>`)
       .join('');
     // 속삭이듯 번지는 힌트 + 깎인 점수가 점수판 옆에 잠깐 떠오른다
     const br = hintBtn.getBoundingClientRect();

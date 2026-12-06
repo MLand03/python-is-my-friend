@@ -412,13 +412,18 @@ export function hueForChapter(n: number): number {
 
 /** 글자를 칠 때 커서에서 피어나는 작은 별가루 (화면 맨 위 DOM 층에 그려 편집기 위에서도 보인다) */
 let sparkleLayer: HTMLDivElement | null = null;
-export function sparkle(x: number, y: number) {
-  if (settings.reduceMotion) return;
+function layer(): HTMLElement {
   if (!sparkleLayer || !sparkleLayer.isConnected) {
     sparkleLayer = document.createElement('div');
     sparkleLayer.className = 'sparkle-layer';
     document.body.appendChild(sparkleLayer);
   }
+  return sparkleLayer;
+}
+
+export function sparkle(x: number, y: number) {
+  if (settings.reduceMotion) return;
+  const host = layer();
   for (let i = 0; i < 3; i++) {
     const d = document.createElement('i');
     const gold = Math.random() < 0.6;
@@ -428,7 +433,51 @@ export function sparkle(x: number, y: number) {
     d.style.setProperty('--dx', `${(Math.random() - 0.5) * 34}px`);
     d.style.setProperty('--dy', `${-10 - Math.random() * 26}px`);
     d.style.setProperty('--c', gold ? '#f3d27a' : '#7fe9ef');
-    sparkleLayer.appendChild(d);
+    host.appendChild(d);
     setTimeout(() => d.remove(), 700);
   }
+}
+
+/** 마우스가 지나간 자리에 별가루가 흩날리고, 누른 자리엔 작은 빛의 고리가 퍼진다. */
+export function initCursorDust() {
+  let lx = -999;
+  let ly = -999;
+  let live = 0;
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (settings.reduceMotion || e.pointerType !== 'mouse') return;
+      const dx = e.clientX - lx;
+      const dy = e.clientY - ly;
+      if (dx * dx + dy * dy < 22 * 22 || live > 24) return;
+      lx = e.clientX;
+      ly = e.clientY;
+      const d = document.createElement('i');
+      d.className = 'dust';
+      d.style.left = `${e.clientX + (Math.random() - 0.5) * 6}px`;
+      d.style.top = `${e.clientY + (Math.random() - 0.5) * 6}px`;
+      d.style.setProperty('--dx', `${(Math.random() - 0.5) * 16}px`);
+      d.style.setProperty('--c', Math.random() < 0.7 ? '#f3d27a' : '#b9a2ff');
+      layer().appendChild(d);
+      live++;
+      setTimeout(() => {
+        d.remove();
+        live--;
+      }, 900);
+    },
+    { passive: true },
+  );
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (settings.reduceMotion) return;
+      const r = document.createElement('i');
+      r.className = 'tap-ring';
+      r.style.left = `${e.clientX}px`;
+      r.style.top = `${e.clientY}px`;
+      layer().appendChild(r);
+      setTimeout(() => r.remove(), 600);
+    },
+    { passive: true },
+  );
 }

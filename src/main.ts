@@ -1,5 +1,5 @@
 import './style.css';
-import { startSky } from './stars';
+import { startSky, initCursorDust } from './stars';
 import './grader/instance';
 import { showTitle } from './screens/title';
 import { applyDocumentSettings } from './settings';
@@ -17,6 +17,7 @@ window.visualViewport?.addEventListener('resize', syncHeight);
 
 applyDocumentSettings();
 unlockAudioOnGesture();
+initCursorDust();
 // 모든 버튼에 가벼운 클릭음
 document.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button');

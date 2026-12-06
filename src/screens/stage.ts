@@ -629,6 +629,13 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       }
       log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점\n  ${[`기본 100`, bonus ? `남은 시간 +${bonus}` : '', HINT_PENALTY[hintLevel] ? `귀띔 -${HINT_PENALTY[hintLevel]}` : '', mult > 1 ? `콤보 ×${mult}` : ''].filter(Boolean).join(' · ')}\n${who.icon} ${requesterThanks(p.id)}`, 'good');
       workEl.classList.add('cast-success');
+      // 성공한 주문이 위에서 아래로 한 줄씩 금빛으로 새겨진다
+      // (편집기 줄은 CodeMirror가 class를 다시 쓰므로 바깥 그릇에 표시한다)
+      workEl.querySelector('.editor-host')?.classList.add('engrave');
+      workEl.querySelectorAll<HTMLElement>('input.blank, .predict-input').forEach((ln, i) => {
+        ln.style.setProperty('--i', String(Math.min(i, 14)));
+        ln.classList.add('engrave');
+      });
       manaPulse(1);
       popScore(gained, mult);
       lightFlow();

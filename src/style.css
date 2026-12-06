@@ -1894,3 +1894,27 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 .reduce-motion .candle-streak .flame { animation: none; }
 .ach-toast.candle-toast { border-color: rgba(255, 190, 90, .6); box-shadow: 0 8px 30px rgba(0, 0, 0, .35), 0 0 22px rgba(255, 170, 70, .3); }
 .ach-toast.candle-toast small { color: #ffc879; }
+
+/* 주문 성공: 줄마다 금빛이 차례로 새겨진다 */
+.editor-host.engrave .cm-line, input.blank.engrave, .predict-input.engrave { animation: engrave 0.8s ease-out both; animation-delay: calc(var(--i, 0) * 55ms); }
+@keyframes engrave {
+  0% { text-shadow: none; background-color: transparent; }
+  35% { text-shadow: 0 0 10px rgba(255, 220, 140, 0.95), 0 0 2px #fff3c4; background-color: rgba(232, 196, 106, 0.1); }
+  100% { text-shadow: none; background-color: transparent; }
+}
+.reduce-motion .engrave, .reduce-motion .engrave .cm-line { animation: none; }
+.editor-host.engrave .cm-line:nth-child(1) { --i: 0; }
+.editor-host.engrave .cm-line:nth-child(2) { --i: 1; }
+.editor-host.engrave .cm-line:nth-child(3) { --i: 2; }
+.editor-host.engrave .cm-line:nth-child(4) { --i: 3; }
+.editor-host.engrave .cm-line:nth-child(5) { --i: 4; }
+.editor-host.engrave .cm-line:nth-child(6) { --i: 5; }
+.editor-host.engrave .cm-line:nth-child(7) { --i: 6; }
+.editor-host.engrave .cm-line:nth-child(8) { --i: 7; }
+.editor-host.engrave .cm-line:nth-child(9) { --i: 8; }
+.editor-host.engrave .cm-line:nth-child(10) { --i: 9; }
+.editor-host.engrave .cm-line:nth-child(11) { --i: 10; }
+.editor-host.engrave .cm-line:nth-child(12) { --i: 11; }
+.editor-host.engrave .cm-line:nth-child(13) { --i: 12; }
+.editor-host.engrave .cm-line:nth-child(14) { --i: 13; }
+.editor-host.engrave .cm-line:nth-child(15) { --i: 14; }

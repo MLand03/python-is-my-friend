@@ -2,7 +2,7 @@ import type { Chapter, Stage } from '../content';
 import { TYPE_LABEL, nextStageOf, chapters, buildRush } from '../content';
 import { md, escapeHtml } from '../md';
 import { recordStage, progress, saveProgress } from '../progress';
-import { burst } from '../stars';
+import { burst, gloom, sparkle } from '../stars';
 import { mount, $ } from './ui';
 import { magicCircle } from '../fx/magicCircle';
 import { showMap } from './map';
@@ -52,7 +52,7 @@ export function showResult(o: StageOutcome) {
     .join('');
 
   const el = mount(`
-    <div class="result-screen">
+    <div class="result-screen ${o.cleared ? 'won' : 'lost'} ${o.stars === 3 ? 'perfect' : ''}">
       <div class="panel result-panel">
         <div class="floor">${o.stage.id} · ${TYPE_LABEL[o.stage.type]}</div>
         <h2>${o.cleared ? '의뢰 완수' : '그림자에 잠식당했어요'}</h2>
@@ -60,7 +60,9 @@ export function showResult(o: StageOutcome) {
         ${floorDone ? `<div class="floor-clear">🏛 ${escapeHtml(o.chapter.floorName.split(':')[0])} 정복!</div>` : ''}
         ${!o.cleared ? '<p class="tiny">해설 카드를 읽고 다시 도전해 보세요. 연습 모드에서는 타이머 없이 풀 수 있어요.</p>' : ''}
         <div class="result-emblem">
+          ${o.stars === 3 ? '<div class="result-rays" aria-hidden="true"></div>' : ''}
           <div class="result-circle ${o.cleared ? '' : 'dim'}">${magicCircle()}</div>
+          ${o.stars === 3 ? '<div class="perfect-seal" aria-hidden="true">완벽</div>' : ''}
           <div class="big-stars">${[0, 1, 2].map((i) => `<span class="${i < o.stars ? 'on' : ''}" style="animation-delay:${0.3 + i * 0.35}s">★</span>`).join('')}</div>
         </div>
         <div class="result-stats">
@@ -95,15 +97,36 @@ export function showResult(o: StageOutcome) {
   const tick = (t: number) => {
     const k = Math.min(1, (t - t0) / dur);
     scoreEl.textContent = String(Math.round(o.score * (1 - Math.pow(1 - k, 3))));
+    if (k < 1 && o.score > 0) sfx.count(k);
     if (k < 1 && scoreEl.isConnected) requestAnimationFrame(tick);
+    else if (scoreEl.isConnected && o.score > 0) scoreEl.classList.add('landed');
   };
   requestAnimationFrame(tick);
 
   if (o.cleared) {
     sfx.clear();
-    for (let i = 0; i < o.stars; i++) setTimeout(() => sfx.star(i), 500 + i * 350);
-    const r = $(el, '.big-stars').getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 140);
+    const starEls = el.querySelectorAll<HTMLElement>('.big-stars span');
+    // 별이 하나씩 내려앉을 때마다 그 자리에서 빛이 터진다
+    for (let i = 0; i < o.stars; i++)
+      setTimeout(() => {
+        if (!el.isConnected) return;
+        sfx.star(i);
+        const r = starEls[i].getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        burst(cx, cy, 40 + i * 30);
+        for (let k = 0; k < 4; k++) sparkle(cx + (Math.random() - 0.5) * 30, cy + (Math.random() - 0.5) * 30);
+        el.querySelector('.result-emblem')?.classList.remove('thud');
+        void (el.querySelector('.result-emblem') as HTMLElement | null)?.offsetWidth;
+        el.querySelector('.result-emblem')?.classList.add('thud');
+      }, 500 + i * 350);
+    if (o.stars === 3)
+      setTimeout(() => {
+        if (el.isConnected) sfx.stamp();
+      }, 500 + 3 * 350 + 250);
+  } else {
+    const r = $(el, '.result-emblem').getBoundingClientRect();
+    gloom(r.left + r.width / 2, r.top + r.height / 2, 120);
   }
 }
 

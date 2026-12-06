@@ -1325,3 +1325,18 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @media (max-width: 760px) { .combo-break { position: fixed; top: 14%; right: 4%; } .combo-break b { font-size: 48px; } }
 .reduce-motion .combo-break b, .reduce-motion .combo-break span { animation: fade-out 1.2s ease-in forwards; }
 .reduce-motion .combo-break i { display: none; }
+
+/* ---------- 떠도는 룬 ---------- */
+.rune-drift { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.rune-drift span {
+  position: absolute; font-family: 'D2Coding', 'JetBrains Mono', Consolas, monospace; font-size: var(--size, 14px);
+  color: rgba(232, 196, 106, 0.8); text-shadow: 0 0 10px rgba(232, 196, 106, 0.7);
+  opacity: 0; animation: rune-rise 7s ease-in-out forwards; white-space: nowrap;
+}
+.rune-drift span.teal { color: rgba(92, 225, 230, 0.8); text-shadow: 0 0 10px rgba(92, 225, 230, 0.7); }
+@keyframes rune-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.9); filter: blur(3px); }
+  25% { opacity: 0.42; filter: blur(0); }
+  70% { opacity: 0.3; }
+  100% { opacity: 0; transform: translate(var(--drift, 0), -140px) scale(1.05); filter: blur(2px); }
+}

@@ -14,6 +14,7 @@ import { currentTitle, unlocked, ACHIEVEMENTS } from '../achievements';
 import { hasSeen, markSeen } from './guide';
 import { FLOOR_LORE } from '../lore';
 import { settings } from '../settings';
+import { driftRunes } from '../fx/runeDrift';
 
 // 별자리 모양: 챕터마다 다른 모양을 돌려 쓴다 (화면 비율 %). 스테이지가 5개보다 많으면 자동 배치.
 const LAYOUTS_WIDE = [
@@ -204,6 +205,7 @@ export function showMap(chapterIndex?: number) {
   }
 
   parallax(el);
+  driftRunes(el.querySelector<HTMLElement>('.map-screen') ?? el);
   mapKeys(el, chapter, prevOpen, nextOpen);
   starPeek(el, chapter);
 

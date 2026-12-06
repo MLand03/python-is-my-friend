@@ -11,6 +11,8 @@ import { openSettings } from './settings';
 import { showNotes } from './notes';
 import { showTrophies } from './trophies';
 import { currentTitle, unlocked, ACHIEVEMENTS } from '../achievements';
+import { hasSeen, markSeen } from './guide';
+import { FLOOR_LORE } from '../lore';
 
 // 별자리 모양: 챕터마다 다른 모양을 돌려 쓴다 (화면 비율 %). 스테이지가 5개보다 많으면 자동 배치.
 const LAYOUTS_WIDE = [
@@ -188,6 +190,14 @@ export function showMap(chapterIndex?: number) {
   });
   $(el, '#prev').addEventListener('click', () => showMap(current - 1));
   $(el, '#next').addEventListener('click', () => showMap(current + 1));
+  // 층 표지: 처음 들어선 층이나 다른 층으로 건너왔을 때 층 이름과 한 줄 이야기를 띄운다
+  const floorKey = `floor:${chapter.chapter}`;
+  const firstVisit = !hasSeen(floorKey);
+  if (firstVisit || moved) {
+    if (firstVisit) markSeen(floorKey);
+    floorCard(el, chapter, firstVisit);
+  }
+
   // 새로 깨어난 별: 선이 이어지고 별이 불붙듯 켜진다
   if (freshNodes.length) {
     const svgLines = el.querySelectorAll<SVGLineElement>('.constellation line');
@@ -215,4 +225,25 @@ export function showMap(chapterIndex?: number) {
       bar.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
     });
   }
+}
+
+function floorCard(host: HTMLElement, chapter: Chapter, withLore: boolean) {
+  const [head, name] = chapter.floorName.includes(':') ? chapter.floorName.split(':').map((x) => x.trim()) : ['', chapter.floorName];
+  const lore = withLore ? FLOOR_LORE[chapter.chapter] : '';
+  const card = document.createElement('div');
+  card.className = `floor-card ${withLore ? 'long' : ''}`;
+  card.innerHTML = `
+    <div class="fc-inner">
+      <small>${head || `제 ${chapter.chapter}장`} · ${chapter.title}</small>
+      <h3>${name}</h3>
+      <span class="fc-line" aria-hidden="true"></span>
+      ${lore ? `<p>${lore}</p>` : ''}
+    </div>`;
+  host.appendChild(card);
+  const close = () => {
+    card.classList.add('out');
+    setTimeout(() => card.remove(), 500);
+  };
+  card.addEventListener('click', close);
+  setTimeout(close, withLore ? 3200 : 1500);
 }

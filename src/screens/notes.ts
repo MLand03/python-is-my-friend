@@ -26,8 +26,9 @@ export function showNotes(toast?: string) {
         <h3>${g.ch.chapter}층 · ${g.ch.title} <small>${g.items.length}개</small></h3>
         ${g.items
           .map(
-            (r) => `
-          <article class="note-card panel">
+            (r, k) => `
+          <article class="note-card panel" style="--i:${k}">
+            <span class="shade" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             <header>
               <span class="badge">${r.problem.id}</span>
               <span class="note-type">${TYPE_LABEL[r.stage.type]}</span>

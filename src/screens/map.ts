@@ -1,32 +1,50 @@
-import { chapters, TYPE_LABEL } from '../content';
-import { progress, saveProgress } from '../progress';
+import { chapters, TYPE_LABEL, type Chapter } from '../content';
+import { progress, saveProgress, chapterStars, isChapterUnlocked, isStageUnlocked, defaultChapterIndex } from '../progress';
 import { mount, $, starText } from './ui';
 import { showTitle } from './title';
 import { startStage } from './stage';
 import { magicCircle } from '../fx/magicCircle';
 
-// 별자리 위 스테이지 위치 (화면 비율 %)
-const POINTS_WIDE = [
-  [12, 70],
-  [30, 38],
-  [50, 62],
-  [70, 30],
-  [88, 55],
+// 별자리 모양: 챕터마다 다른 모양을 돌려 쓴다 (화면 비율 %). 스테이지가 5개보다 많으면 자동 배치.
+const LAYOUTS_WIDE = [
+  [[12, 70], [30, 38], [50, 62], [70, 30], [88, 55]],
+  [[10, 40], [28, 72], [50, 45], [70, 75], [88, 38]],
+  [[14, 60], [32, 28], [52, 50], [68, 22], [86, 62]],
+  [[10, 30], [30, 55], [48, 25], [68, 60], [88, 32]],
 ];
 // 세로 화면: 탑을 아래에서 위로 오르는 지그재그
-const POINTS_TALL = [
-  [28, 82],
-  [72, 65],
-  [28, 48],
-  [72, 31],
-  [40, 12],
+const LAYOUTS_TALL = [
+  [[28, 82], [72, 65], [28, 48], [72, 31], [40, 12]],
+  [[70, 84], [30, 68], [66, 50], [32, 32], [60, 12]],
+  [[50, 86], [24, 66], [70, 48], [28, 30], [62, 12]],
+  [[30, 86], [64, 70], [40, 52], [72, 32], [34, 14]],
 ];
 const isTall = () => window.innerWidth < 760 || window.innerHeight > window.innerWidth;
-let resizeHooked = false;
 
-export function showMap() {
-  const POINTS = isTall() ? POINTS_TALL : POINTS_WIDE;
+function pointsFor(ch: Chapter, tall: boolean): number[][] {
+  const pool = tall ? LAYOUTS_TALL : LAYOUTS_WIDE;
+  const n = ch.stages.length;
+  const base = pool[ch.chapter % pool.length];
+  if (n <= base.length) return base.slice(0, n);
+  // 스테이지가 많은 챕터(보스 등): 지그재그로 고르게 배치
+  return Array.from({ length: n }, (_, i) => {
+    const t = n === 1 ? 0.5 : i / (n - 1);
+    return tall ? [i % 2 ? 72 : 28, 86 - t * 74] : [10 + t * 80, i % 2 ? 32 : 66];
+  });
+}
+
+let resizeHooked = false;
+let current = -1;
+
+export function showMap(chapterIndex?: number) {
+  if (chapterIndex !== undefined) current = chapterIndex;
+  if (current < 0 || current >= chapters.length || !isChapterUnlocked(current)) current = defaultChapterIndex();
+  const chapter = chapters[current];
+  progress.lastChapter = chapter.chapter;
+  saveProgress();
+
   const tallNow = isTall();
+  const POINTS = pointsFor(chapter, tallNow);
   if (!resizeHooked) {
     resizeHooked = true;
     window.addEventListener('resize', () => {
@@ -34,9 +52,7 @@ export function showMap() {
       if (m && m.dataset.tall !== String(isTall())) showMap();
     });
   }
-  const chapter = chapters[0];
   const stages = chapter.stages;
-  const unlocked = (i: number) => i === 0 || (progress.stars[stages[i - 1].id] ?? 0) > 0;
 
   const lines = stages
     .slice(1)
@@ -52,9 +68,10 @@ export function showMap() {
     .map((s, i) => {
       const [x, y] = POINTS[i];
       const stars = progress.stars[s.id] ?? 0;
-      const state = !unlocked(i) ? 'locked' : stars > 0 ? 'cleared' : 'open';
+      const state = !isStageUnlocked(chapter, i) ? 'locked' : stars > 0 ? 'cleared' : 'open';
       return `
-        <button class="star-node ${state}" style="left:${x}%;top:${y}%" data-i="${i}" ${state === 'locked' ? 'disabled' : ''}>
+        <button class="star-node ${state}" style="left:${x}%;top:${y}%" data-i="${i}" ${state === 'locked' ? 'disabled' : ''}
+          aria-label="${s.id} ${TYPE_LABEL[s.type]}, ${state === 'locked' ? '잠김' : `별 ${stars}개`}">
           <span class="core">
             <svg viewBox="-20 -20 40 40" aria-hidden="true">
               <circle r="15" class="halo" />
@@ -64,10 +81,31 @@ export function showMap() {
             ${state === 'open' ? '<span class="orbit"><i></i><i></i><i></i></span>' : ''}
           </span>
           <span class="label"><b>${s.id}</b> ${TYPE_LABEL[s.type]}</span>
-          <span class="rating">${starText(stars)}</span>
+          <span class="rating" aria-hidden="true">${starText(stars)}</span>
         </button>`;
     })
     .join('');
+
+  // 탑의 층 선택 막대
+  const floors = chapters
+    .map((c, i) => {
+      const open = isChapterUnlocked(i);
+      const got = chapterStars(c);
+      const max = c.stages.length * 3;
+      const done = c.stages.every((s) => (progress.stars[s.id] ?? 0) > 0);
+      return `<button class="floor-btn ${i === current ? 'active' : ''} ${done ? 'done' : ''}" data-c="${i}" ${open ? '' : 'disabled'}
+        title="${open ? c.title : '앞 층을 끝까지 밝히면 열려요'}">
+        <span class="fl-no">${c.chapter}층</span>
+        <span class="fl-name">${open ? c.title : '봉인됨'}</span>
+        <span class="fl-stars">${open ? `★ ${got}/${max}` : '🔒'}</span>
+      </button>`;
+    })
+    .join('');
+
+  const total = chapters.reduce((s, c) => s + chapterStars(c), 0);
+  const totalMax = chapters.reduce((s, c) => s + c.stages.length * 3, 0);
+  const prevOpen = current > 0 && isChapterUnlocked(current - 1);
+  const nextOpen = current + 1 < chapters.length && isChapterUnlocked(current + 1);
 
   const el = mount(`
     <div class="map-screen" data-tall="${tallNow}">
@@ -77,15 +115,19 @@ export function showMap() {
           <div class="floor">제 ${chapter.chapter}장 · ${chapter.title}</div>
           <h2>${chapter.floorName}</h2>
         </div>
+        <div class="total-stars" title="모은 별">★ ${total} <small>/ ${totalMax}</small></div>
         <label class="toggle">
           <input type="checkbox" id="practice" ${progress.practice ? 'checked' : ''} />
           <span>연습 모드 <small>(타이머 없음, 별 최대 1개)</small></span>
         </label>
       </header>
+      <nav class="floor-bar" aria-label="탑의 층">${floors}</nav>
       <div class="map-circle">${magicCircle()}</div>
       <div class="constellation">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>
         ${nodes}
+        <button class="floor-arrow prev" id="prev" ${prevOpen ? '' : 'disabled'} aria-label="아래 층">‹</button>
+        <button class="floor-arrow next" id="next" ${nextOpen ? '' : 'disabled'} aria-label="위 층">›</button>
       </div>
       <p class="map-hint">밝게 빛나는 별을 눌러 의뢰를 시작하세요. 별을 하나 이상 얻으면 다음 별이 깨어납니다.</p>
     </div>`);
@@ -98,4 +140,10 @@ export function showMap() {
   el.querySelectorAll<HTMLButtonElement>('.star-node').forEach((btn) =>
     btn.addEventListener('click', () => startStage(chapter, stages[Number(btn.dataset.i)])),
   );
+  el.querySelectorAll<HTMLButtonElement>('.floor-btn').forEach((btn) =>
+    btn.addEventListener('click', () => showMap(Number(btn.dataset.c))),
+  );
+  $(el, '#prev').addEventListener('click', () => showMap(current - 1));
+  $(el, '#next').addEventListener('click', () => showMap(current + 1));
+  el.querySelector('.floor-btn.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }

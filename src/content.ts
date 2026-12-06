@@ -1,5 +1,3 @@
-import chapter01 from '../content/problems/chapter01.json';
-
 export type StageType = 'blank' | 'predict' | 'block' | 'full' | 'debug';
 
 export interface TestCase {
@@ -36,7 +34,22 @@ export interface Chapter {
   stages: Stage[];
 }
 
-export const chapters: Chapter[] = [chapter01 as Chapter];
+// content/problems/chapterNN.json 파일을 모두 불러와 챕터 번호 순으로 정렬한다.
+// 새 챕터는 JSON 파일만 추가하면 자동으로 탑의 새 층이 된다.
+const files = import.meta.glob<Chapter>('../content/problems/chapter*.json', { eager: true, import: 'default' });
+export const chapters: Chapter[] = Object.values(files).sort((a, b) => a.chapter - b.chapter);
+
+/** 스테이지가 속한 챕터와 다음 스테이지(챕터 끝이면 다음 챕터의 첫 스테이지)를 찾는다. */
+export function nextStageOf(stage: Stage): { chapter: Chapter; stage: Stage } | undefined {
+  for (let c = 0; c < chapters.length; c++) {
+    const i = chapters[c].stages.indexOf(stage);
+    if (i < 0) continue;
+    if (i + 1 < chapters[c].stages.length) return { chapter: chapters[c], stage: chapters[c].stages[i + 1] };
+    if (c + 1 < chapters.length) return { chapter: chapters[c + 1], stage: chapters[c + 1].stages[0] };
+    return undefined;
+  }
+  return undefined;
+}
 
 export const TYPE_LABEL: Record<StageType, string> = {
   blank: '빈칸 채우기',

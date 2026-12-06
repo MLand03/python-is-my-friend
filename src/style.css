@@ -461,3 +461,52 @@ html, body { height: 100%; height: 100dvh; height: var(--app-h, 100dvh); }
   /* 휴대폰 가로 화면 */
   .editor-host { height: 60vh; }
 }
+
+/* =====================================================================
+   탑의 층 (여러 챕터)
+   ===================================================================== */
+.total-stars { margin-left: auto; color: var(--gold); font-family: var(--font-title); font-size: 20px; text-shadow: 0 0 10px rgba(232, 196, 106, 0.6); white-space: nowrap; }
+.total-stars small { color: var(--muted); font-size: 13px; }
+.map-header .toggle { margin-left: 0; }
+.floor-bar { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; position: relative; z-index: 2; }
+.floor-btn {
+  flex: 0 0 auto; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+  font: inherit; color: var(--muted); text-align: left; cursor: pointer;
+  padding: 6px 14px; border-radius: 4px 14px 4px 14px;
+  background: linear-gradient(180deg, rgba(45, 34, 92, 0.55), rgba(20, 16, 48, 0.5));
+  border: 1px solid rgba(155, 123, 255, 0.22); transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+.floor-btn .fl-no { grid-row: 1 / 3; font-family: var(--font-title); font-size: 18px; color: var(--gold); }
+.floor-btn .fl-name { font-size: 13px; color: var(--text); }
+.floor-btn .fl-stars { font-size: 11px; color: var(--gold); opacity: 0.8; }
+.floor-btn.done { border-color: rgba(232, 196, 106, 0.45); }
+.floor-btn.active { border-color: var(--teal); box-shadow: 0 0 16px rgba(92, 225, 230, 0.3), inset 0 0 12px rgba(92, 225, 230, 0.12); }
+.floor-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--gold); }
+.floor-btn:disabled { cursor: default; opacity: 0.4; }
+.floor-btn:disabled .fl-no { color: var(--muted); }
+.floor-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+  width: 44px; height: 44px; border-radius: 50%; font-size: 28px; line-height: 1; cursor: pointer;
+  color: var(--gold); background: rgba(11, 10, 31, 0.55); border: 1px solid rgba(232, 196, 106, 0.35);
+  display: flex; align-items: center; justify-content: center; padding-bottom: 4px;
+}
+.floor-arrow.prev { left: -36px; }
+.floor-arrow.next { right: -36px; }
+.floor-arrow:disabled { opacity: 0; pointer-events: none; }
+.floor-arrow:hover:not(:disabled) { box-shadow: 0 0 16px rgba(232, 196, 106, 0.4); }
+
+@media (max-width: 760px) {
+  .total-stars { font-size: 16px; }
+  .floor-bar { margin-top: 10px; }
+  .floor-btn { padding: 5px 10px; }
+  .floor-btn .fl-no { font-size: 15px; }
+  .floor-arrow { width: 36px; height: 36px; font-size: 22px; top: auto; bottom: 0; transform: none; }
+  .floor-arrow.prev { left: 0; }
+  .floor-arrow.next { right: 0; }
+}
+@media (max-width: 760px) {
+  .map-header .total-stars { order: 3; margin-left: 0; flex: 0 0 auto; }
+  .map-header .toggle { order: 4; width: auto; flex: 1; justify-content: flex-end; }
+  .map-header > div:not(.total-stars) { flex: 1 1 calc(100% - 150px); }
+  .constellation { margin-bottom: 28px; }
+}

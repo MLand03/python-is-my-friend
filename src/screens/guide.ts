@@ -4,6 +4,7 @@ import { TYPE_LABEL } from '../content';
 import { progress, saveProgress } from '../progress';
 import { magicCircle } from '../fx/magicCircle';
 import { closeModal } from './ui';
+import { REQUESTERS } from '../lore';
 
 export function hasSeen(key: string): boolean {
   return (progress.seen ?? []).includes(key);
@@ -42,6 +43,11 @@ const INTRO: Slide[] = [
     art: `<div class="g-crystals">${CRYSTAL_ART}${CRYSTAL_ART}<span class="empty">${CRYSTAL_ART}</span></div>`,
     title: '그림자 결정을 조심하세요',
     body: '틀리면 결정 1개, 시간이 다 되면 2개가 쌓여요. <b>6개가 차면 실패</b>. 막히면 <b>힌트</b>를 보세요(점수는 조금 깎여요). 틀린 의뢰는 <b>오답 노트</b>에 모여요.',
+  },
+  {
+    art: `<div class="g-friends">${REQUESTERS.map((r, i) => `<span style="--i:${i}">${r.icon}</span>`).join('')}</div>`,
+    title: '서고의 친구들',
+    body: '의뢰는 부엉이 사서 오르, 꼬마 용 키키 같은 <b>서고의 친구들</b>이 맡겨요. 많이 도울수록 친해지고, <b>업적 전시실</b>에서 친밀도를 볼 수 있어요. 가끔 하늘을 가르는 <b>별똥별</b>도 놓치지 마세요.',
   },
   {
     art: `<div class="g-stars">★★★</div>`,

@@ -1572,3 +1572,9 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(92, 225, 2
 .note-who small { font-size: 11px; color: var(--muted); }
 @media (max-width: 560px) { .note-who small { display: none; } }
 .note-card header .note-who + .btn { margin-left: 0; }
+
+/* 안내: 서고의 친구들 슬라이드 */
+.g-friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 240px; margin: 0 auto; }
+.g-friends span { width: 44px; height: 44px; display: grid; place-items: center; font-size: 24px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 196, 106, .22), rgba(124, 92, 230, .12)); border: 1px solid rgba(232, 196, 106, .35);
+  animation: helped-in .5s cubic-bezier(.3, 1.6, .5, 1) both, helped-bob 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * 80ms), calc(var(--i) * -0.3s); }

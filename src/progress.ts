@@ -18,6 +18,8 @@ export interface Progress {
   stats?: import('./achievements').Stats;
   /** 별똥별 러시 최고 점수 */
   rushBest?: number;
+  /** 오늘(로컬 날짜) 새로 모은 별 */
+  today?: { date: string; stars: number };
 }
 
 function load(): Progress {
@@ -37,6 +39,11 @@ export function saveProgress() {
 }
 
 export function recordStage(stageId: string, stars: number, score: number, wrongIds: string[]) {
+  const gain = Math.max(0, stars - (progress.stars[stageId] ?? 0));
+  if (gain) {
+    const d = todayKey();
+    progress.today = progress.today?.date === d ? { date: d, stars: progress.today.stars + gain } : { date: d, stars: gain };
+  }
   progress.stars[stageId] = Math.max(progress.stars[stageId] ?? 0, stars);
   progress.best[stageId] = Math.max(progress.best[stageId] ?? 0, score);
   progress.wrong = Array.from(new Set([...progress.wrong, ...wrongIds]));
@@ -70,4 +77,13 @@ export function defaultChapterIndex(): number {
   }
   const i = chapters.findIndex((c, ci) => isChapterUnlocked(ci) && c.stages.some((s) => !(progress.stars[s.id] > 0)));
   return i >= 0 ? i : 0;
+}
+
+function todayKey(at = new Date()) {
+  return `${at.getFullYear()}-${at.getMonth() + 1}-${at.getDate()}`;
+}
+
+/** 오늘 새로 모은 별 수 (날짜가 바뀌었으면 0) */
+export function starsToday(): number {
+  return progress.today?.date === todayKey() ? progress.today.stars : 0;
 }

@@ -952,6 +952,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       node.classList.add('unfurl');
     }
     sfx.unfurl();
+    const cur = stage.problems[idx];
+    if (cur) sfx.voice(requesterFor(cur.id).icon);
   }
 
   function nextProblem() {

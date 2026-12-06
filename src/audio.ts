@@ -282,6 +282,45 @@ export const sfx = {
     tone({ freq: hz(PENTA[step % PENTA.length], 1046.5), dur: 0.18, gain: 0.03, type: 'sine', attack: 0.01 });
     tone({ freq: hz(PENTA[(step + 2) % PENTA.length], 1046.5), dur: 0.22, gain: 0.022, type: 'sine', delay: 0.06 });
   },
+  /** 의뢰인마다 다른 작은 목소리 (의뢰가 펼쳐질 때) */
+  voice(icon: string) {
+    const d = 0.28;
+    switch (icon) {
+      case '🦉':
+        tone({ freq: 392, slideTo: 370, dur: 0.22, gain: 0.05, delay: d, attack: 0.04 });
+        tone({ freq: 370, slideTo: 330, dur: 0.38, gain: 0.05, delay: d + 0.32, attack: 0.05 });
+        break;
+      case '🧙':
+        tone({ freq: 131, slideTo: 147, dur: 0.55, gain: 0.05, type: 'triangle', delay: d, attack: 0.1 });
+        tone({ freq: 196, slideTo: 220, dur: 0.5, gain: 0.02, type: 'sine', delay: d + 0.02, attack: 0.1 });
+        break;
+      case '🐈‍⬛':
+        tone({ freq: 520, slideTo: 860, dur: 0.16, gain: 0.035, type: 'triangle', delay: d, attack: 0.03 });
+        tone({ freq: 860, slideTo: 470, dur: 0.32, gain: 0.035, type: 'triangle', delay: d + 0.15 });
+        break;
+      case '📚':
+        noise(0.12, 0.05, 4200, d);
+        noise(0.1, 0.04, 5200, d + 0.12);
+        tone({ freq: 660, slideTo: 990, dur: 0.12, gain: 0.025, type: 'sine', delay: d + 0.26 });
+        break;
+      case '🌙':
+        [0, 4, 7].forEach((st, i) => bell(hz(st + 12), d + i * 0.09, 0.025));
+        break;
+      case '🕯️':
+        noise(0.4, 0.035, 900, d);
+        tone({ freq: 880, dur: 0.3, gain: 0.02, type: 'sine', delay: d + 0.15 });
+        break;
+      case '🐉':
+        noise(0.28, 0.06, 1600, d);
+        tone({ freq: 240, slideTo: 120, dur: 0.25, gain: 0.03, type: 'square', delay: d + 0.02 });
+        break;
+      case '🔭':
+        noise(0.03, 0.06, 6000, d);
+        noise(0.03, 0.05, 6000, d + 0.09);
+        bell(hz(19, 1046.5) / 2, d + 0.2, 0.03);
+        break;
+    }
+  },
   /** 주문서가 펼쳐지는 소리: 종이 스치는 소리 + 작은 종 */
   unfurl() {
     noise(0.28, 0.05, 3200);

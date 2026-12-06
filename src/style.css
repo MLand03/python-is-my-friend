@@ -1662,3 +1662,12 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(92, 225, 2
 .scroll.fail .rail-who { opacity: .5; filter: grayscale(1); }
 @media (max-width: 640px) { .scroll .rail-who { font-size: 11px; top: 4px; right: 5px; } }
 .scroll > span { padding-right: 16px; } @media (max-width: 640px) { .scroll > span { padding-right: 12px; } }
+
+/* 달을 누르면 */
+.sky-moon { cursor: pointer; }
+.sky-moon.glow svg { filter: drop-shadow(0 0 22px rgba(255, 236, 180, .9)) drop-shadow(0 0 60px rgba(255, 236, 180, .45)); transition: filter .3s; }
+.moon-say {
+  position: absolute; top: 100%; right: 0; margin-top: 8px; white-space: nowrap; font-size: 12px; color: #fff3cf;
+  padding: 5px 10px; border-radius: 10px; background: rgba(20, 16, 50, .85); border: 1px solid rgba(232, 212, 154, .4);
+  animation: rq-say-in .35s cubic-bezier(.3, 1.5, .5, 1) both, rq-say-out .45s ease-in 2.1s forwards;
+}

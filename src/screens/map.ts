@@ -1,7 +1,7 @@
 import { setSkyHue, hueForChapter, warp, burst, sparkle } from '../stars';
 import { sfx, setBgmFloor } from '../audio';
 import { startRush } from './result';
-import { chapters, TYPE_LABEL, type Chapter } from '../content';
+import { chapters, TYPE_LABEL, TYPE_GUIDE, type Chapter } from '../content';
 import { progress, saveProgress, chapterStars, isChapterUnlocked, isStageUnlocked, defaultChapterIndex } from '../progress';
 import { mount, $, starText } from './ui';
 import { showTitle } from './title';
@@ -200,6 +200,7 @@ export function showMap(chapterIndex?: number) {
   }
 
   parallax(el);
+  starPeek(el, chapter);
 
   // 새로 깨어난 별: 선이 이어지고 별이 불붙듯 켜진다
   if (freshNodes.length) {
@@ -288,4 +289,56 @@ function parallax(el: HTMLElement) {
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+}
+
+// ---------- 별 미리보기: 마우스를 올리거나 키보드로 고르면 의뢰 정보를 작은 카드로 보여 준다 ----------
+function starPeek(el: HTMLElement, chapter: Chapter) {
+  const field = el.querySelector<HTMLElement>('.constellation');
+  if (!field) return;
+  const peek = document.createElement('div');
+  peek.className = 'star-peek';
+  peek.setAttribute('aria-hidden', 'true');
+  field.appendChild(peek);
+  let shown = -1;
+  const show = (node: HTMLElement) => {
+    const i = Number(node.dataset.i);
+    if (i === shown) return;
+    shown = i;
+    const s = chapter.stages[i];
+    const stars = progress.stars[s.id] ?? 0;
+    const best = progress.best[s.id];
+    const locked = node.classList.contains('locked');
+    peek.innerHTML = `
+      <div class="pk-head"><b>${s.id}</b> ${TYPE_LABEL[s.type]}</div>
+      <p>${locked ? '앞의 별을 밝히면 깨어나요.' : TYPE_GUIDE[s.type]}</p>
+      <div class="pk-meta"><span>의뢰 ${s.problems.length}개</span><span>⏳ ${s.timeLimitSec}초</span></div>
+      ${locked ? '' : `<div class="pk-best">${best ? `최고 ${best}점` : '아직 도전 전'} <span class="pk-stars">${'★'.repeat(stars)}<i>${'★'.repeat(3 - stars)}</i></span></div>`}`;
+    const f = field.getBoundingClientRect();
+    const r = (node.querySelector('.core') ?? node).getBoundingClientRect();
+    const cx = r.left + r.width / 2 - f.left;
+    const below = r.top - f.top < 170;
+    peek.style.left = `${Math.max(120, Math.min(f.width - 120, cx))}px`;
+    peek.style.top = `${below ? r.bottom - f.top + 66 : r.top - f.top - 12}px`;
+    peek.classList.toggle('below', below);
+    peek.classList.toggle('locked', locked);
+    peek.classList.remove('on');
+    void peek.offsetWidth;
+    peek.classList.add('on');
+  };
+  const hide = () => {
+    shown = -1;
+    peek.classList.remove('on');
+  };
+  field.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const node = (e.target as HTMLElement).closest<HTMLElement>('.star-node');
+    if (node) show(node);
+    else hide();
+  });
+  field.addEventListener('pointerleave', hide);
+  field.addEventListener('focusin', (e) => {
+    const node = (e.target as HTMLElement).closest<HTMLElement>('.star-node');
+    if (node && node.matches(':focus-visible')) show(node);
+  });
+  field.addEventListener('focusout', hide);
 }

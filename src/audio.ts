@@ -249,6 +249,12 @@ export const sfx = {
       tone({ freq: 160, slideTo: 60, dur: 1.1, gain: 0.12, type: 'sawtooth', attack: 0.05 });
     }
   },
+  /** 업적 달성: 반짝이며 올라가는 아르페지오 + 맑은 종 */
+  achieve() {
+    [0, 4, 7, 11, 14, 19].forEach((s, i) => tone({ freq: hz(s, 783.99), dur: 0.35, gain: 0.05, type: 'triangle', delay: i * 0.055 }));
+    bell(hz(24, 523.25), 0.36, 0.1);
+    buzz([15, 40, 15]);
+  },
   /** 위기의 심장박동: 낮은 두 번의 쿵-쿵 */
   heartbeat(hard: boolean) {
     tone({ freq: 62, slideTo: 40, dur: 0.18, gain: hard ? 0.5 : 0.35, type: 'sine', attack: 0.01 });

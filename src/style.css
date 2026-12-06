@@ -1566,3 +1566,9 @@ input.blank:focus { border-bottom-color: #ffe6a0; }
 .star-node:focus-visible .core { border-radius: 50%; outline: 2px solid rgba(232, 196, 106, 0.9); outline-offset: 2px; box-shadow: 0 0 20px rgba(232, 196, 106, 0.55); }
 .cm-content:focus-visible, .cm-editor:focus-visible { outline: none; box-shadow: none; }
 input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(92, 225, 230, 0.7); outline-offset: 1px; }
+
+/* 오답 노트: 아직 기다리는 의뢰인 */
+.note-who { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; margin-right: 8px; font-size: 16px; opacity: .85; filter: saturate(.7); }
+.note-who small { font-size: 11px; color: var(--muted); }
+@media (max-width: 560px) { .note-who small { display: none; } }
+.note-card header .note-who + .btn { margin-left: 0; }

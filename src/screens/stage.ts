@@ -333,7 +333,11 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     // 세로 화면에서는 수정구슬이 화면 밖에 있을 수 있어 결과가 나오면 보이게 스크롤
     if (cls && window.innerWidth < 760) {
       const r = consoleEl.getBoundingClientRect();
-      if (r.top > window.innerHeight - 60 || r.bottom < 0) consoleEl.closest('.orb')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // 첫 두세 줄이 보이지 않으면(구슬 머리만 걸쳐 있어도) 끌어올린다
+      const vh = window.visualViewport?.height ?? window.innerHeight;
+      // 오답 줄 표시(markError)가 편집기 쪽으로 스크롤한 뒤에 움직이도록 한 박자 늦춘다
+      if (r.top > vh - 140 || r.bottom < 0)
+        setTimeout(() => consoleEl.closest('.orb')?.scrollIntoView({ behavior: settings.reduceMotion ? 'auto' : 'smooth', block: 'nearest' }), 80);
     }
   }
 

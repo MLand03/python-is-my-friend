@@ -1132,3 +1132,35 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 #hint-btn.nudge { border-color: rgba(185, 162, 255, 0.8); color: #e6dcff; animation: hint-nudge 2.2s ease-in-out infinite; }
 @keyframes hint-nudge { 50% { box-shadow: 0 0 18px rgba(185, 162, 255, 0.55); transform: translateY(-1px); } }
 .reduce-motion #hint-btn.nudge { animation: none; box-shadow: 0 0 12px rgba(185, 162, 255, 0.5); }
+
+/* ---------- 시전 차오름: 빛줄기가 주문서를 훑고 버튼에 마나가 찬다 ---------- */
+.cast-scan {
+  position: absolute; left: 0; right: 0; top: 0; height: 64px;
+  pointer-events: none; z-index: 3;
+  background: linear-gradient(180deg, transparent, rgba(92, 225, 230, 0.10) 40%, rgba(232, 196, 106, 0.28) 50%, rgba(92, 225, 230, 0.10) 60%, transparent);
+  mix-blend-mode: screen;
+  animation: cast-scan 0.75s cubic-bezier(.45,.05,.55,.95) forwards;
+}
+.cast-scan::after {
+  content: ''; position: absolute; left: 8%; right: 8%; top: 50%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 200, 0.9), transparent);
+  box-shadow: 0 0 10px rgba(232, 196, 106, 0.8);
+}
+.cast-scan.trial { animation-duration: 0.6s; opacity: 0.6; }
+@keyframes cast-scan {
+  from { transform: translateY(-64px); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  to { transform: translateY(var(--scan-h, 420px)); opacity: 0; }
+}
+.btn.charging { position: relative; overflow: hidden; }
+.btn.charging::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: charge-sweep 0.55s ease-in-out infinite;
+}
+.btn-primary.charging { box-shadow: 0 0 22px rgba(232, 196, 106, 0.55), 0 0 4px rgba(255, 255, 255, 0.6) inset; }
+@keyframes charge-sweep { to { transform: translateX(100%); } }
+.reduce-motion .cast-scan, .lite .cast-scan { display: none; }
+.reduce-motion .btn.charging::after { animation: none; opacity: 0.3; transform: none; }

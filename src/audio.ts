@@ -266,6 +266,11 @@ export const sfx = {
     tone({ freq: up ? 220 : 660, slideTo: up ? 660 : 220, dur: 0.7, gain: 0.06, type: 'triangle', attack: 0.15 });
     noise(0.8, 0.07, up ? 2400 : 900);
   },
+  /** 시전: 마나가 빨려 들어가며 차오르는 소리 */
+  charge(full: boolean) {
+    tone({ freq: 196, slideTo: full ? 523.25 : 392, dur: 0.45, gain: full ? 0.05 : 0.035, type: 'triangle', attack: 0.12 });
+    noise(0.4, full ? 0.04 : 0.025, 2600);
+  },
   /** 주문서가 펼쳐지는 소리: 종이 스치는 소리 + 작은 종 */
   unfurl() {
     noise(0.28, 0.05, 3200);

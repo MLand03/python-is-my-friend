@@ -357,13 +357,31 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       .join('\n');
   }
 
+  /** 시전 중: 빛줄기가 주문서를 위에서 아래로 훑고, 시전 버튼에 마나가 차오른다 */
+  function chargeCast(full: boolean) {
+    const btn = workEl.querySelector<HTMLElement>(full ? '[data-act="cast"]' : '[data-act="trial"]');
+    btn?.classList.add('charging');
+    const scan = document.createElement('div');
+    scan.className = full ? 'cast-scan' : 'cast-scan trial';
+    scan.setAttribute('aria-hidden', 'true');
+    scan.style.setProperty('--scan-h', `${workEl.scrollHeight}px`);
+    workEl.appendChild(scan);
+    scan.addEventListener('animationend', () => scan.remove(), { once: true });
+    setTimeout(() => scan.remove(), 1500);
+    sfx.charge(full);
+    if (full) manaPulse(0.5);
+    return () => btn?.classList.remove('charging');
+  }
+
   async function cast() {
     if (busy || ended || !work) return;
     const myToken = token;
     busy = true;
     log('주문 시전 중…');
+    const stopCharge = chargeCast(true);
     const p = stage.problems[idx];
     const rep = await judge(grader, typeOf(p), p, work.answer());
+    stopCharge();
     busy = false;
     if (myToken !== token || ended) return;
     // 예측 선택지: 고른 답이 맞으면 청록빛으로 빛나고, 틀리면 금이 가며 흐려진다
@@ -436,12 +454,14 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     const t = p.tests[0];
     busy = true;
     log('시험 시전 중…');
+    const stopCharge = chargeCast(false);
     const r = await grader.run({
       code: work.answer(),
       stdin: t.stdin ?? '',
       entry: typeOf(p) === 'block' ? p.entry : undefined,
       args: typeOf(p) === 'block' ? t.args : undefined,
     });
+    stopCharge();
     busy = false;
     let text = typeOf(p) === 'block' ? `${p.entry}(${(t.args ?? []).map((a) => JSON.stringify(a)).join(', ')}) 호출\n` : '첫 번째 예제 입력으로 실행\n';
     if (r.stdout) text += `\n${r.stdout}`;

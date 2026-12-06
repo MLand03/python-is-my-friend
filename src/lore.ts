@@ -92,6 +92,8 @@ const MORE_LINES: Record<string, string[]> = {
 /** 의뢰마다 고정된(같은 문제면 늘 같은) 의뢰인의 첫마디 */
 export function requesterLine(id: string): string {
   const who = requesterFor(id);
+  // 새벽(0~5시)엔 밤의 사서 오르가 가장 반긴다
+  if (who.icon === '🦉' && new Date().getHours() < 5) return '오르가 동그란 눈을 반짝 뜹니다. "부엉! 밤은 내 시간이야. 같이 깨어 있어 줘서 고마워."';
   const all = [who.line, ...(MORE_LINES[who.icon] ?? [])];
   // requesterFor와 다른 해시(FNV-1a)를 써야 의뢰인과 대사가 따로 섞인다
   let h = 2166136261;

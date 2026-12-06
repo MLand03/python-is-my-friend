@@ -65,6 +65,9 @@ export function showResult(o: StageOutcome) {
     <div class="result-screen ${o.cleared ? 'won' : 'lost'} ${o.stars === 3 ? 'perfect' : ''}">
       <div class="panel result-panel">
         <div class="floor">${o.stage.id} · ${TYPE_LABEL[o.stage.type]}</div>
+        <div class="floor-dots" title="${escapeHtml(o.chapter.title)}의 별자리" aria-hidden="true">${o.chapter.stages
+          .map((st) => `<i class="${st.id === o.stage.id ? 'here' : ''} ${(progress.stars[st.id] ?? 0) >= 3 ? 'perfect' : (progress.stars[st.id] ?? 0) > 0 ? 'lit' : ''}"></i>`)
+          .join('<b></b>')}</div>
         <h2>${o.cleared ? '의뢰 완수' : '그림자에 잠식당했어요'}</h2>
         ${firstClear ? '<div class="first-clear">✦ 새로운 별이 깨어났어요 ✦</div>' : ''}
         ${rankUp ? `<div class="rank-up"><small>새 칭호</small><b>${escapeHtml(rankUp)}</b></div>` : ''}

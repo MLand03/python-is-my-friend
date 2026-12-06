@@ -6,7 +6,7 @@ import { showIntro, hasSeen } from './guide';
 import { chapters } from '../content';
 import { progress, chapterStars, defaultChapterIndex, starsToday } from '../progress';
 import { showEnding } from './ending';
-import { setSkyHue } from '../stars';
+import { setSkyHue, sparkle } from '../stars';
 import { setBgmFloor, setBgmTension, sfx } from '../audio';
 import { settings } from '../settings';
 import { startRush } from './result';
@@ -67,6 +67,7 @@ export function showTitle() {
   };
   moon?.addEventListener('click', moonTalk);
   moon?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moonTalk(); } });
+  titleChime(el);
   snowfall(el.querySelector<HTMLElement>('.title-screen') ?? el);
   driftRunes(el.querySelector<HTMLElement>('.title-screen') ?? el, 3200);
   let opening = false;
@@ -119,4 +120,31 @@ function greeting(returning: boolean): string {
   const moon = moonName(moonPhase());
   const extra = moon === '보름달' ? ' 오늘은 보름달, 주문이 유난히 잘 듣는 밤이에요.' : moon === '삭' ? ' 달이 숨은 밤이라 별빛이 더 진하네요.' : '';
   return `<b>${who}</b> ${line}${extra || seasonLine()}`;
+}
+
+// ---------- 제목을 누르면 글자가 종처럼 울리며 빛가루를 흩뿌린다 ----------
+const TICKLE = ['서고가 간지러워해요…', '책장들이 키득거려요.', '별들이 이쪽을 쳐다봐요!'];
+function titleChime(el: HTMLElement) {
+  const h = el.querySelector<HTMLElement>('.game-title');
+  if (!h) return;
+  let taps = 0;
+  h.addEventListener('click', () => {
+    taps++;
+    sfx.chime(taps);
+    h.classList.remove('ring');
+    void h.offsetWidth;
+    h.classList.add('ring');
+    const r = h.getBoundingClientRect();
+    for (let i = 0; i < 6; i++) sparkle(r.left + Math.random() * r.width, r.top + Math.random() * r.height);
+    // 여러 번 두드리면 서고가 반응한다
+    if (taps % 7 === 0) {
+      const g = el.querySelector<HTMLElement>('.greeting');
+      if (g) {
+        g.textContent = TICKLE[(taps / 7 - 1) % TICKLE.length];
+        g.classList.remove('tickled');
+        void g.offsetWidth;
+        g.classList.add('tickled');
+      }
+    }
+  });
 }

@@ -302,6 +302,12 @@ export const sfx = {
     noise(0.25, 0.05, 6000);
     tone({ freq: 330, slideTo: 165, dur: 0.4, gain: 0.05, type: 'sine', delay: 0.05 });
   },
+  /** 제목을 두드릴 때: 누를 때마다 한 칸씩 올라가는 종소리 */
+  chime(n: number) {
+    const step = (n - 1) % 6;
+    bell(hz(PENTA[step], 523.25), 0, 0.09);
+    bell(hz(PENTA[step + 2], 523.25), 0.05, 0.05);
+  },
   /** 봉인된 별을 건드렸을 때: 낮은 사슬 소리 두 번 */
   sealed() {
     [0, 0.09].forEach((d, i) => {

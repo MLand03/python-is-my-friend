@@ -77,7 +77,11 @@ interface ToneOpts {
   bus?: 'sfx' | 'bgm';
 }
 
-function tone({ freq, dur, type = 'sine', gain = 0.3, delay = 0, attack = 0.005, slideTo, bus = 'sfx' }: ToneOpts) {
+/** 잠깐 모든 효과음을 작게 (의뢰인의 작은 기척 등) */
+let gScale = 1;
+
+function tone({ freq, dur, type = 'sine', gain: g0 = 0.3, delay = 0, attack = 0.005, slideTo, bus = 'sfx' }: ToneOpts) {
+  const gain = g0 * gScale;
   const c = ensure();
   if (!c || (bus === 'sfx' && settings.sfx <= 0)) return;
   const t = c.currentTime + delay;
@@ -101,7 +105,8 @@ function bell(freq: number, delay = 0, gain = 0.25) {
   tone({ freq: freq * 5.4, dur: 0.25, gain: gain * 0.15, delay, type: 'sine' });
 }
 
-function noise(dur: number, gain: number, filterFreq: number, delay = 0) {
+function noise(dur: number, g0: number, filterFreq: number, delay = 0) {
+  const gain = g0 * gScale;
   const c = ensure();
   if (!c || settings.sfx <= 0) return;
   const t = c.currentTime + delay;
@@ -327,7 +332,15 @@ export const sfx = {
     tone({ freq: hz(PENTA[(step + 2) % PENTA.length], 1046.5), dur: 0.22, gain: 0.022, type: 'sine', delay: 0.06 });
   },
   /** 의뢰인마다 다른 작은 목소리 (의뢰가 펼쳐질 때) */
-  voice(icon: string) {
+  voice(icon: string, scale = 1) {
+    gScale = scale;
+    try {
+      this.voiceRaw(icon);
+    } finally {
+      gScale = 1;
+    }
+  },
+  voiceRaw(icon: string) {
     const d = 0.28;
     switch (icon) {
       case '🦉':

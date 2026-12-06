@@ -231,6 +231,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   };
   el.addEventListener('keydown', wake);
   el.addEventListener('pointerdown', wake);
+  let nextFidget = performance.now() + 18000 + Math.random() * 12000;
   const nudgeTimer = window.setInterval(() => {
     if (!el.isConnected || ended) {
       clearInterval(nudgeTimer);
@@ -239,6 +240,18 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     const quiet = performance.now() - lastActive;
     const idle = quiet > 25000;
     hintBtn.classList.toggle('nudge', idle && !busy && !hintBtn.disabled && statuses[idx] === 'current');
+    // 가끔 의뢰인이 작게 기척을 낸다 (혼자가 아니라는 느낌)
+    if (performance.now() > nextFidget && !busy && statuses[idx] === 'current' && (practice || remaining > 12)) {
+      nextFidget = performance.now() + 22000 + Math.random() * 18000;
+      const ic = el.querySelector<HTMLElement>('.requester .rq-icon');
+      if (ic && !ic.classList.contains('dozing')) {
+        ic.dataset.emote = EMOTE[ic.textContent ?? ''] ?? '✧';
+        ic.classList.remove('fidget');
+        void ic.offsetWidth;
+        ic.classList.add('fidget');
+        sfx.voice(ic.textContent ?? '', 0.4);
+      }
+    }
     // 아주 오래 조용하면 의뢰인이 꾸벅꾸벅 존다 (시간이 넉넉할 때만)
     if (quiet > 45000 && !busy && statuses[idx] === 'current' && (practice || remaining > 20)) el.querySelector('.requester .rq-icon')?.classList.add('dozing');
   }, 1000);
@@ -1172,3 +1185,6 @@ function flyGlyph(from: HTMLElement, view: EditorView) {
   a.onfinish = () => g.remove();
   setTimeout(() => g.remove(), 600);
 }
+
+/** 의뢰인이 혼자 내는 작은 기척 */
+const EMOTE: Record<string, string> = { '🦉': '…?', '🧙': '✨', '🐈‍⬛': '♪', '📚': '💭', '🌙': '✧', '🕯️': '˚', '🐉': '💨', '🔭': '✦' };

@@ -16,12 +16,22 @@ npm run app        # 데스크톱 창(Electron)으로 실행
 - 파이썬은 따로 설치하지 않아도 된다. 게임 안에 들어 있는 Pyodide(브라우저용 파이썬)가 코드를 실행한다.
 - 진행도(별, 점수)는 브라우저/앱 저장소에 자동 저장된다.
 
+## Windows exe 만들기
+
+GitHub에서 자동으로 만들어진다: 저장소의 **Actions → Windows exe** 실행 결과 맨 아래 **Artifacts**에서 `AstraLibrary-windows`를 내려받으면
+- `AstraLibrary-Setup-버전.exe`: 설치판 (시작 메뉴/바탕화면 바로가기 생성)
+- `AstraLibrary-Portable-버전.exe`: 설치 없이 바로 실행
+
+main에 머지될 때마다, 그리고 Actions 탭에서 **Run workflow**를 누를 때마다 새로 만들어진다.
+내 PC에서 직접 만들려면 `npm run dist:win` (결과는 `release/` 폴더). 파이썬 엔진까지 들어 있어서 인터넷 없이도 동작한다.
+
 ## 폴더 구조
 
 ```
 content/problems/   문제 JSON (chapterNN.json)
 docs/DESIGN.md      게임 기획서
 electron/main.cjs   데스크톱 앱 창
+build/              앱 아이콘 (icon.svg → icon.png)
 src/grader/         파이썬 채점 엔진 (Web Worker + Pyodide, 무한 반복 시 3초 후 중단)
 src/screens/        타이틀, 별자리 맵, 스테이지, 결과 화면
 src/style.css       신비로운 밤하늘 테마

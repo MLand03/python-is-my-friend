@@ -542,7 +542,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       }
       renderHud();
       renderRail();
-      log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}`, 'good');
+      const who = requesterFor(p.id);
+      log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}\n${who.icon} ${who.thanks}`, 'good');
       workEl.classList.add('cast-success');
       manaPulse(1);
       popScore(gained, mult);

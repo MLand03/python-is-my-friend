@@ -3,15 +3,18 @@ import { mount, $, setTitleSoon, attachTilt } from './ui';
 import { REQUESTERS } from '../lore';
 import { escapeHtml } from '../md';
 import { showMap } from './map';
+import { progress, saveProgress } from '../progress';
 
 /** 업적 전시실 */
 export function showTrophies() {
   const have = unlocked();
   const t = currentTitle();
   const s = stats();
+  const seen = new Set(progress.seenTrophies ?? []);
   const cards = ACHIEVEMENTS.map((a, i) => {
     const on = have.has(a.id);
-    return `<div class="trophy ${on ? 'on' : ''}" title="${a.desc}" style="--i:${i}">
+    const fresh = on && !seen.has(a.id);
+    return `<div class="trophy ${on ? 'on' : ''} ${fresh ? 'fresh' : ''}" title="${a.desc}" style="--i:${i}">${fresh ? '<i class="t-shine" aria-hidden="true"></i><em class="t-new">새로</em>' : ''}
       <span class="t-icon" aria-hidden="true">${on ? a.icon : '?'}</span>
       <b>${a.name}</b>
       <small>${a.desc}</small>
@@ -44,6 +47,8 @@ export function showTrophies() {
       <div class="notes-body"><div class="trophy-grid">${cards}</div>${friends(s.helped ?? {})}</div>
     </div>`);
   $(el, '#back').addEventListener('click', () => showMap());
+  progress.seenTrophies = [...have];
+  saveProgress();
   el.querySelectorAll<HTMLElement>('.trophy, .title-card, .friend.on').forEach((c) => attachTilt(c, c.classList.contains('title-card') ? 4 : 12));
 }
 

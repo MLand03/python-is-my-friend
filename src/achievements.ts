@@ -95,6 +95,12 @@ export function unlocked(): Set<string> {
   return new Set(progress.achievements ?? []);
 }
 
+/** 얻었지만 전시실에서 아직 못 본 업적 수 */
+export function unseenTrophies(): number {
+  const seen = new Set(progress.seenTrophies ?? []);
+  return [...unlocked()].filter((id) => !seen.has(id)).length;
+}
+
 /** 새로 달성한 업적을 저장하고 알림을 띄운다. */
 export function checkAchievements(): Achievement[] {
   const have = unlocked();

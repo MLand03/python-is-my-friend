@@ -11,7 +11,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { openSettings } from './settings';
 import { showNotes } from './notes';
 import { showTrophies } from './trophies';
-import { currentTitle, unlocked, ACHIEVEMENTS } from '../achievements';
+import { currentTitle, unlocked, ACHIEVEMENTS, unseenTrophies } from '../achievements';
 import { hasSeen, markSeen } from './guide';
 import { FLOOR_LORE } from '../lore';
 import { settings } from '../settings';
@@ -166,7 +166,7 @@ export function showMap(chapterIndex?: number) {
         </div>
         <div class="total-stars" title="모은 별">★ <b class="ts-num">${lastTotal >= 0 && lastTotal < total ? lastTotal : total}</b> <small>/ ${totalMax}</small></div>
         <button class="btn btn-ghost notes-btn" id="notes" title="오답 노트">📜<span class="nb-label"> 오답 노트</span>${progress.wrong.length ? ` <b>${progress.wrong.length}</b>` : ''}</button>
-        <button class="btn btn-ghost notes-btn" id="trophies" title="업적">🏅<span class="nb-label"> 업적</span> <small>${unlocked().size}/${ACHIEVEMENTS.length}</small></button>
+        <button class="btn btn-ghost notes-btn" id="trophies" title="업적">🏅<span class="nb-label"> 업적</span> <small>${unlocked().size}/${ACHIEVEMENTS.length}</small>${unseenTrophies() ? `<i class="new-dot" aria-label="새 업적 ${unseenTrophies()}개"></i>` : ''}</button>
         <button class="btn btn-ghost notes-btn" id="rush" title="별똥별 러시: 깨운 빈칸·예측 문제가 무작위로 쏟아져요">🌠<span class="nb-label"> 러시</span>${progress.rushBest ? ` <small>${progress.rushBest}</small>` : ''}</button>
         <button class="btn btn-ghost icon-btn" id="settings" aria-label="설정" title="설정">⚙</button>
         <label class="toggle">

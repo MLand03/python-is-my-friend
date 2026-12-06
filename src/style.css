@@ -1245,3 +1245,5 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .lite .code-view span, .lite .line code span { text-shadow: none; }
 .code-view .tok-variableName, .line code .tok-variableName { color: #e06c75; }
 .code-view .tok-fn, .line code .tok-fn { color: #61afef; text-shadow: 0 0 6px rgba(97, 175, 239, 0.4); }
+/* 저주가 드러난 줄은 룬 색 대신 저주의 분홍빛으로 물든다 */
+.line.revealed code span { color: inherit; text-shadow: none; }

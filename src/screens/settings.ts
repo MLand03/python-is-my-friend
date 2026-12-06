@@ -37,6 +37,10 @@ export function openSettings(onClose?: () => void) {
         <span>움직임 줄이기 <small>(회전·흔들림·입자 효과 최소화)</small></span>
         <input type="checkbox" id="motion" ${settings.reduceMotion ? 'checked' : ''} />
       </label>
+      <label class="setting-row check">
+        <span>가벼운 연출 <small>(느린 기기용: 입자·배경 효과를 줄여요)</small></span>
+        <input type="checkbox" id="lite" ${settings.lite ? 'checked' : ''} />
+      </label>
       ${'vibrate' in navigator ? `<label class="setting-row check">
         <span>진동 <small>(휴대폰에서 성공·실패를 손끝으로)</small></span>
         <input type="checkbox" id="vibrate" ${settings.vibrate ? 'checked' : ''} />
@@ -82,6 +86,7 @@ export function openSettings(onClose?: () => void) {
     }),
   );
   back.querySelector<HTMLInputElement>('#vibrate')?.addEventListener('change', (e) => updateSettings({ vibrate: (e.target as HTMLInputElement).checked }));
+  q<HTMLInputElement>('#lite').addEventListener('change', (e) => updateSettings({ lite: (e.target as HTMLInputElement).checked }));
   q<HTMLInputElement>('#motion').addEventListener('change', (e) => updateSettings({ reduceMotion: (e.target as HTMLInputElement).checked }));
 
   const reset = q<HTMLButtonElement>('#reset');

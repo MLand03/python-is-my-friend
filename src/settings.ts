@@ -8,6 +8,8 @@ export interface Settings {
   reduceMotion: boolean;
   /** 휴대폰 진동 피드백 */
   vibrate: boolean;
+  /** 가벼운 연출: 입자 수를 줄이고 무거운 배경 효과를 끈다 (저사양 기기용) */
+  lite: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -16,6 +18,7 @@ const DEFAULTS: Settings = {
   fontScale: 1,
   reduceMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   vibrate: true,
+  lite: false,
 };
 
 function load(): Settings {
@@ -47,5 +50,6 @@ export function applyDocumentSettings() {
   onSettings((s) => {
     document.documentElement.style.setProperty('--font-scale', String(s.fontScale));
     document.documentElement.classList.toggle('reduce-motion', s.reduceMotion);
+    document.documentElement.classList.toggle('lite', s.lite);
   });
 }

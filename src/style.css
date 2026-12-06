@@ -1127,3 +1127,8 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .lite *, .lite *::before, .lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .lite .trophy.on::before, .lite .tension-hard .gauge { animation: none; }
 .lite .panel { background: linear-gradient(160deg, rgba(40, 30, 84, 0.96), rgba(20, 16, 48, 0.96)); }
+
+/* ---------- 오래 멈춰 있으면 힌트 버튼이 은은하게 빛남 ---------- */
+#hint-btn.nudge { border-color: rgba(185, 162, 255, 0.8); color: #e6dcff; animation: hint-nudge 2.2s ease-in-out infinite; }
+@keyframes hint-nudge { 50% { box-shadow: 0 0 18px rgba(185, 162, 255, 0.55); transform: translateY(-1px); } }
+.reduce-motion #hint-btn.nudge { animation: none; box-shadow: 0 0 12px rgba(185, 162, 255, 0.5); }

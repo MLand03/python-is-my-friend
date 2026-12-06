@@ -154,6 +154,23 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   });
   hintBtn.addEventListener('click', showNextHint);
 
+  // 한참 손이 멈춰 있으면 힌트 버튼이 은은하게 빛나며 '막히면 나를 눌러 봐' 하고 속삭인다
+  let lastActive = performance.now();
+  const wake = () => {
+    lastActive = performance.now();
+    hintBtn.classList.remove('nudge');
+  };
+  el.addEventListener('keydown', wake);
+  el.addEventListener('pointerdown', wake);
+  const nudgeTimer = window.setInterval(() => {
+    if (!el.isConnected || ended) {
+      clearInterval(nudgeTimer);
+      return;
+    }
+    const idle = performance.now() - lastActive > 25000;
+    hintBtn.classList.toggle('nudge', idle && !busy && !hintBtn.disabled && statuses[idx] === 'current');
+  }, 1000);
+
   // ---------- 화면 갱신 ----------
   function renderRail() {
     railEl.innerHTML = stage.problems

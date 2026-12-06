@@ -10,6 +10,7 @@ import { setSkyHue } from '../stars';
 import { setBgmFloor, setBgmTension, sfx } from '../audio';
 import { settings } from '../settings';
 import { startRush } from './result';
+import { driftRunes } from '../fx/runeDrift';
 
 let firstShow = true;
 
@@ -47,6 +48,7 @@ export function showTitle() {
     </div>`);
   // 제목 번짐이 끝나면 마스크를 걷어 낸다 (빛 번짐이 잘리지 않게)
   if (intro) setTimeout(() => el.querySelector('.title-screen')?.classList.remove('intro'), 2800);
+  driftRunes(el.querySelector<HTMLElement>('.title-screen') ?? el, 3200);
   let opening = false;
   $(el, '#start').addEventListener('click', async () => {
     if (opening) return;

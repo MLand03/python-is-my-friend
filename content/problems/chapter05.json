@@ -1,0 +1,542 @@
+{
+  "chapter": 5,
+  "title": "반복문",
+  "floorName": "다섯 번째 층: 끝없는 나선 계단",
+  "stages": [
+    {
+      "id": "5-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "5-1-01",
+          "prompt": "0부터 4까지 차례로 출력하는 반복 주문을 완성하세요.",
+          "code": "for i in ___(5):\n    print(i)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "0\n1\n2\n3\n4"
+            }
+          ],
+          "hints": [
+            "숫자의 범위를 만들어 주는 내장 함수가 있어요.",
+            "`___(5)`는 0, 1, 2, 3, 4를 만들어요.",
+            "`range`"
+          ],
+          "solution": "for i in range(5):\n    print(i)",
+          "explain": "`range(n)`은 0부터 n-1까지. `for 변수 in 범위:`로 하나씩 꺼낸다."
+        },
+        {
+          "id": "5-1-02",
+          "prompt": "1부터 10까지의 합을 구하세요. 빈칸에는 '더해서 다시 담기' 연산자가 들어갑니다. (출력: `55`)",
+          "code": "total = 0\nfor i in range(1, 11):\n    total ___ i\nprint(total)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "55"
+            }
+          ],
+          "hints": [
+            "`total = total + i`를 줄여 쓰면?",
+            "복합 대입 연산자예요.",
+            "`+=`"
+          ],
+          "solution": "total = 0\nfor i in range(1, 11):\n    total += i\nprint(total)",
+          "explain": "누적 합 패턴: 반복 전에 0으로 시작하고, 반복 안에서 더해 간다."
+        },
+        {
+          "id": "5-1-03",
+          "prompt": "카운트다운 주문입니다. `n`이 1씩 줄어들어야 반복이 끝납니다.",
+          "code": "n = 3\nwhile n > 0:\n    print(n)\n    n ___ 1\nprint(\"발사!\")",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3\n2\n1\n발사!"
+            }
+          ],
+          "hints": [
+            "`n`이 줄지 않으면 영원히 반복돼요.",
+            "빼서 다시 담는 연산자예요.",
+            "`-=`"
+          ],
+          "solution": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1\nprint(\"발사!\")",
+          "explain": "`while`은 조건이 참인 동안 반복한다. 조건을 언젠가 거짓으로 만드는 줄이 꼭 필요하다."
+        },
+        {
+          "id": "5-1-04",
+          "prompt": "3을 만나면 반복을 **즉시 멈추게** 하세요. (출력: `0 1 2`가 한 줄씩)",
+          "code": "for i in range(10):\n    if i == 3:\n        ___\n    print(i)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "0\n1\n2"
+            }
+          ],
+          "hints": [
+            "반복문을 탈출하는 키워드예요.",
+            "'부수다'라는 뜻이에요.",
+            "`break`"
+          ],
+          "solution": "for i in range(10):\n    if i == 3:\n        break\n    print(i)",
+          "explain": "`break`는 반복을 끝내고, `continue`는 이번 차례만 건너뛴다."
+        },
+        {
+          "id": "5-1-05",
+          "prompt": "10부터 2씩 **줄어드는** 수를 출력하세요. (출력: `10 8 6 4 2`)",
+          "code": "for i in range(10, 0, ___):\n    print(i, end=\" \")",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "10 8 6 4 2"
+            }
+          ],
+          "hints": [
+            "`range(시작, 끝, 간격)`의 세 번째 칸이에요.",
+            "줄어들려면 간격이 음수여야 해요.",
+            "`-2`"
+          ],
+          "solution": "for i in range(10, 0, -2):\n    print(i, end=\" \")",
+          "explain": "`range(a, b, step)`에서 step이 음수면 거꾸로 센다. 끝 값 b는 포함되지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "5-2",
+      "type": "predict",
+      "timeLimitSec": 45,
+      "problems": [
+        {
+          "id": "5-2-01",
+          "prompt": "출력되는 모든 줄을 적으세요.",
+          "code": "for i in range(3):\n    print(i * 2)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "0\n2\n4"
+            }
+          ],
+          "hints": [
+            "`i`는 0, 1, 2예요.",
+            "각각 2를 곱해요."
+          ],
+          "solution": "0\n2\n4",
+          "explain": "`range(3)`은 0부터 시작한다."
+        },
+        {
+          "id": "5-2-02",
+          "prompt": "결과는?",
+          "code": "s = 0\nfor x in [1, 2, 3, 4]:\n    if x % 2 == 0:\n        continue\n    s += x\nprint(s)",
+          "choices": [
+            "4",
+            "6",
+            "10",
+            "3"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "4"
+            }
+          ],
+          "hints": [
+            "`continue`를 만나면 아래 줄을 건너뛰고 다음 차례로 가요.",
+            "짝수는 더해지지 않아요."
+          ],
+          "solution": "4",
+          "explain": "홀수 1과 3만 더해져 4가 된다."
+        },
+        {
+          "id": "5-2-03",
+          "prompt": "반복이 끝난 뒤 `i`의 값은?",
+          "code": "i = 0\nwhile i < 10:\n    i += 3\nprint(i)",
+          "choices": [
+            "9",
+            "10",
+            "12",
+            "무한 반복"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "12"
+            }
+          ],
+          "hints": [
+            "0 → 3 → 6 → 9 → ?",
+            "9 < 10이므로 한 번 더 더해져요."
+          ],
+          "solution": "12",
+          "explain": "`while`은 조건을 반복 '시작 전'에 검사한다. 9일 때 아직 참이라 12가 된다."
+        },
+        {
+          "id": "5-2-04",
+          "prompt": "문자열도 반복할 수 있습니다. 결과는?",
+          "code": "for c in \"abc\":\n    print(c.upper(), end=\"\")",
+          "choices": [
+            "abc",
+            "ABC",
+            "A B C",
+            "Abc"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "ABC"
+            }
+          ],
+          "hints": [
+            "`for`는 문자열을 한 글자씩 꺼내요.",
+            "`end=\"\"`라서 줄을 바꾸지 않아요."
+          ],
+          "solution": "ABC",
+          "explain": "문자열, 리스트, range 등 '순회 가능한' 것은 모두 `for`로 돌 수 있다."
+        },
+        {
+          "id": "5-2-05",
+          "prompt": "이 범위에는 수가 몇 개 있을까요?",
+          "code": "print(len(range(2, 10, 3)))",
+          "choices": [
+            "2",
+            "3",
+            "4",
+            "8"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3"
+            }
+          ],
+          "hints": [
+            "2부터 3씩 건너뛰어요.",
+            "2, 5, 8 그다음은 11인데 10보다 커요."
+          ],
+          "solution": "3",
+          "explain": "`range(2, 10, 3)`은 2, 5, 8. 끝 값 10은 넘지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "5-3",
+      "type": "block",
+      "timeLimitSec": 120,
+      "problems": [
+        {
+          "id": "5-3-01",
+          "prompt": "`sum_to(n)`은 1부터 n까지의 합을 돌려줍니다. 예: `sum_to(4)` → `10`",
+          "starter": "def sum_to(n):\n    ",
+          "entry": "sum_to",
+          "tests": [
+            {
+              "args": [
+                4
+              ],
+              "expected": 10
+            },
+            {
+              "args": [
+                1
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                100
+              ],
+              "expected": 5050
+            },
+            {
+              "args": [
+                0
+              ],
+              "expected": 0
+            }
+          ],
+          "hints": [
+            "합을 담을 변수를 0으로 시작하세요.",
+            "`range(1, n + 1)`이어야 n까지 포함돼요.",
+            "`total = 0` / `for i in range(1, n + 1): total += i` / `return total`"
+          ],
+          "solution": "def sum_to(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return total",
+          "explain": "`range`의 끝은 포함되지 않으므로 n까지 돌려면 `n + 1`."
+        },
+        {
+          "id": "5-3-02",
+          "prompt": "`count_vowels(s)`는 영어 소문자 문자열에서 모음(a, e, i, o, u)의 개수를 돌려줍니다.",
+          "starter": "def count_vowels(s):\n    ",
+          "entry": "count_vowels",
+          "tests": [
+            {
+              "args": [
+                "starlight"
+              ],
+              "expected": 2
+            },
+            {
+              "args": [
+                "aeiou"
+              ],
+              "expected": 5
+            },
+            {
+              "args": [
+                "rhythm"
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                ""
+              ],
+              "expected": 0
+            }
+          ],
+          "hints": [
+            "한 글자씩 꺼내서 모음인지 확인하세요.",
+            "`c in \"aeiou\"`로 모음인지 알 수 있어요.",
+            "`for c in s: if c in \"aeiou\": count += 1`"
+          ],
+          "solution": "def count_vowels(s):\n    count = 0\n    for c in s:\n        if c in \"aeiou\":\n            count += 1\n    return count",
+          "explain": "반복 + 조건 + 개수 세기는 가장 흔한 조합이다."
+        },
+        {
+          "id": "5-3-03",
+          "prompt": "`factorial(n)`은 n! = 1 × 2 × … × n을 돌려줍니다. (0! = 1)",
+          "starter": "def factorial(n):\n    ",
+          "entry": "factorial",
+          "tests": [
+            {
+              "args": [
+                5
+              ],
+              "expected": 120
+            },
+            {
+              "args": [
+                0
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                1
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                10
+              ],
+              "expected": 3628800
+            }
+          ],
+          "hints": [
+            "곱셈 누적은 0이 아니라 1에서 시작해요.",
+            "2부터 n까지 곱하면 돼요.",
+            "`r = 1` / `for i in range(2, n + 1): r *= i` / `return r`"
+          ],
+          "solution": "def factorial(n):\n    r = 1\n    for i in range(2, n + 1):\n        r *= i\n    return r",
+          "explain": "누적 곱의 시작값은 1. 0에서 시작하면 결과가 항상 0이 된다."
+        },
+        {
+          "id": "5-3-04",
+          "prompt": "`digit_sum(n)`은 양의 정수 n의 각 자리 숫자의 합을 돌려줍니다. 예: `digit_sum(1234)` → `10`",
+          "starter": "def digit_sum(n):\n    ",
+          "entry": "digit_sum",
+          "tests": [
+            {
+              "args": [
+                1234
+              ],
+              "expected": 10
+            },
+            {
+              "args": [
+                7
+              ],
+              "expected": 7
+            },
+            {
+              "args": [
+                1000
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                99999
+              ],
+              "expected": 45
+            }
+          ],
+          "hints": [
+            "`n % 10`은 마지막 자리, `n // 10`은 마지막 자리를 뗀 수예요.",
+            "n이 0이 될 때까지 `while`로 반복하세요.",
+            "`while n > 0: s += n % 10; n //= 10`"
+          ],
+          "solution": "def digit_sum(n):\n    s = 0\n    while n > 0:\n        s += n % 10\n        n //= 10\n    return s",
+          "explain": "`% 10`과 `// 10`으로 자릿수를 하나씩 떼어 내는 기법. `sum(map(int, str(n)))`도 가능."
+        }
+      ]
+    },
+    {
+      "id": "5-4",
+      "type": "full",
+      "timeLimitSec": 180,
+      "problems": [
+        {
+          "id": "5-4-01",
+          "prompt": "정수 N이 주어지면 N단 구구단을 출력하세요.\n\n**입력 예**\n```\n3\n```\n**출력 예**\n```\n3 x 1 = 3\n3 x 2 = 6\n...\n3 x 9 = 27\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "3\n",
+              "expected": "3 x 1 = 3\n3 x 2 = 6\n3 x 3 = 9\n3 x 4 = 12\n3 x 5 = 15\n3 x 6 = 18\n3 x 7 = 21\n3 x 8 = 24\n3 x 9 = 27"
+            },
+            {
+              "stdin": "7\n",
+              "expected": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63"
+            }
+          ],
+          "hints": [
+            "1부터 9까지 반복하세요.",
+            "f-string으로 형식을 맞추세요.",
+            "`for i in range(1, 10): print(f\"{n} x {i} = {n * i}\")`"
+          ],
+          "solution": "n = int(input())\nfor i in range(1, 10):\n    print(f\"{n} x {i} = {n * i}\")",
+          "explain": "출력 형식(공백, 기호)을 정확히 맞추는 것도 코딩테스트 실력이다."
+        },
+        {
+          "id": "5-4-02",
+          "prompt": "정수 N이 주어지면 별 계단을 출력하세요. i번째 줄에는 `*`가 i개.\n\n**입력 예**\n```\n3\n```\n**출력 예**\n```\n*\n**\n***\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "3\n",
+              "expected": "*\n**\n***"
+            },
+            {
+              "stdin": "1\n",
+              "expected": "*"
+            },
+            {
+              "stdin": "5\n",
+              "expected": "*\n**\n***\n****\n*****"
+            }
+          ],
+          "hints": [
+            "문자열 곱하기를 쓰면 반복이 하나로 충분해요.",
+            "`\"*\" * i`",
+            "`for i in range(1, n + 1): print(\"*\" * i)`"
+          ],
+          "solution": "n = int(input())\nfor i in range(1, n + 1):\n    print(\"*\" * i)",
+          "explain": "문자열 * 정수로 같은 글자를 여러 번 출력할 수 있다."
+        },
+        {
+          "id": "5-4-03",
+          "prompt": "첫 줄에 개수 N, 둘째 줄에 정수 N개가 공백으로 주어집니다. 짝수가 몇 개인지 출력하세요.\n\n**입력 예**\n```\n5\n1 2 3 4 6\n```\n**출력 예**\n```\n3\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "5\n1 2 3 4 6\n",
+              "expected": "3"
+            },
+            {
+              "stdin": "3\n1 3 5\n",
+              "expected": "0"
+            },
+            {
+              "stdin": "4\n0 -2 7 8\n",
+              "expected": "3"
+            }
+          ],
+          "hints": [
+            "둘째 줄을 `split()`해서 하나씩 꺼내세요.",
+            "꺼낸 조각은 `int()`로 바꾼 다음 `% 2`.",
+            "`for x in input().split(): if int(x) % 2 == 0: cnt += 1`"
+          ],
+          "solution": "n = int(input())\ncnt = 0\nfor x in input().split():\n    if int(x) % 2 == 0:\n        cnt += 1\nprint(cnt)",
+          "explain": "개수 N은 형식상 주어지지만, 파이썬에서는 `split()` 결과를 그대로 돌면 된다."
+        }
+      ]
+    },
+    {
+      "id": "5-5",
+      "type": "debug",
+      "timeLimitSec": 110,
+      "problems": [
+        {
+          "id": "5-5-01",
+          "prompt": "1부터 N까지 합을 구하는데 `10`을 넣으면 `45`가 나옵니다. 저주받은 줄을 고치세요. (기대: `55`)",
+          "code": "n = int(input())\ntotal = 0\nfor i in range(1, n):\n    total += i\nprint(total)",
+          "bugLines": [
+            3
+          ],
+          "tests": [
+            {
+              "stdin": "10\n",
+              "expected": "55"
+            },
+            {
+              "stdin": "1\n",
+              "expected": "1"
+            }
+          ],
+          "hints": [
+            "`range(1, n)`의 마지막 값은?",
+            "끝 값은 포함되지 않아요.",
+            "`for i in range(1, n + 1):`"
+          ],
+          "solution": "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)",
+          "explain": "`range` 끝 값 실수는 반복문 버그 1순위다."
+        },
+        {
+          "id": "5-5-02",
+          "prompt": "수들의 합을 **한 번만** 출력해야 하는데 중간 합이 계속 출력됩니다. 저주받은 줄을 고치세요.",
+          "code": "nums = input().split()\ntotal = 0\nfor x in nums:\n    total += int(x)\n    print(total)",
+          "bugLines": [
+            5
+          ],
+          "tests": [
+            {
+              "stdin": "1 2 3\n",
+              "expected": "6"
+            },
+            {
+              "stdin": "10\n",
+              "expected": "10"
+            }
+          ],
+          "hints": [
+            "들여쓰기가 블럭을 결정해요.",
+            "`print`가 반복 안에 들어가 있어요.",
+            "5번 줄의 들여쓰기를 없애세요."
+          ],
+          "solution": "nums = input().split()\ntotal = 0\nfor x in nums:\n    total += int(x)\nprint(total)",
+          "explain": "파이썬에서는 들여쓰기 한 칸이 실행 흐름을 바꾼다."
+        },
+        {
+          "id": "5-5-03",
+          "prompt": "`SyntaxError`로 반복이 시작조차 안 됩니다. 저주받은 줄을 고치세요.",
+          "code": "for i in range(3)\n    print(i)",
+          "bugLines": [
+            1
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "0\n1\n2"
+            }
+          ],
+          "hints": [
+            "`for`, `if`, `while`, `def` 줄 끝에는 공통으로 붙는 기호가 있어요.",
+            "콜론이에요.",
+            "`for i in range(3):`"
+          ],
+          "solution": "for i in range(3):\n    print(i)",
+          "explain": "블럭을 여는 줄은 항상 `:`로 끝난다."
+        }
+      ]
+    }
+  ]
+}

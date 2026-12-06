@@ -1,0 +1,536 @@
+{
+  "chapter": 4,
+  "title": "조건문",
+  "floorName": "네 번째 층: 갈림길의 회랑",
+  "stages": [
+    {
+      "id": "4-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "4-1-01",
+          "prompt": "입력한 수가 양수일 때만 `양수`를 출력하는 갈림길을 만드세요. 들여쓰기 아래 줄은 조건이 참일 때만 실행됩니다.",
+          "code": "n = int(input())\n___ n > 0:\n    print(\"양수\")",
+          "tests": [
+            {
+              "stdin": "5\n",
+              "expected": "양수"
+            },
+            {
+              "stdin": "-1\n",
+              "expected": ""
+            },
+            {
+              "stdin": "0\n",
+              "expected": ""
+            }
+          ],
+          "hints": [
+            "'만약 ~라면'을 뜻하는 키워드예요.",
+            "조건 뒤에는 콜론 `:`이 붙어요.",
+            "`if`"
+          ],
+          "solution": "n = int(input())\nif n > 0:\n    print(\"양수\")",
+          "explain": "`if 조건:` 아래 들여쓴 블럭은 조건이 참일 때만 실행된다."
+        },
+        {
+          "id": "4-1-02",
+          "prompt": "짝수가 아니면 `홀수`를 출력하도록 갈림길의 나머지 길을 완성하세요.",
+          "code": "n = int(input())\nif n % 2 == 0:\n    print(\"짝수\")\n___:\n    print(\"홀수\")",
+          "tests": [
+            {
+              "stdin": "4\n",
+              "expected": "짝수"
+            },
+            {
+              "stdin": "7\n",
+              "expected": "홀수"
+            }
+          ],
+          "hints": [
+            "'그렇지 않으면'을 뜻하는 키워드예요.",
+            "이 키워드 뒤에는 조건이 없어요.",
+            "`else`"
+          ],
+          "solution": "n = int(input())\nif n % 2 == 0:\n    print(\"짝수\")\nelse:\n    print(\"홀수\")",
+          "explain": "`else:`는 위의 조건이 모두 거짓일 때 실행된다."
+        },
+        {
+          "id": "4-1-03",
+          "prompt": "점수에 따라 등급을 매깁니다. 두 번째 갈림길 키워드를 채우세요. (90↑ A, 80↑ B, 나머지 C)",
+          "code": "score = int(input())\nif score >= 90:\n    print(\"A\")\n___ score >= 80:\n    print(\"B\")\nelse:\n    print(\"C\")",
+          "tests": [
+            {
+              "stdin": "95\n",
+              "expected": "A"
+            },
+            {
+              "stdin": "85\n",
+              "expected": "B"
+            },
+            {
+              "stdin": "50\n",
+              "expected": "C"
+            },
+            {
+              "stdin": "90\n",
+              "expected": "A"
+            }
+          ],
+          "hints": [
+            "`else`와 `if`를 합친 키워드예요.",
+            "'그게 아니고 만약 ~라면'이에요.",
+            "`elif`"
+          ],
+          "solution": "score = int(input())\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelse:\n    print(\"C\")",
+          "explain": "`elif`는 앞 조건이 거짓일 때만 검사된다. 위에서부터 처음 참인 한 곳만 실행된다."
+        },
+        {
+          "id": "4-1-04",
+          "prompt": "주문에 `불`이라는 글자가 **들어 있으면** `뜨거워!`를 출력하세요.",
+          "code": "spell = input()\nif \"불\" ___ spell:\n    print(\"뜨거워!\")\nelse:\n    print(\"평온\")",
+          "tests": [
+            {
+              "stdin": "불꽃 화살\n",
+              "expected": "뜨거워!"
+            },
+            {
+              "stdin": "얼음 창\n",
+              "expected": "평온"
+            },
+            {
+              "stdin": "작은불씨\n",
+              "expected": "뜨거워!"
+            }
+          ],
+          "hints": [
+            "포함 여부를 확인하는 연산자가 있어요.",
+            "영어 전치사 '~안에'예요.",
+            "`in`"
+          ],
+          "solution": "spell = input()\nif \"불\" in spell:\n    print(\"뜨거워!\")\nelse:\n    print(\"평온\")",
+          "explain": "`x in s`는 s 안에 x가 있으면 `True`. 문자열, 리스트, 딕셔너리 모두 쓸 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "4-2",
+      "type": "predict",
+      "timeLimitSec": 40,
+      "problems": [
+        {
+          "id": "4-2-01",
+          "prompt": "어느 길로 갈까요?",
+          "code": "x = 7\nif x > 5:\n    print(\"큼\")\nelif x > 3:\n    print(\"중간\")\nelse:\n    print(\"작음\")",
+          "choices": [
+            "큼",
+            "중간",
+            "큼 중간",
+            "작음"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "큼"
+            }
+          ],
+          "hints": [
+            "`x > 3`도 참이긴 해요.",
+            "하지만 `elif`는 앞이 참이면 검사조차 하지 않아요."
+          ],
+          "solution": "큼",
+          "explain": "if/elif/else 사슬에서는 처음 참인 블럭 하나만 실행된다."
+        },
+        {
+          "id": "4-2-02",
+          "prompt": "숫자도 조건이 될 수 있습니다. 결과는?",
+          "code": "x = 0\nif x:\n    print(\"참\")\nelse:\n    print(\"거짓\")",
+          "choices": [
+            "참",
+            "거짓",
+            "0",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "거짓"
+            }
+          ],
+          "hints": [
+            "조건 자리에 값을 넣으면 `bool(값)`으로 판단해요.",
+            "`bool(0)`은?"
+          ],
+          "solution": "거짓",
+          "explain": "0, 빈 문자열, 빈 리스트는 거짓으로 취급된다."
+        },
+        {
+          "id": "4-2-03",
+          "prompt": "`if`가 두 개입니다. 출력되는 모든 줄을 적으세요.",
+          "code": "a = 5\nif a > 3:\n    print(\"A\")\nif a > 1:\n    print(\"B\")",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "A\nB"
+            }
+          ],
+          "hints": [
+            "두 `if`는 서로 독립이에요.",
+            "둘 다 참이에요."
+          ],
+          "solution": "A\nB",
+          "explain": "`elif`가 아닌 별개의 `if`는 각각 따로 검사된다."
+        },
+        {
+          "id": "4-2-04",
+          "prompt": "한 줄 조건식의 결과는?",
+          "code": "t = 15\nmsg = \"따뜻\" if t > 20 else \"선선\"\nprint(msg)",
+          "choices": [
+            "따뜻",
+            "선선",
+            "True",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "선선"
+            }
+          ],
+          "hints": [
+            "`A if 조건 else B`는 조건이 참이면 A, 아니면 B예요.",
+            "15 > 20은?"
+          ],
+          "solution": "선선",
+          "explain": "조건 표현식 `A if 조건 else B`로 간단한 갈림길을 한 줄에 쓸 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "4-3",
+      "type": "block",
+      "timeLimitSec": 120,
+      "problems": [
+        {
+          "id": "4-3-01",
+          "prompt": "`grade(score)`는 90점 이상 `\"A\"`, 80점 이상 `\"B\"`, 70점 이상 `\"C\"`, 나머지는 `\"F\"`를 돌려줍니다.",
+          "starter": "def grade(score):\n    ",
+          "entry": "grade",
+          "tests": [
+            {
+              "args": [
+                100
+              ],
+              "expected": "A"
+            },
+            {
+              "args": [
+                90
+              ],
+              "expected": "A"
+            },
+            {
+              "args": [
+                89
+              ],
+              "expected": "B"
+            },
+            {
+              "args": [
+                70
+              ],
+              "expected": "C"
+            },
+            {
+              "args": [
+                3
+              ],
+              "expected": "F"
+            }
+          ],
+          "hints": [
+            "큰 점수부터 차례로 검사하세요.",
+            "`if` → `elif` → `elif` → `else`.",
+            "`if score >= 90: return \"A\"` …"
+          ],
+          "solution": "def grade(score):\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 70:\n        return \"C\"\n    else:\n        return \"F\"",
+          "explain": "범위 판정은 큰 쪽(또는 작은 쪽)부터 차례로 걸러 내면 조건이 단순해진다."
+        },
+        {
+          "id": "4-3-02",
+          "prompt": "`biggest(a, b, c)`는 세 수 중 가장 큰 값을 돌려줍니다. (내장 함수 `max` 없이 도전해 보세요.)",
+          "starter": "def biggest(a, b, c):\n    ",
+          "entry": "biggest",
+          "tests": [
+            {
+              "args": [
+                1,
+                2,
+                3
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                9,
+                2,
+                3
+              ],
+              "expected": 9
+            },
+            {
+              "args": [
+                4,
+                8,
+                8
+              ],
+              "expected": 8
+            },
+            {
+              "args": [
+                -1,
+                -5,
+                -3
+              ],
+              "expected": -1
+            }
+          ],
+          "hints": [
+            "일단 `a`가 가장 크다고 가정해 보세요.",
+            "`b`나 `c`가 더 크면 바꿔 넣으세요.",
+            "`m = a` / `if b > m: m = b` / `if c > m: m = c` / `return m`"
+          ],
+          "solution": "def biggest(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m",
+          "explain": "'지금까지 최댓값'을 들고 다니며 갱신하는 패턴은 반복문에서도 그대로 쓰인다."
+        },
+        {
+          "id": "4-3-03",
+          "prompt": "`is_leap(year)`는 윤년이면 `True`를 돌려줍니다. 4로 나누어떨어지면 윤년, 단 100으로 나누어떨어지면 평년, 단 400으로 나누어떨어지면 다시 윤년.",
+          "starter": "def is_leap(year):\n    ",
+          "entry": "is_leap",
+          "tests": [
+            {
+              "args": [
+                2024
+              ],
+              "expected": true
+            },
+            {
+              "args": [
+                2023
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                1900
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                2000
+              ],
+              "expected": true
+            }
+          ],
+          "hints": [
+            "예외의 예외부터 생각하면 쉬워요(400 → 100 → 4).",
+            "`and`, `or`로 한 줄에 쓸 수도 있어요.",
+            "`return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)`"
+          ],
+          "solution": "def is_leap(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+          "explain": "복잡한 조건은 괄호로 묶어 의도를 분명히 한다."
+        }
+      ]
+    },
+    {
+      "id": "4-4",
+      "type": "full",
+      "timeLimitSec": 170,
+      "problems": [
+        {
+          "id": "4-4-01",
+          "prompt": "두 정수가 한 줄에 주어집니다. 더 큰 수를 출력하고, 같으면 `같음`을 출력하세요.\n\n**입력 예**\n```\n3 8\n```\n**출력 예**\n```\n8\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "3 8\n",
+              "expected": "8"
+            },
+            {
+              "stdin": "9 2\n",
+              "expected": "9"
+            },
+            {
+              "stdin": "5 5\n",
+              "expected": "같음"
+            }
+          ],
+          "hints": [
+            "먼저 같은 경우를 걸러 내세요.",
+            "`a, b = input().split()` 후 `int()`로 바꾸기.",
+            "`if a == b: print(\"같음\")` / `elif a > b: print(a)` / `else: print(b)`"
+          ],
+          "solution": "a, b = input().split()\na, b = int(a), int(b)\nif a == b:\n    print(\"같음\")\nelif a > b:\n    print(a)\nelse:\n    print(b)",
+          "explain": "특별한 경우(같음)를 먼저 처리하면 나머지 조건이 깔끔해진다."
+        },
+        {
+          "id": "4-4-02",
+          "prompt": "별의 좌표 `x y`가 주어집니다(둘 다 0이 아님). 몇 사분면인지 숫자로 출력하세요.\n\n**입력 예**\n```\n3 -2\n```\n**출력 예**\n```\n4\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "3 2\n",
+              "expected": "1"
+            },
+            {
+              "stdin": "-3 2\n",
+              "expected": "2"
+            },
+            {
+              "stdin": "-1 -1\n",
+              "expected": "3"
+            },
+            {
+              "stdin": "3 -2\n",
+              "expected": "4"
+            }
+          ],
+          "hints": [
+            "x와 y의 부호 조합이 네 가지예요.",
+            "1사분면은 x>0, y>0이에요.",
+            "`if x > 0 and y > 0: print(1)` …"
+          ],
+          "solution": "x, y = input().split()\nx, y = int(x), int(y)\nif x > 0 and y > 0:\n    print(1)\nelif x < 0 and y > 0:\n    print(2)\nelif x < 0 and y < 0:\n    print(3)\nelse:\n    print(4)",
+          "explain": "조건 두 개를 `and`로 묶어 경우를 나눈다."
+        },
+        {
+          "id": "4-4-03",
+          "prompt": "서고 입장료: 65세 이상 `0`, 13세 미만 `500`, 19세 미만 `800`, 그 외 `1200`. 나이가 주어지면 `N골드`를 출력하세요.\n\n**입력 예**\n```\n15\n```\n**출력 예**\n```\n800골드\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "15\n",
+              "expected": "800골드"
+            },
+            {
+              "stdin": "12\n",
+              "expected": "500골드"
+            },
+            {
+              "stdin": "13\n",
+              "expected": "800골드"
+            },
+            {
+              "stdin": "19\n",
+              "expected": "1200골드"
+            },
+            {
+              "stdin": "70\n",
+              "expected": "0골드"
+            }
+          ],
+          "hints": [
+            "65세 이상 조건을 가장 먼저 검사하세요.",
+            "경계값(13, 19, 65)에서 `<`와 `<=`를 조심하세요.",
+            "`if age >= 65: fee = 0` / `elif age < 13: fee = 500` …"
+          ],
+          "solution": "age = int(input())\nif age >= 65:\n    fee = 0\nelif age < 13:\n    fee = 500\nelif age < 19:\n    fee = 800\nelse:\n    fee = 1200\nprint(f\"{fee}골드\")",
+          "explain": "경계값 테스트(12, 13, 19)는 조건문 버그를 잡는 가장 좋은 방법이다."
+        }
+      ]
+    },
+    {
+      "id": "4-5",
+      "type": "debug",
+      "timeLimitSec": 110,
+      "problems": [
+        {
+          "id": "4-5-01",
+          "prompt": "양수를 넣었는데 `양수`와 `영`이 함께 나옵니다. 저주받은 줄을 고치세요.",
+          "code": "n = int(input())\nif n > 0:\n    print(\"양수\")\nif n < 0:\n    print(\"음수\")\nelse:\n    print(\"영\")",
+          "bugLines": [
+            4
+          ],
+          "tests": [
+            {
+              "stdin": "5\n",
+              "expected": "양수"
+            },
+            {
+              "stdin": "-2\n",
+              "expected": "음수"
+            },
+            {
+              "stdin": "0\n",
+              "expected": "영"
+            }
+          ],
+          "hints": [
+            "`else`는 바로 위 `if`하고만 짝을 이뤄요.",
+            "세 갈래가 하나의 사슬이 되어야 해요.",
+            "4번 줄 `if` → `elif`"
+          ],
+          "solution": "n = int(input())\nif n > 0:\n    print(\"양수\")\nelif n < 0:\n    print(\"음수\")\nelse:\n    print(\"영\")",
+          "explain": "`if`를 새로 쓰면 사슬이 끊긴다. 하나의 갈림길이면 `elif`로 잇자."
+        },
+        {
+          "id": "4-5-02",
+          "prompt": "주문이 시작도 못 하고 `SyntaxError`가 납니다. 저주받은 줄을 고치세요. (10이면 `열`)",
+          "code": "x = int(input())\nif x = 10:\n    print(\"열\")",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "10\n",
+              "expected": "열"
+            },
+            {
+              "stdin": "3\n",
+              "expected": ""
+            }
+          ],
+          "hints": [
+            "`=`는 대입이에요.",
+            "같은지 비교하는 연산자는 `=`가 두 개예요.",
+            "`if x == 10:`"
+          ],
+          "solution": "x = int(input())\nif x == 10:\n    print(\"열\")",
+          "explain": "비교는 `==`, 대입은 `=`. 조건문에서 가장 흔한 문법 오류다."
+        },
+        {
+          "id": "4-5-03",
+          "prompt": "60점 **이상**이면 합격인데, 딱 60점인 견습생이 불합격 처리됩니다. 저주받은 줄을 고치세요.",
+          "code": "score = int(input())\nif score > 60:\n    print(\"합격\")\nelse:\n    print(\"불합격\")",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "60\n",
+              "expected": "합격"
+            },
+            {
+              "stdin": "59\n",
+              "expected": "불합격"
+            },
+            {
+              "stdin": "80\n",
+              "expected": "합격"
+            }
+          ],
+          "hints": [
+            "경계값 60을 넣어 보세요.",
+            "'이상'은 같은 값을 포함해요.",
+            "`if score >= 60:`"
+          ],
+          "solution": "score = int(input())\nif score >= 60:\n    print(\"합격\")\nelse:\n    print(\"불합격\")",
+          "explain": "경계값 오류(off-by-one)는 `>`와 `>=`를 헷갈릴 때 생긴다."
+        }
+      ]
+    }
+  ]
+}

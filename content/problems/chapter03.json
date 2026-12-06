@@ -1,0 +1,494 @@
+{
+  "chapter": 3,
+  "title": "입력과 문자열",
+  "floorName": "세 번째 층: 메아리 두루마리의 방",
+  "stages": [
+    {
+      "id": "3-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "3-1-01",
+          "prompt": "한 줄에 공백으로 구분된 두 수가 들어옵니다. 둘로 **나눠** 합을 출력하세요. (입력 `3 4` → `7`)",
+          "code": "a, b = input().___()\nprint(int(a) + int(b))",
+          "tests": [
+            {
+              "stdin": "3 4\n",
+              "expected": "7"
+            },
+            {
+              "stdin": "10 -3\n",
+              "expected": "7"
+            }
+          ],
+          "hints": [
+            "문자열을 공백 기준으로 쪼개는 메서드가 있어요.",
+            "결과는 리스트이고, `a, b =`로 두 변수에 나눠 담을 수 있어요.",
+            "`split`"
+          ],
+          "solution": "a, b = input().split()\nprint(int(a) + int(b))",
+          "explain": "`input().split()`은 한 줄을 공백으로 나눈 문자열 리스트다. 코테 입력의 단골."
+        },
+        {
+          "id": "3-1-02",
+          "prompt": "주문어 `starlight`의 **첫 글자**를 출력하세요.",
+          "code": "word = \"starlight\"\nprint(word[___])",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "s"
+            }
+          ],
+          "hints": [
+            "문자열의 각 글자에는 번호(인덱스)가 있어요.",
+            "번호는 1이 아니라 0부터 시작해요.",
+            "`0`"
+          ],
+          "solution": "word = \"starlight\"\nprint(word[0])",
+          "explain": "인덱스는 0부터 센다. 마지막 글자는 `[-1]`."
+        },
+        {
+          "id": "3-1-03",
+          "prompt": "`starlight`에서 앞의 네 글자 `star`만 잘라 출력하세요.",
+          "code": "word = \"starlight\"\nprint(word[___])",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "star"
+            }
+          ],
+          "hints": [
+            "슬라이싱은 `[시작:끝]` 모양이에요.",
+            "끝 번호의 글자는 포함되지 않아요. 시작이 0이면 생략할 수 있어요.",
+            "`:4`"
+          ],
+          "solution": "word = \"starlight\"\nprint(word[:4])",
+          "explain": "`s[a:b]`는 a번부터 b-1번까지. `s[:4]`는 앞 네 글자."
+        },
+        {
+          "id": "3-1-04",
+          "prompt": "변수 값을 문자열 안에 바로 끼워 넣는 **f-string**을 완성하세요. (`루나의 레벨은 3`)",
+          "code": "name = \"루나\"\nlv = 3\nprint(___\"{name}의 레벨은 {lv}\")",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "루나의 레벨은 3"
+            }
+          ],
+          "hints": [
+            "문자열 앞에 글자 하나를 붙이면 `{}` 안의 변수가 값으로 바뀌어요.",
+            "format의 첫 글자예요.",
+            "`f`"
+          ],
+          "solution": "name = \"루나\"\nlv = 3\nprint(f\"{name}의 레벨은 {lv}\")",
+          "explain": "f-string은 `f\"...{식}...\"` 형태로, 중괄호 안의 식을 계산해 넣는다."
+        },
+        {
+          "id": "3-1-05",
+          "prompt": "문자열의 **길이**(글자 수)를 출력하세요. (출력: `3`)",
+          "code": "print(___(\"주문서\"))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3"
+            }
+          ],
+          "hints": [
+            "길이(length)를 알려 주는 내장 함수가 있어요.",
+            "세 글자로 된 함수 이름이에요.",
+            "`len`"
+          ],
+          "solution": "print(len(\"주문서\"))",
+          "explain": "`len()`은 문자열, 리스트 등의 길이를 돌려준다."
+        }
+      ]
+    },
+    {
+      "id": "3-2",
+      "type": "predict",
+      "timeLimitSec": 40,
+      "problems": [
+        {
+          "id": "3-2-01",
+          "prompt": "결과는?",
+          "code": "s = \"python\"\nprint(s[-1])",
+          "choices": [
+            "p",
+            "n",
+            "o",
+            "에러"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "n"
+            }
+          ],
+          "hints": [
+            "음수 인덱스는 뒤에서부터 세요.",
+            "`-1`은 마지막 글자예요."
+          ],
+          "solution": "n",
+          "explain": "`s[-1]`은 마지막, `s[-2]`는 끝에서 두 번째 글자."
+        },
+        {
+          "id": "3-2-02",
+          "prompt": "결과는?",
+          "code": "s = \"python\"\nprint(s[1:4])",
+          "choices": [
+            "pyt",
+            "yth",
+            "ytho",
+            "pyth"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "yth"
+            }
+          ],
+          "hints": [
+            "1번 글자는 `y`예요(0부터 셈).",
+            "끝 번호 4의 글자는 빠져요."
+          ],
+          "solution": "yth",
+          "explain": "`[1:4]`는 1, 2, 3번 글자."
+        },
+        {
+          "id": "3-2-03",
+          "prompt": "결과는?",
+          "code": "print(\"물-불-흙\".split(\"-\"))",
+          "choices": [
+            "['물', '불', '흙']",
+            "물 불 흙",
+            "['물-불-흙']",
+            "('물', '불', '흙')"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "['물', '불', '흙']"
+            }
+          ],
+          "hints": [
+            "`split(\"-\")`은 `-`를 기준으로 쪼개요.",
+            "결과는 리스트예요."
+          ],
+          "solution": "['물', '불', '흙']",
+          "explain": "`split(구분자)`는 구분자로 나눈 리스트를 돌려준다. 인자가 없으면 공백 기준."
+        },
+        {
+          "id": "3-2-04",
+          "prompt": "결과를 정확히 적으세요.",
+          "code": "print(\"별\" * 3 + \"!\")",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "별별별!"
+            }
+          ],
+          "hints": [
+            "`*`가 `+`보다 먼저예요.",
+            "문자열 * 3은 세 번 반복이에요."
+          ],
+          "solution": "별별별!",
+          "explain": "문자열에도 연산 우선순위가 똑같이 적용된다."
+        },
+        {
+          "id": "3-2-05",
+          "prompt": "메서드를 이어 쓰면? 결과를 정확히 적으세요.",
+          "code": "print(\"  mana  \".strip().upper())",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "MANA"
+            }
+          ],
+          "hints": [
+            "`strip()`은 양쪽 공백을 없애요.",
+            "`upper()`는 대문자로 바꿔요."
+          ],
+          "solution": "MANA",
+          "explain": "메서드는 왼쪽부터 차례로 적용된다. 문자열 메서드는 새 문자열을 돌려준다."
+        }
+      ]
+    },
+    {
+      "id": "3-3",
+      "type": "block",
+      "timeLimitSec": 110,
+      "problems": [
+        {
+          "id": "3-3-01",
+          "prompt": "`ends(s)`는 문자열의 첫 글자와 마지막 글자를 이어 돌려줍니다. 예: `ends(\"python\")` → `\"pn\"`",
+          "starter": "def ends(s):\n    ",
+          "entry": "ends",
+          "tests": [
+            {
+              "args": [
+                "python"
+              ],
+              "expected": "pn"
+            },
+            {
+              "args": [
+                "a"
+              ],
+              "expected": "aa"
+            },
+            {
+              "args": [
+                "별빛탑"
+              ],
+              "expected": "별탑"
+            }
+          ],
+          "hints": [
+            "첫 글자는 `s[0]`.",
+            "마지막 글자는 `s[-1]`.",
+            "`return s[0] + s[-1]`"
+          ],
+          "solution": "def ends(s):\n    return s[0] + s[-1]",
+          "explain": "양수 인덱스는 앞에서, 음수 인덱스는 뒤에서부터 센다."
+        },
+        {
+          "id": "3-3-02",
+          "prompt": "거울 주문 `mirror(s)`는 문자열을 거꾸로 뒤집어 돌려줍니다. 예: `mirror(\"abc\")` → `\"cba\"`",
+          "starter": "def mirror(s):\n    ",
+          "entry": "mirror",
+          "tests": [
+            {
+              "args": [
+                "abc"
+              ],
+              "expected": "cba"
+            },
+            {
+              "args": [
+                "별과 달"
+              ],
+              "expected": "달 과별"
+            },
+            {
+              "args": [
+                ""
+              ],
+              "expected": ""
+            }
+          ],
+          "hints": [
+            "슬라이싱에는 세 번째 칸 `[시작:끝:간격]`이 있어요.",
+            "간격이 -1이면 뒤에서부터 읽어요.",
+            "`return s[::-1]`"
+          ],
+          "solution": "def mirror(s):\n    return s[::-1]",
+          "explain": "`s[::-1]`은 문자열을 뒤집는 관용구다."
+        },
+        {
+          "id": "3-3-03",
+          "prompt": "`count_char(s, c)`는 문자열 `s` 안에 글자 `c`가 몇 번 나오는지 돌려줍니다. 예: `count_char(\"banana\", \"a\")` → `3`",
+          "starter": "def count_char(s, c):\n    ",
+          "entry": "count_char",
+          "tests": [
+            {
+              "args": [
+                "banana",
+                "a"
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                "별별달별",
+                "별"
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                "abc",
+                "z"
+              ],
+              "expected": 0
+            }
+          ],
+          "hints": [
+            "문자열에는 개수를 세는 메서드가 있어요.",
+            "영어로 '세다'예요.",
+            "`return s.count(c)`"
+          ],
+          "solution": "def count_char(s, c):\n    return s.count(c)",
+          "explain": "`s.count(x)`는 부분 문자열 x가 나오는 횟수다."
+        }
+      ]
+    },
+    {
+      "id": "3-4",
+      "type": "full",
+      "timeLimitSec": 170,
+      "problems": [
+        {
+          "id": "3-4-01",
+          "prompt": "한 줄에 두 정수가 공백으로 주어집니다. 두 수의 곱을 출력하세요.\n\n**입력 예**\n```\n6 7\n```\n**출력 예**\n```\n42\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "6 7\n",
+              "expected": "42"
+            },
+            {
+              "stdin": "-3 5\n",
+              "expected": "-15"
+            },
+            {
+              "stdin": "0 99\n",
+              "expected": "0"
+            }
+          ],
+          "hints": [
+            "`input().split()`으로 두 조각을 얻으세요.",
+            "조각은 문자열이니 `int()`로 바꿔야 해요.",
+            "`a, b = input().split()` / `print(int(a) * int(b))`"
+          ],
+          "solution": "a, b = input().split()\nprint(int(a) * int(b))",
+          "explain": "`a, b = map(int, input().split())`처럼 한 번에 바꾸는 방법도 있다(9장)."
+        },
+        {
+          "id": "3-4-02",
+          "prompt": "주문어 하나가 주어집니다. 대문자로 바꾼 주문어와 글자 수를 공백으로 구분해 출력하세요.\n\n**입력 예**\n```\nlumos\n```\n**출력 예**\n```\nLUMOS 5\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "lumos\n",
+              "expected": "LUMOS 5"
+            },
+            {
+              "stdin": "a\n",
+              "expected": "A 1"
+            },
+            {
+              "stdin": "Starfall\n",
+              "expected": "STARFALL 8"
+            }
+          ],
+          "hints": [
+            "`upper()`와 `len()`을 쓰세요.",
+            "`print`에 값 두 개를 쉼표로 넘기면 공백으로 구분돼요.",
+            "`w = input()` / `print(w.upper(), len(w))`"
+          ],
+          "solution": "w = input()\nprint(w.upper(), len(w))",
+          "explain": "`print(a, b)`는 기본적으로 공백 한 칸으로 값을 구분한다."
+        },
+        {
+          "id": "3-4-03",
+          "prompt": "`YYYY-MM-DD` 형식의 날짜가 주어집니다. `YYYY년 M월 D일`로 출력하세요. (앞자리 0은 빼기)\n\n**입력 예**\n```\n2026-03-07\n```\n**출력 예**\n```\n2026년 3월 7일\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "2026-03-07\n",
+              "expected": "2026년 3월 7일"
+            },
+            {
+              "stdin": "1999-12-31\n",
+              "expected": "1999년 12월 31일"
+            },
+            {
+              "stdin": "2000-01-01\n",
+              "expected": "2000년 1월 1일"
+            }
+          ],
+          "hints": [
+            "`split(\"-\")`으로 세 조각을 얻으세요.",
+            "`int(\"03\")`은 `3`이 돼요.",
+            "`y, m, d = input().split(\"-\")` / `print(f\"{y}년 {int(m)}월 {int(d)}일\")`"
+          ],
+          "solution": "y, m, d = input().split(\"-\")\nprint(f\"{y}년 {int(m)}월 {int(d)}일\")",
+          "explain": "구분자가 공백이 아니면 `split()`에 구분자를 넘긴다. `int()`는 앞의 0을 없애 준다."
+        }
+      ]
+    },
+    {
+      "id": "3-5",
+      "type": "debug",
+      "timeLimitSec": 110,
+      "problems": [
+        {
+          "id": "3-5-01",
+          "prompt": "`3 4`를 넣으면 `7`이 나와야 하는데 `34`가 나옵니다. 저주받은 줄을 고치세요.",
+          "code": "a, b = input().split()\nprint(a + b)",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "3 4\n",
+              "expected": "7"
+            },
+            {
+              "stdin": "10 20\n",
+              "expected": "30"
+            }
+          ],
+          "hints": [
+            "`split()`의 결과 조각은 문자열이에요.",
+            "더하기 전에 정수로 바꾸세요.",
+            "`print(int(a) + int(b))`"
+          ],
+          "solution": "a, b = input().split()\nprint(int(a) + int(b))",
+          "explain": "`split()` 결과는 항상 문자열 리스트다."
+        },
+        {
+          "id": "3-5-02",
+          "prompt": "마지막 글자를 출력하려는데 `IndexError`가 납니다. 저주받은 줄을 고치세요.",
+          "code": "s = input()\nprint(s[len(s)])",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "python\n",
+              "expected": "n"
+            },
+            {
+              "stdin": "별\n",
+              "expected": "별"
+            }
+          ],
+          "hints": [
+            "길이가 6이면 인덱스는 0~5예요.",
+            "마지막 인덱스는 `len(s) - 1`, 또는 `-1`.",
+            "`print(s[-1])`"
+          ],
+          "solution": "s = input()\nprint(s[-1])",
+          "explain": "`IndexError`는 없는 번호를 읽으려 했다는 뜻이다. 마지막 인덱스는 길이 - 1."
+        },
+        {
+          "id": "3-5-03",
+          "prompt": "인사 주문이 `안녕, {name}!`을 글자 그대로 출력합니다. 저주받은 줄을 고치세요.",
+          "code": "name = input()\nprint(\"안녕, {name}!\")",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "루나\n",
+              "expected": "안녕, 루나!"
+            },
+            {
+              "stdin": "아르\n",
+              "expected": "안녕, 아르!"
+            }
+          ],
+          "hints": [
+            "중괄호가 값으로 바뀌려면 특별한 문자열이어야 해요.",
+            "따옴표 앞에 빠진 글자가 있어요.",
+            "`print(f\"안녕, {name}!\")`"
+          ],
+          "solution": "name = input()\nprint(f\"안녕, {name}!\")",
+          "explain": "`f`를 빼먹으면 중괄호가 그대로 출력된다. 자주 하는 실수!"
+        }
+      ]
+    }
+  ]
+}

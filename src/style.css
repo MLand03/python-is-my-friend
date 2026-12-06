@@ -1649,3 +1649,7 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(92, 225, 2
   100% { opacity: 0; transform: translateY(-20px) scale(.96); }
 }
 .reduce-motion .final-call span { animation: none; opacity: 0; }
+
+/* 결과: 가장 빠른 시전 */
+.fastest { text-align: center; font-size: 13px; color: var(--muted); margin: 2px 0 6px; animation: ending-rise .6s ease-out 1s both; }
+.fastest b { color: #ffe39a; font-weight: 600; }

@@ -280,6 +280,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   // 수정구슬: 결과가 한 글자씩 떠오르듯 적힌다 (길어도 0.7초 안에 끝)
   let typingRaf = 0;
   const cheered = new Set<string>();
+  let fastest: { n: number; sec: number } | undefined;
   /** 의뢰인 아이콘이 결과에 반응한다: 기쁘면 폴짝, 아쉬우면 고개를 젓는다 */
   function reactRequester(kind: 'glad' | 'sad') {
     const ic = el.querySelector<HTMLElement>('.requester .rq-icon');
@@ -574,6 +575,10 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       const who = requesterFor(p.id);
       reactRequester('glad');
       recordHelped(who);
+      if (!practice) {
+        const took = stage.timeLimitSec - remaining;
+        if (!fastest || took < fastest.sec) fastest = { n: idx + 1, sec: took };
+      }
       log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}\n${who.icon} ${who.thanks}`, 'good');
       workEl.classList.add('cast-success');
       manaPulse(1);
@@ -1003,7 +1008,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       setTimeout(() => showRushResult({ chapter, score, solved: solvedN, total: stage.problems.length, maxCombo, cleared, wrongIds: [...wrongIds] }), wait);
       return;
     }
-    const outcome: StageOutcome = { chapter, stage, cleared, stars, score, maxCombo, shadow, wrongIds: [...wrongIds], practice };
+    const outcome: StageOutcome = { chapter, stage, cleared, stars, score, maxCombo, shadow, wrongIds: [...wrongIds], practice, fastest };
     setTimeout(() => showResult(outcome), wait);
   }
 

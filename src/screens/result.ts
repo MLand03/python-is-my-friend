@@ -23,6 +23,8 @@ export interface StageOutcome {
   shadow: number;
   wrongIds: string[];
   practice?: boolean;
+  /** 가장 빨리 푼 의뢰 (번호, 걸린 초) */
+  fastest?: { n: number; sec: number };
 }
 
 export function showResult(o: StageOutcome) {
@@ -77,6 +79,7 @@ export function showResult(o: StageOutcome) {
           <div><small>최대 콤보</small><b>${o.maxCombo}</b></div>
           <div><small>그림자 결정</small><b>${o.shadow}</b></div>
         </div>
+        ${o.fastest ? `<div class="fastest" title="이번 스테이지에서 가장 빨리 성공한 의뢰">⚡ 가장 빠른 시전 <b>의뢰 ${o.fastest.n}</b> · <b>${o.fastest.sec < 10 ? o.fastest.sec.toFixed(1) : Math.round(o.fastest.sec)}초</b></div>` : ''}
         ${helpedRow(o.stage, o.wrongIds)}
         <div class="actions center">
           <button class="btn btn-ghost" id="map">별자리로 <small class="kbd">Esc</small></button>

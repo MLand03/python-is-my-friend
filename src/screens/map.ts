@@ -121,6 +121,7 @@ export function showMap(chapterIndex?: number) {
             ${state === 'open' ? '<span class="orbit"><i></i><i></i><i></i></span>' : ''}
           </span>
           ${state === 'open' && i === firstOpen ? `<span class="quest-giver" aria-hidden="true">${requesterFor(s.problems[0].id).icon}<i>!</i></span>` : ''}
+          ${progress.lastStage === s.id ? '<span class="bookmark" title="마지막으로 펼친 별" aria-hidden="true"></span>' : ''}
           <span class="label"><b>${s.id}</b> ${TYPE_LABEL[s.type]}</span>
           <span class="rating" aria-hidden="true">${starText(stars)}</span>
         </button>`;

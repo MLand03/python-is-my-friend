@@ -54,6 +54,10 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   setSkyHue(hueForChapter(chapter.chapter));
   setBgmFloor(chapter.chapter);
   const practice = (progress.practice && !rush) || review;
+  if (!review && !rush) {
+    progress.lastStage = stage.id; // 지도에 책갈피를 꽂아 둔다
+    saveProgress();
+  }
   let conquered = 0;
   const statuses: Status[] = stage.problems.map(() => 'pending');
   const wrongIds = new Set<string>();

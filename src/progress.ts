@@ -20,6 +20,8 @@ export interface Progress {
   rushBest?: number;
   /** 오늘(로컬 날짜) 새로 모은 별 */
   today?: { date: string; stars: number };
+  /** 마지막으로 들어간 스테이지 (지도의 책갈피) */
+  lastStage?: string;
 }
 
 function load(): Progress {

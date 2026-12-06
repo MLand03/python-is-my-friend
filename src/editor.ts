@@ -68,6 +68,8 @@ export interface EditorOptions {
   doc: string;
   readOnly?: boolean;
   onSubmit?: () => void;
+  /** 내용이 바뀔 때마다 (타자든 기호 막대든) */
+  onChange?: () => void;
   /** 빈 주문서일 때 흐릿하게 떠 있는 안내 */
   placeholder?: string;
 }
@@ -107,6 +109,10 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         }
       }),
     );
+  }
+  if (opts.onChange) {
+    const cb = opts.onChange;
+    extensions.push(EditorView.updateListener.of((u) => u.docChanged && cb()));
   }
   if (opts.placeholder) {
     const ph = document.createElement('span');

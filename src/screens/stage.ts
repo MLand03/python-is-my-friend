@@ -795,7 +795,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     workEl.innerHTML = `<div class="work-title">${title}</div><div class="editor-host" id="ed"></div>
       <div class="keybar">${keys.map((k) => `<button class="key" data-k="${escapeHtml(k)}">${escapeHtml(k)}</button>`).join('')}</div>
       ${castButtons(true)}`;
-    const view: EditorView = createEditor($(workEl, '#ed'), { doc, placeholder: doc.trim() ? undefined : '첫 줄부터 주문을 적어 보세요' });
+    const view: EditorView = createEditor($(workEl, '#ed'), { doc, placeholder: doc.trim() ? undefined : '첫 줄부터 주문을 적어 보세요', onChange: () => requestAnimationFrame(() => resonate()) });
     // 휴대폰 키보드에서 찾기 힘든 기호를 한 번에 입력하는 막대
     workEl.querySelectorAll<HTMLButtonElement>('.key').forEach((b) => {
       b.addEventListener('pointerdown', (e) => e.preventDefault());
@@ -807,6 +807,22 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         flyGlyph(b, view);
       });
     });
+    // 의뢰문 속 코드 낱말을 주문서에 적으면 그 낱말이 의뢰문에서 함께 빛난다 (처음부터 있던 낱말은 제외)
+    const idents = (t: string) => new Set(t.match(/[A-Za-z_]\w*/g) ?? []);
+    const baseline = idents(doc);
+    const resonate = () => {
+      const have = idents(view.state.doc.toString());
+      promptEl.querySelectorAll<HTMLElement>('code').forEach((c) => {
+        if (c.closest('pre')) return;
+        const w = (c.textContent ?? '').match(/[A-Za-z_]\w*/)?.[0];
+        const on = !!w && w.length >= 2 && !baseline.has(w) && have.has(w);
+        if (on && !c.classList.contains('resonant')) {
+          const r = c.getBoundingClientRect();
+          if (r.width) for (let k = 0; k < 4; k++) sparkle(r.left + Math.random() * r.width, r.top + Math.random() * r.height);
+        }
+        c.classList.toggle('resonant', on);
+      });
+    };
     bindButtons();
     return {
       answer: () => view.state.doc.toString(),

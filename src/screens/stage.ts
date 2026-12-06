@@ -101,6 +101,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         <div class="panel orb">
           <div class="orb-title">수정구슬</div>
           <pre id="console">파이썬 엔진을 깨우는 중…</pre>
+          <div class="sr-only" id="sr-console" role="status" aria-live="polite"></div>
         </div>
         <div class="panel gauge-panel">
           <div class="orb-title">그림자 결정</div>
@@ -136,6 +137,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   const hintBtn = $<HTMLButtonElement>(el, '#hint-btn');
   const workEl = $(el, '#work');
   const consoleEl = $(el, '#console');
+  // 화면 읽기 프로그램용: 글자가 한 자씩 찍히는 구슬 대신 완성된 문장을 한 번에 읽어 준다
+  const srConsole = $(el, '#sr-console');
   const loadingEl = $(el, '#loading');
 
   // Ctrl+Enter: 화면에 시전 버튼이 있으면 어디서든 시전
@@ -312,6 +315,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   }
   function log(text: string, cls = '') {
     cancelAnimationFrame(typingRaf);
+    srConsole.textContent = text;
     consoleEl.className = cls;
     const orb = consoleEl.closest('.orb');
     orb?.classList.toggle('scrying', !cls && text.endsWith('중…'));

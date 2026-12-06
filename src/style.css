@@ -984,3 +984,8 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
   background: radial-gradient(ellipse at 30% 0%, rgba(127, 233, 239, 0.25), transparent 60%); animation: orb-reveal 0.9s ease-out forwards; }
 @keyframes orb-reveal { from { opacity: 1; } to { opacity: 0; } }
 .reduce-motion .orb.scrying, .reduce-motion .orb.scrying pre { animation: none; }
+
+/* ---------- 의뢰 화면 뒤 마법진 (마나에 반응) ---------- */
+.stage-circle { position: absolute; left: 50%; top: 52%; width: min(92vh, 900px); aspect-ratio: 1; pointer-events: none; z-index: -1; opacity: 0.07;
+  transform: translate(-50%, -50%); will-change: transform, opacity; }
+@media (max-width: 760px) { .stage-circle { position: fixed; top: 50%; width: 130vw; } }

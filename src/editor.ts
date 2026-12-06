@@ -1,4 +1,4 @@
-import { sparkle } from './stars';
+import { sparkle, manaPulse } from './stars';
 import { sfx } from './audio';
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
@@ -70,6 +70,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         const c = u.view.coordsAtPos(u.state.selection.main.head);
         if (c) sparkle(c.left, (c.top + c.bottom) / 2);
         sfx.type();
+        manaPulse();
       }),
     );
   }

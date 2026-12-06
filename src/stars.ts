@@ -524,3 +524,15 @@ export function flyOrbs(from: DOMRect, to: { x: number; y: number }, n: number, 
     };
   }
 }
+
+// ---------- 마나: 타이핑할수록 차오르고 천천히 가라앉는다 (의뢰 화면 뒤 마법진이 반응) ----------
+let mana = 0;
+let manaAt = 0;
+export function manaPulse(amount = 0.06) {
+  mana = Math.min(1, manaLevel() + amount);
+  manaAt = performance.now();
+}
+export function manaLevel(): number {
+  const dt = (performance.now() - manaAt) / 1000;
+  return Math.max(0, mana - dt * 0.35);
+}

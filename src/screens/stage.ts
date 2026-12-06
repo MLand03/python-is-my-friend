@@ -6,7 +6,7 @@ import { judge, type JudgeReport } from '../grader/grader';
 import { createEditor, markErrorLine } from '../editor';
 import { explainError, friendlyText } from '../grader/explain';
 import { escapeHtml, md } from '../md';
-import { burst, gloom, setSkyHue, hueForChapter, sparkle, flyOrbs } from '../stars';
+import { burst, gloom, setSkyHue, hueForChapter, sparkle, flyOrbs, manaPulse, manaLevel } from '../stars';
 import { magicCircle } from '../fx/magicCircle';
 import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
@@ -71,6 +71,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
 
   const el = mount(`
     <div class="stage-screen">
+      <div class="stage-circle" aria-hidden="true">${magicCircle({ code: true })}</div>
       <header class="hud">
         <button class="btn btn-ghost" id="quit">${review ? '← 오답 노트' : '← 별자리로'}</button>
         <div class="hud-title">
@@ -109,6 +110,22 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       <div class="fx-layer" id="fx" aria-hidden="true"></div>
       <div class="loading" id="loading"><div class="loading-circle">${magicCircle()}</div><p>마나를 모으는 중… (파이썬 엔진 로딩)</p></div>
     </div>`);
+
+  // 배경 마법진: 평소엔 아주 느리게, 타이핑으로 마나가 차오르면 빨라지고 밝아진다
+  const circleEl = $(el, '.stage-circle');
+  let circleAngle = 0;
+  let circleLast = performance.now();
+  const spinCircle = (t: number) => {
+    if (!circleEl.isConnected) return;
+    const m = manaLevel();
+    const dt = Math.min(64, t - circleLast);
+    circleLast = t;
+    if (!settings.reduceMotion) circleAngle += dt * (0.004 + m * 0.06);
+    circleEl.style.transform = `translate(-50%, -50%) rotate(${circleAngle.toFixed(2)}deg) scale(${(1 + m * 0.06).toFixed(3)})`;
+    circleEl.style.opacity = String(0.07 + m * 0.16);
+    requestAnimationFrame(spinCircle);
+  };
+  requestAnimationFrame(spinCircle);
 
   const railEl = $(el, '#rail');
   const promptEl = $(el, '#prompt');
@@ -353,6 +370,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       renderRail();
       log(`${typeOf(p) === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}`, 'good');
       workEl.classList.add('cast-success');
+      manaPulse(1);
       popScore(gained, mult);
       lightFlow();
       const fx = document.createElement('div');
@@ -436,6 +454,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         const r = inp.getBoundingClientRect();
         sparkle(r.right - 6, r.top + r.height / 2);
         sfx.type();
+        manaPulse();
       });
       inp.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') cast();

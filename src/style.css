@@ -1776,3 +1776,13 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 .horizon.sky-dusk { opacity: 1; background: radial-gradient(120% 90% at 50% 120%, rgba(255, 120, 90, .48), rgba(200, 90, 160, .22) 45%, transparent 75%); animation: horizon-breathe 9s ease-in-out infinite; }
 @keyframes horizon-breathe { 50% { filter: brightness(1.25); } }
 .reduce-motion .horizon { animation: none; }
+
+/* 의뢰문 칸 귀퉁이에 크게 비치는 의뢰인 그림자 */
+.rq-portrait {
+  position: absolute; right: -6px; bottom: -14px; font-size: 150px; line-height: 1; font-weight: normal;
+  opacity: .07; filter: grayscale(.6) blur(.5px); transform: rotate(-8deg);
+}
+.rq-portrait.in { animation: portrait-in 1.2s ease-out; }
+@keyframes portrait-in { from { opacity: 0; transform: rotate(-8deg) translateY(20px) scale(.9); } }
+@media (max-width: 760px) { .rq-portrait { font-size: 96px; } }
+.lite .rq-aura { display: block; } .lite .rq-aura i { display: none; }

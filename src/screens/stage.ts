@@ -93,7 +93,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       <div class="rail" id="rail"></div>
       <div class="stage-main">
         <section class="panel prompt-panel">
-          <div class="rq-aura" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
+          <div class="rq-aura" aria-hidden="true">${'<i></i>'.repeat(10)}<b class="rq-portrait"></b></div>
           <div class="guide" id="guide">${TYPE_GUIDE[stage.type]}</div>
           <div class="prompt" id="prompt"></div>
           <div class="hints" id="hints"></div>
@@ -951,6 +951,13 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       const [c1, c2] = AURA[who.icon] ?? ['#e8c46a', '#9b7bff'];
       aura.style.setProperty('--c1', c1);
       aura.style.setProperty('--c2', c2);
+      const pt = aura.querySelector<HTMLElement>('.rq-portrait');
+      if (pt && pt.textContent !== who.icon) {
+        pt.textContent = who.icon;
+        pt.classList.remove('in');
+        void pt.offsetWidth;
+        pt.classList.add('in');
+      }
     }
     setSparkPalette(AURA[who.icon] ?? null);
     promptEl.innerHTML = `<div class="requester"><button class="rq-icon" type="button" data-silent="1" title="${escapeHtml(who.name)}" aria-label="${escapeHtml(who.name)} 친밀도 보기">${who.icon}</button><span class="rq-name">${escapeHtml(who.name)}의 의뢰</span></div>${md(p.prompt)}`;

@@ -880,3 +880,17 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes lost-flicker { 50% { opacity: 0.75; } }
 @media (max-width: 760px) { .result-rays { width: 280px; height: 280px; } .perfect-seal { right: 8px; } }
 .reduce-motion .result-rays, .reduce-motion .result-screen.lost .result-panel h2 { animation: none; opacity: 1; }
+
+/* ---------- 지도: 새로 깨어난 별 ---------- */
+.constellation line.fresh { stroke: #f3d27a; stroke-width: 0.5; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 1px #f3d27a);
+  animation: draw-line 0.7s ease-out 0.15s forwards; }
+.star-node.just-opened .core { animation: node-ignite 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s both; }
+@keyframes node-ignite { 0% { transform: scale(0.4); filter: brightness(0.3) grayscale(1); } 45% { transform: scale(1.5); filter: brightness(2.2); } 100% { transform: none; filter: none; } }
+.star-node.just-opened .label, .star-node.just-opened .rating { animation: ending-rise 0.7s ease-out 0.9s both; }
+.star-node.just-cleared .core { animation: node-flare 0.9s ease-out 0.4s both; }
+@keyframes node-flare { 30% { transform: scale(1.35) rotate(20deg); filter: brightness(2) drop-shadow(0 0 12px #f3d27a); } }
+.star-node.just-cleared .rating { animation: star-pop 0.6s cubic-bezier(0.3, 1.8, 0.5, 1) 0.6s both; }
+.floor-btn.just-opened { animation: floor-open 1.6s ease-out 0.3s both; }
+@keyframes floor-open { 0% { box-shadow: 0 0 0 rgba(243, 210, 122, 0); } 30% { box-shadow: 0 0 22px rgba(243, 210, 122, 0.9); border-color: #f3d27a; } 100% { box-shadow: none; } }
+.reduce-motion .star-node.just-opened .core, .reduce-motion .star-node.just-cleared .core, .reduce-motion .floor-btn.just-opened { animation: none; }
+.reduce-motion .constellation line.fresh { animation: none; stroke-dashoffset: 0; }

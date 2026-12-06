@@ -1,4 +1,4 @@
-import { setSkyHue, hueForChapter, warp } from '../stars';
+import { setSkyHue, hueForChapter, warp, burst, sparkle } from '../stars';
 import { sfx, setBgmFloor } from '../audio';
 import { startRush } from './result';
 import { chapters, TYPE_LABEL, type Chapter } from '../content';
@@ -44,6 +44,10 @@ let resizeHooked = false;
 let current = -1;
 
 let shownChapter = -1;
+// 지난번 지도에서 본 별/층 상태: 달라진 별은 깨어나는 연출을 한다
+type NodeState = 'locked' | 'open' | 'cleared';
+const known = new Map<string, NodeState>();
+const knownFloors = new Map<number, boolean>();
 
 export function showMap(chapterIndex?: number) {
   if (chapterIndex !== undefined) current = chapterIndex;
@@ -81,13 +85,18 @@ export function showMap(chapterIndex?: number) {
     })
     .join('');
 
+  const freshNodes: number[] = [];
   const nodes = stages
     .map((s, i) => {
       const [x, y] = POINTS[i];
       const stars = progress.stars[s.id] ?? 0;
-      const state = !isStageUnlocked(chapter, i) ? 'locked' : stars > 0 ? 'cleared' : 'open';
+      const state: NodeState = !isStageUnlocked(chapter, i) ? 'locked' : stars > 0 ? 'cleared' : 'open';
+      const before = known.get(s.id);
+      const fresh = before && before !== state ? (state === 'cleared' ? 'just-cleared' : state === 'open' ? 'just-opened' : '') : '';
+      known.set(s.id, state);
+      if (fresh) freshNodes.push(i);
       return `
-        <button class="star-node ${state}" style="left:${x}%;top:${y}%" data-i="${i}" ${state === 'locked' ? 'disabled' : ''}
+        <button class="star-node ${state} ${fresh}" style="left:${x}%;top:${y}%" data-i="${i}" ${state === 'locked' ? 'disabled' : ''}
           aria-label="${s.id} ${TYPE_LABEL[s.type]}, ${state === 'locked' ? '잠김' : `별 ${stars}개`}">
           <span class="core">
             <svg viewBox="-20 -20 40 40" aria-hidden="true">
@@ -110,7 +119,9 @@ export function showMap(chapterIndex?: number) {
       const got = chapterStars(c);
       const max = c.stages.length * 3;
       const done = c.stages.every((s) => (progress.stars[s.id] ?? 0) > 0);
-      return `<button class="floor-btn ${i === current ? 'active' : ''} ${done ? 'done' : ''}" data-c="${i}" ${open ? '' : 'disabled'}
+      const freshFloor = knownFloors.get(i) === false && open;
+      knownFloors.set(i, open);
+      return `<button class="floor-btn ${i === current ? 'active' : ''} ${done ? 'done' : ''} ${freshFloor ? 'just-opened' : ''}" data-c="${i}" ${open ? '' : 'disabled'}
         title="${open ? c.title : '앞 층을 끝까지 밝히면 열려요'}">
         <span class="fl-no">${c.chapter}층</span>
         <span class="fl-name">${open ? c.title : '봉인됨'}</span>
@@ -177,6 +188,23 @@ export function showMap(chapterIndex?: number) {
   });
   $(el, '#prev').addEventListener('click', () => showMap(current - 1));
   $(el, '#next').addEventListener('click', () => showMap(current + 1));
+  // 새로 깨어난 별: 선이 이어지고 별이 불붙듯 켜진다
+  if (freshNodes.length) {
+    const svgLines = el.querySelectorAll<SVGLineElement>('.constellation line');
+    freshNodes.forEach((i, k) => {
+      const node = el.querySelector<HTMLElement>(`.star-node[data-i="${i}"]`);
+      if (i > 0 && node?.classList.contains('just-opened')) svgLines[i - 1]?.classList.add('fresh');
+      setTimeout(() => {
+        if (!node?.isConnected) return;
+        const r = node.querySelector('.core')!.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        burst(cx, cy, node.classList.contains('just-opened') ? 60 : 36);
+        for (let j = 0; j < 5; j++) sparkle(cx + (Math.random() - 0.5) * 40, cy + (Math.random() - 0.5) * 40);
+        sfx.awaken(node.classList.contains('just-opened'));
+      }, 450 + k * 650);
+    });
+  }
   // scrollIntoView는 문서 전체까지 가로로 밀어 버리므로(휴대폰) 층 막대만 직접 스크롤한다.
   const bar = el.querySelector<HTMLElement>('.floor-bar');
   const active = el.querySelector<HTMLElement>('.floor-btn.active');

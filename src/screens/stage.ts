@@ -540,18 +540,42 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       const want = new Set(p.bugLines ?? []);
       const right = picked.size === want.size && [...picked].every((n) => want.has(n));
       sfx.accuse(right);
+      const pickedEls = [...workEl.querySelectorAll<HTMLElement>('.line.picked')];
       if (!right) {
         combo = 0;
         wrongIds.add(p.id);
         log(`✗ 저주는 다른 곳에 숨어 있어요. (저주받은 줄: ${want.size}개)`, 'bad');
+        // 잘못 지목한 줄은 움찔하며 빛이 꺼진다
+        pickedEls.forEach((b) => {
+          b.classList.remove('miss');
+          void b.offsetWidth;
+          b.classList.add('miss');
+        });
         addShadow(1);
         return;
       }
       log('✦ 저주를 찾아냈어요! 이제 주문을 고쳐서 시전하세요.', 'good');
-      const fixed = buildEditor(p.code ?? '', '2. 저주를 풀어 주문을 고치세요');
-      area.answer = fixed.answer;
-      area.markError = fixed.markError;
-      fixed.focus?.();
+      // 정체가 드러난 저주: 줄에서 그림자가 피어오르고, 잠시 뒤 고칠 수 있는 주문서로 바뀐다
+      const btn = $<HTMLButtonElement>(workEl, '#accuse');
+      btn.disabled = true;
+      workEl.querySelectorAll<HTMLButtonElement>('.line').forEach((b) => (b.disabled = true));
+      pickedEls.forEach((b, i) => {
+        b.classList.add('revealed');
+        setTimeout(() => {
+          const r = b.getBoundingClientRect();
+          gloom(r.left + r.width * 0.3, r.top + r.height / 2, 18);
+          for (let k = 0; k < 3; k++) sparkle(r.left + Math.random() * r.width * 0.6, r.top + r.height / 2);
+        }, i * 120);
+      });
+      setTimeout(() => {
+        if (ended) return;
+        const fixed = buildEditor(p.code ?? '', '2. 저주를 풀어 주문을 고치세요');
+        area.answer = fixed.answer;
+        area.markError = fixed.markError;
+        // 방금 지목한 저주의 자리를 표시해 두어 어디를 고칠지 이어지게 한다
+        fixed.markError?.(Math.min(...want));
+        fixed.focus?.();
+      }, settings.reduceMotion ? 0 : 750);
     });
     return area;
   }

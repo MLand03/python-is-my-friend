@@ -53,6 +53,8 @@ let shownChapter = -1;
 type NodeState = 'locked' | 'open' | 'cleared';
 const known = new Map<string, NodeState>();
 const knownFloors = new Map<number, boolean>();
+/** 지난번 지도에서 본 별 총합. 늘었으면 숫자가 굴러 올라간다 */
+let lastTotal = -1;
 
 export function showMap(chapterIndex?: number) {
   if (chapterIndex !== undefined) current = chapterIndex;
@@ -157,7 +159,7 @@ export function showMap(chapterIndex?: number) {
           <div class="floor">제 ${chapter.chapter}장 · ${chapter.title} <span class="rank-badge">🎖 ${currentTitle().name}</span></div>
           <h2>${chapter.floorName}</h2>
         </div>
-        <div class="total-stars" title="모은 별">★ ${total} <small>/ ${totalMax}</small></div>
+        <div class="total-stars" title="모은 별">★ <b class="ts-num">${lastTotal >= 0 && lastTotal < total ? lastTotal : total}</b> <small>/ ${totalMax}</small></div>
         <button class="btn btn-ghost notes-btn" id="notes" title="오답 노트">📜<span class="nb-label"> 오답 노트</span>${progress.wrong.length ? ` <b>${progress.wrong.length}</b>` : ''}</button>
         <button class="btn btn-ghost notes-btn" id="trophies" title="업적">🏅<span class="nb-label"> 업적</span> <small>${unlocked().size}/${ACHIEVEMENTS.length}</small></button>
         <button class="btn btn-ghost notes-btn" id="rush" title="별똥별 러시: 깨운 빈칸·예측 문제가 무작위로 쏟아져요">🌠<span class="nb-label"> 러시</span>${progress.rushBest ? ` <small>${progress.rushBest}</small>` : ''}</button>
@@ -215,6 +217,7 @@ export function showMap(chapterIndex?: number) {
   driftRunes(el.querySelector<HTMLElement>('.map-screen') ?? el);
   mapKeys(el, chapter, prevOpen, nextOpen);
   starPeek(el, chapter);
+  rollTotal(el, total);
 
   // 새로 깨어난 별: 선이 이어지고 별이 불붙듯 켜진다
   if (freshNodes.length) {
@@ -394,4 +397,27 @@ function mapKeys(el: HTMLElement, chapter: Chapter, prevOpen: boolean, nextOpen:
   };
   mapKeyHandler = handler;
   document.addEventListener('keydown', handler);
+}
+
+/** 결과 화면에서 돌아왔을 때 늘어난 별만큼 총합이 하나씩 올라간다 */
+function rollTotal(el: HTMLElement, total: number) {
+  const from = lastTotal;
+  lastTotal = total;
+  if (from < 0 || from >= total) return;
+  const num = el.querySelector<HTMLElement>('.ts-num');
+  const box = el.querySelector<HTMLElement>('.total-stars');
+  if (!num || !box) return;
+  let v = from;
+  const step = () => {
+    if (!num.isConnected) return;
+    v++;
+    num.textContent = String(v);
+    box.classList.remove('tick');
+    void box.offsetWidth;
+    box.classList.add('tick');
+    sfx.count(Math.min(1, (v - from) / Math.max(1, total - from)));
+    if (v < total) setTimeout(step, 180);
+    else setTimeout(() => box.classList.remove('tick'), 400);
+  };
+  setTimeout(step, 700);
 }

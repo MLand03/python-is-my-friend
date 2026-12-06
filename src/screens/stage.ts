@@ -425,12 +425,14 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
 
   // 다른 탭으로 가면 모래시계가 멈추고, 돌아오면 반짝이며 다시 흐른다
   let pausedByHide = false;
+  let hiddenAt = 0;
   const onVisibility = () => {
     if (ended || !el.isConnected) return document.removeEventListener('visibilitychange', onVisibility);
     if (document.hidden && timer !== undefined) {
       clearInterval(timer);
       timer = undefined;
       pausedByHide = true;
+      hiddenAt = performance.now();
     } else if (!document.hidden && pausedByHide) {
       pausedByHide = false;
       if (document.querySelector('.quit-ask')) return;
@@ -440,6 +442,11 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       note.innerHTML = '<span>⏳</span> 자리를 비운 동안 모래시계를 멈춰 두었어요';
       fxEl.appendChild(note);
       setTimeout(() => note.remove(), 2600);
+      // 의뢰인이 돌아온 마법사를 반긴다 (오래 비웠으면 조금 다르게)
+      const away = (performance.now() - hiddenAt) / 1000;
+      const w = requesterFor(stage.problems[idx].id);
+      const lines = away > 60 ? BACK_LONG : BACK_SHORT;
+      setTimeout(() => { if (!ended && el.isConnected) sayRequester(`${w.icon} ${lines[Math.floor(Math.random() * lines.length)]}`); }, 700);
     }
   };
   document.addEventListener('visibilitychange', onVisibility);
@@ -1105,3 +1112,6 @@ const AURA: Record<string, [string, string]> = {
   '🐉': ['#ff6b4a', '#ffb347'],
   '🔭': ['#7fd4ff', '#fff6c2'],
 };
+
+const BACK_SHORT = ['어, 돌아오셨네요!', '기다리고 있었어요.', '잠깐 별 보고 오셨나요?', '자, 이어서 해 볼까요?'];
+const BACK_LONG = ['오래 기다렸어요… 그래도 와 주셨군요!', '촛불이 거의 꺼질 뻔했어요.', '다시 와 줘서 고마워요. 천천히 해요.', '잠든 줄 알았어요! 이어서 가요.'];

@@ -91,6 +91,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
           <div class="gauge" id="gauge">${CRYSTAL.repeat(MAX_SHADOW)}</div>
         </div>
       </footer>
+      <div class="vignette" id="vignette" aria-hidden="true"></div>
+      <div class="fx-layer" id="fx" aria-hidden="true"></div>
       <div class="loading" id="loading"><div class="loading-circle">${magicCircle()}</div><p>마나를 모으는 중… (파이썬 엔진 로딩)</p></div>
     </div>`);
 
@@ -126,7 +128,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     railEl.innerHTML = stage.problems
       .map((_, i) => {
         const pct = statuses[i] === 'current' && !practice ? (remaining / stage.timeLimitSec) * 100 : 0;
-        return `<div class="scroll ${statuses[i]}">
+        const urgent = statuses[i] === 'current' && !practice && remaining <= 10;
+        return `<div class="scroll ${statuses[i]} ${urgent ? 'urgent' : ''}">
           <span>의뢰 ${i + 1}</span>
           ${statuses[i] === 'current' && !practice ? `<div class="timebar"><i style="width:${pct}%"></i></div><small>${Math.ceil(remaining)}초</small>` : ''}
           ${statuses[i] === 'done' ? '<small>완료 ✦</small>' : ''}
@@ -203,6 +206,10 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     shadow = Math.min(MAX_SHADOW, shadow + n);
     renderHud();
     sfx.crystal();
+    const v = $(el, '#vignette');
+    v.classList.remove('on');
+    void v.offsetWidth;
+    v.classList.add('on');
     workEl.classList.remove('shake');
     void workEl.offsetWidth;
     workEl.classList.add('shake');
@@ -251,6 +258,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       renderRail();
       log(`${stage.type === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}`, 'good');
       workEl.classList.add('cast-success');
+      popScore(gained, mult);
+      lightFlow();
       const fx = document.createElement('div');
       fx.className = 'cast-circle';
       fx.innerHTML = magicCircle({ code: true });
@@ -406,6 +415,69 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     return area;
   }
 
+  // ---------- 연출 ----------
+  const fxEl = $(el, '#fx');
+
+  /** 3, 2, 1, 시전! 카운트다운 */
+  function countdown(n: number): Promise<void> {
+    if (n <= 0) return Promise.resolve();
+    return new Promise((resolve) => {
+      const box = document.createElement('div');
+      box.className = 'countdown';
+      fxEl.appendChild(box);
+      let k = n;
+      const step = () => {
+        if (ended) {
+          box.remove();
+          return resolve();
+        }
+        box.innerHTML = `<span>${k > 0 ? k : '시전!'}</span>`;
+        sfx.countdown(k <= 0);
+        if (k <= 0) {
+          setTimeout(() => {
+            box.remove();
+            resolve();
+          }, 450);
+          return;
+        }
+        k--;
+        setTimeout(step, 650);
+      };
+      step();
+    });
+  }
+
+  /** 정답 점수가 떠오르고, 콤보가 2 이상이면 크게 외친다 */
+  function popScore(gained: number, mult: number) {
+    const r = workEl.getBoundingClientRect();
+    const host = el.getBoundingClientRect();
+    const pop = document.createElement('div');
+    pop.className = 'score-pop';
+    pop.textContent = `+${gained}`;
+    pop.style.left = `${r.left - host.left + r.width / 2}px`;
+    pop.style.top = `${r.top - host.top + r.height * 0.35}px`;
+    fxEl.appendChild(pop);
+    setTimeout(() => pop.remove(), 1400);
+    if (combo >= 2) {
+      const c = document.createElement('div');
+      c.className = `combo-flash tier-${mult >= 2 ? 3 : mult >= 1.5 ? 2 : 1}`;
+      c.innerHTML = `<b>${combo}</b><span>COMBO</span><small>×${mult}</small>`;
+      fxEl.appendChild(c);
+      setTimeout(() => c.remove(), 1300);
+    }
+  }
+
+  /** 주문서의 줄을 따라 빛이 흐른다 */
+  function lightFlow() {
+    const lines = workEl.querySelectorAll<HTMLElement>('.cm-line, .code-view, .line');
+    lines.forEach((ln, i) => {
+      ln.style.setProperty('--flow-delay', `${i * 60}ms`);
+      ln.classList.remove('flow');
+      void ln.offsetWidth;
+      ln.classList.add('flow');
+    });
+  }
+
   // ---------- 진행 ----------
   function loadProblem() {
     const p = stage.problems[idx];
@@ -475,7 +547,9 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     .then(() => {
       if (ended) return;
       loadingEl.remove();
-      loadProblem();
+      countdown(review ? 0 : 3).then(() => {
+        if (!ended) loadProblem();
+      });
     })
     .catch((err) => {
       loadingEl.innerHTML = `<p>파이썬 엔진을 불러오지 못했어요.<br><small>${escapeHtml(String(err))}</small></p>`;

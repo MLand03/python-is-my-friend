@@ -1,7 +1,7 @@
 import type { Chapter, Stage } from '../content';
 import { TYPE_LABEL, nextStageOf, chapters } from '../content';
 import { md, escapeHtml } from '../md';
-import { recordStage } from '../progress';
+import { recordStage, progress } from '../progress';
 import { burst } from '../stars';
 import { mount, $ } from './ui';
 import { magicCircle } from '../fx/magicCircle';
@@ -21,7 +21,12 @@ export interface StageOutcome {
 }
 
 export function showResult(o: StageOutcome) {
+  const prevBest = progress.best[o.stage.id] ?? 0;
+  const prevStars = progress.stars[o.stage.id] ?? 0;
+  const newBest = o.cleared && prevBest > 0 && o.score > prevBest;
+  const firstClear = o.cleared && prevStars === 0;
   recordStage(o.stage.id, o.stars, o.cleared ? o.score : 0, o.wrongIds);
+  const solved = o.stage.problems.length - o.wrongIds.length;
   const next = o.cleared ? nextStageOf(o.stage) : undefined;
   const nextIsNewFloor = next && next.chapter !== o.chapter;
 
@@ -45,12 +50,15 @@ export function showResult(o: StageOutcome) {
       <div class="panel result-panel">
         <div class="floor">${o.stage.id} · ${TYPE_LABEL[o.stage.type]}</div>
         <h2>${o.cleared ? '의뢰 완수' : '그림자에 잠식당했어요'}</h2>
+        ${firstClear ? '<div class="first-clear">✦ 새로운 별이 깨어났어요 ✦</div>' : ''}
+        ${!o.cleared ? '<p class="tiny">해설 카드를 읽고 다시 도전해 보세요. 연습 모드에서는 타이머 없이 풀 수 있어요.</p>' : ''}
         <div class="result-emblem">
           <div class="result-circle ${o.cleared ? '' : 'dim'}">${magicCircle()}</div>
           <div class="big-stars">${[0, 1, 2].map((i) => `<span class="${i < o.stars ? 'on' : ''}" style="animation-delay:${0.3 + i * 0.35}s">★</span>`).join('')}</div>
         </div>
         <div class="result-stats">
-          <div><small>점수</small><b>${o.score}</b></div>
+          <div><small>점수</small><b id="score-count">0</b>${newBest ? '<em class="ribbon">최고 기록!</em>' : ''}</div>
+          <div><small>한 번에 성공</small><b>${solved}/${o.stage.problems.length}</b></div>
           <div><small>최대 콤보</small><b>${o.maxCombo}</b></div>
           <div><small>그림자 결정</small><b>${o.shadow}</b></div>
         </div>
@@ -69,6 +77,17 @@ export function showResult(o: StageOutcome) {
   $(el, '#map').addEventListener('click', () => showMap(chapters.indexOf(o.chapter)));
   $(el, '#retry').addEventListener('click', () => startStage(o.chapter, o.stage));
   if (next) $(el, '#next').addEventListener('click', () => startStage(next.chapter, next.stage));
+  // 점수 올라가는 연출
+  const scoreEl = $(el, '#score-count');
+  const t0 = performance.now();
+  const dur = Math.min(1600, 400 + o.score);
+  const tick = (t: number) => {
+    const k = Math.min(1, (t - t0) / dur);
+    scoreEl.textContent = String(Math.round(o.score * (1 - Math.pow(1 - k, 3))));
+    if (k < 1 && scoreEl.isConnected) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
   if (o.cleared) {
     sfx.clear();
     for (let i = 0; i < o.stars; i++) setTimeout(() => sfx.star(i), 500 + i * 350);

@@ -2,7 +2,7 @@ import { chapters, findProblem, TYPE_LABEL, type ProblemRef } from '../content';
 import { progress, saveProgress } from '../progress';
 import { md, escapeHtml } from '../md';
 import { highlightPython } from '../highlight';
-import { mount, $ } from './ui';
+import { mount, $, setTitleSoon } from './ui';
 import { showMap } from './map';
 import { startStage } from './stage';
 import { requesterFor } from '../lore';
@@ -56,6 +56,7 @@ export function showNotes(toast?: string) {
         <p class="tiny">의뢰를 틀리거나 시간 안에 못 풀면 여기에 모여요. 다시 풀어 맞히면 사라집니다.</p>
       </div>`;
 
+  setTitleSoon('📜 오답 노트');
   const el = mount(`
     <div class="notes-screen">
       <header class="map-header">

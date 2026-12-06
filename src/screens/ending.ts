@@ -2,7 +2,7 @@
 import { chapters } from '../content';
 import { progress, chapterStars, saveProgress } from '../progress';
 import { stats, currentTitle } from '../achievements';
-import { mount, $ } from './ui';
+import { mount, $, setTitleSoon } from './ui';
 import { magicCircle } from '../fx/magicCircle';
 import { burst } from '../stars';
 import { sfx } from '../audio';
@@ -32,6 +32,7 @@ export function showEnding(onDone: () => void) {
   progress.seen = Array.from(new Set([...(progress.seen ?? []), 'ending']));
   saveProgress();
 
+  setTitleSoon('🌟 아스트라의 별');
   const el = mount(`
     <div class="ending-screen">
       <div class="ending-circle">${magicCircle()}</div>

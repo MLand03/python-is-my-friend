@@ -4,7 +4,7 @@ import { sfx, setBgmFloor } from '../audio';
 import { startRush } from './result';
 import { chapters, TYPE_LABEL, TYPE_GUIDE, type Chapter } from '../content';
 import { progress, saveProgress, chapterStars, isChapterUnlocked, isStageUnlocked, defaultChapterIndex } from '../progress';
-import { mount, $, starText } from './ui';
+import { mount, $, setTitleSoon, starText } from './ui';
 import { showTitle } from './title';
 import { startStage } from './stage';
 import { magicCircle } from '../fx/magicCircle';
@@ -155,6 +155,7 @@ export function showMap(chapterIndex?: number) {
   const allLit = stages.every((s) => (progress.stars[s.id] ?? 0) > 0);
   const allPerfect = stages.every((s) => (progress.stars[s.id] ?? 0) >= 3);
   const floorState = allPerfect ? 'floor-complete floor-perfect' : allLit ? 'floor-complete' : '';
+  setTitleSoon(`✦ ${chapter.chapter}층 · ${chapter.title}`);
   const el = mount(`
     <div class="map-screen ${moved > 0 ? 'floor-up' : moved < 0 ? 'floor-down' : ''} ${floorState}" data-tall="${tallNow}">
       <header class="map-header">

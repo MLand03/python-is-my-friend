@@ -830,3 +830,23 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes gauge-throb { 50% { transform: scale(1.05); filter: drop-shadow(0 0 10px rgba(255, 80, 150, 0.8)); } }
 @media (max-width: 760px) { .tension-glow { position: fixed; } }
 .reduce-motion .tension-glow.beat, .reduce-motion .tension-hard .gauge { animation: none; }
+
+/* ---------- 새 의뢰 등장: 잉크 번짐 + 주문서 펼침 ---------- */
+.prompt.unfurl {
+  -webkit-mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  animation: ink-in 0.9s ease-out both;
+}
+@keyframes ink-in {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; filter: blur(3px); opacity: 0.4; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; filter: none; opacity: 1; }
+}
+.work-panel.unfurl { animation: scroll-open 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes scroll-open {
+  from { clip-path: inset(0 49% 0 49% round 16px); filter: brightness(1.8); }
+  60% { filter: brightness(1.15); }
+  to { clip-path: inset(0 0 0 0 round 16px); filter: none; }
+}
+.reduce-motion .prompt.unfurl, .reduce-motion .work-panel.unfurl { animation: none; -webkit-mask-image: none; mask-image: none; }

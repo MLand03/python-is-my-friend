@@ -558,8 +558,19 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     }
     renderRail();
     renderHud();
+    unfurl();
     work?.focus?.();
     startTimer();
+  }
+
+  /** 새 의뢰가 펼쳐진다: 의뢰문은 잉크처럼 번져 나오고 주문서는 가운데서 좌우로 열린다 */
+  function unfurl() {
+    for (const node of [promptEl, workEl]) {
+      node.classList.remove('unfurl');
+      void node.offsetWidth;
+      node.classList.add('unfurl');
+    }
+    sfx.unfurl();
   }
 
   function nextProblem() {

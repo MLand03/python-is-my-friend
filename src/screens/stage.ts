@@ -89,6 +89,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       <div class="rail" id="rail"></div>
       <div class="stage-main">
         <section class="panel prompt-panel">
+          <div class="rq-aura" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
           <div class="guide" id="guide">${TYPE_GUIDE[stage.type]}</div>
           <div class="prompt" id="prompt"></div>
           <div class="hints" id="hints"></div>
@@ -926,6 +927,12 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     hintBtn.textContent = `힌트 1 보기 (-${HINT_PENALTY[1]}점)`;
     workEl.classList.remove('cast-success', 'shake');
     const who = requesterFor(p.id);
+    const aura = el.querySelector<HTMLElement>('.rq-aura');
+    if (aura) {
+      const [c1, c2] = AURA[who.icon] ?? ['#e8c46a', '#9b7bff'];
+      aura.style.setProperty('--c1', c1);
+      aura.style.setProperty('--c2', c2);
+    }
     promptEl.innerHTML = `<div class="requester"><button class="rq-icon" type="button" data-silent="1" title="${escapeHtml(who.name)}" aria-label="${escapeHtml(who.name)} 친밀도 보기">${who.icon}</button><span class="rq-name">${escapeHtml(who.name)}의 의뢰</span></div>${md(p.prompt)}`;
     log(`${requesterLine(p.id)}\n준비되면 시전하세요.`);
     promptEl.querySelector('.rq-icon')?.addEventListener('click', () => {
@@ -1054,3 +1061,15 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       loadingEl.querySelector('#reload')?.addEventListener('click', () => location.reload());
     });
 }
+
+/** 의뢰인마다 의뢰문 칸에 떠오르는 빛 알갱이 색 */
+const AURA: Record<string, [string, string]> = {
+  '🦉': ['#e8c46a', '#b08a5a'],
+  '🧙': ['#9b7bff', '#5ce1e6'],
+  '🐈‍⬛': ['#8affc1', '#c9a7ff'],
+  '📚': ['#fff3d6', '#ffb38a'],
+  '🌙': ['#e6ecff', '#a9c4ff'],
+  '🕯️': ['#ffb347', '#ffdf8a'],
+  '🐉': ['#ff6b4a', '#ffb347'],
+  '🔭': ['#7fd4ff', '#fff6c2'],
+};

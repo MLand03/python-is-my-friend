@@ -7,7 +7,8 @@ import { chapters } from '../content';
 import { progress, chapterStars, defaultChapterIndex } from '../progress';
 import { showEnding } from './ending';
 import { setSkyHue } from '../stars';
-import { setBgmFloor, setBgmTension } from '../audio';
+import { setBgmFloor, setBgmTension, sfx } from '../audio';
+import { settings } from '../settings';
 import { startRush } from './result';
 
 export function showTitle() {
@@ -38,8 +39,17 @@ export function showTitle() {
         <p class="tiny">별빛이 꺼진 탑에서, 코드는 곧 주문이 된다.</p>
       </div>
     </div>`);
+  let opening = false;
   $(el, '#start').addEventListener('click', async () => {
+    if (opening) return;
     if (!hasSeen('intro') && !returning) await showIntro();
+    opening = true;
+    // 서고의 문이 열린다: 마법진이 빠르게 돌며 커지고 빛이 번진다
+    if (!settings.reduceMotion) {
+      $(el, '.title-screen').classList.add('opening');
+      sfx.portal();
+      await new Promise((r) => setTimeout(r, 650));
+    }
     showMap();
   });
   $(el, '#guide').addEventListener('click', () => showIntro());

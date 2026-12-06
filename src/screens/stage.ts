@@ -211,9 +211,23 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
 
   // 한참 손이 멈춰 있으면 힌트 버튼이 은은하게 빛나며 '막히면 나를 눌러 봐' 하고 속삭인다
   let lastActive = performance.now();
-  const wake = () => {
+  let watchTimer = 0;
+  const wake = (e: Event) => {
     lastActive = performance.now();
     hintBtn.classList.remove('nudge');
+    // 의뢰인이 어깨 너머로 주문서를 들여다본다 (졸고 있었다면 화들짝 깬다)
+    const ic = el.querySelector<HTMLElement>('.requester .rq-icon');
+    if (!ic) return;
+    if (ic.classList.contains('dozing')) {
+      ic.classList.remove('dozing');
+      ic.classList.add('startled');
+      setTimeout(() => ic.classList.remove('startled'), 500);
+    }
+    if (e.type === 'keydown' && workEl.contains(e.target as Node)) {
+      ic.classList.add('watching');
+      clearTimeout(watchTimer);
+      watchTimer = window.setTimeout(() => ic.classList.remove('watching'), 1600);
+    }
   };
   el.addEventListener('keydown', wake);
   el.addEventListener('pointerdown', wake);
@@ -222,8 +236,11 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       clearInterval(nudgeTimer);
       return;
     }
-    const idle = performance.now() - lastActive > 25000;
+    const quiet = performance.now() - lastActive;
+    const idle = quiet > 25000;
     hintBtn.classList.toggle('nudge', idle && !busy && !hintBtn.disabled && statuses[idx] === 'current');
+    // 아주 오래 조용하면 의뢰인이 꾸벅꾸벅 존다 (시간이 넉넉할 때만)
+    if (quiet > 45000 && !busy && statuses[idx] === 'current' && (practice || remaining > 20)) el.querySelector('.requester .rq-icon')?.classList.add('dozing');
   }, 1000);
 
   // ---------- 화면 갱신 ----------

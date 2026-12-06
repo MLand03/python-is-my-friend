@@ -1847,3 +1847,23 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 @keyframes nt-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes nt-bob { 50% { transform: translateY(-3px) rotate(-4deg); } }
 .reduce-motion .next-teaser, .reduce-motion .nt-icon { animation: none; }
+
+/* 의뢰인이 주문서를 들여다보고, 오래 조용하면 꾸벅 존다 */
+.requester .rq-icon { position: relative; transition: rotate .35s ease, translate .35s ease, filter .6s ease; }
+.requester .rq-icon.watching { rotate: 14deg; translate: 2px 1px; }
+@media (max-width: 760px) { .requester .rq-icon.watching { rotate: 6deg; translate: 0 3px; } }
+.requester .rq-icon.dozing { rotate: -10deg; translate: 0 2px; filter: brightness(.75) saturate(.7); animation: rq-doze 3.2s ease-in-out infinite; }
+.requester .rq-icon.dozing::after {
+  content: 'z'; position: absolute; right: -8px; top: -10px; font: 600 11px var(--font-ui); color: #cfc8ff;
+  text-shadow: 0 0 6px rgba(160, 140, 255, .8); animation: rq-zz 2.4s ease-out infinite; pointer-events: none;
+}
+.requester .rq-icon.startled { animation: rq-startle .45s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes rq-doze { 0%, 100% { translate: 0 2px; } 50% { translate: 0 4px; } }
+@keyframes rq-zz {
+  0% { opacity: 0; transform: translate(0, 4px) scale(.7); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(8px, -14px) scale(1.3); }
+}
+@keyframes rq-startle { 0% { transform: none; } 40% { transform: translateY(-6px) scale(1.15); } 100% { transform: none; } }
+.reduce-motion .requester .rq-icon { transition: none; }
+.reduce-motion .requester .rq-icon.dozing, .reduce-motion .requester .rq-icon.dozing::after, .reduce-motion .requester .rq-icon.startled { animation: none; }

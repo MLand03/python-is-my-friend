@@ -38,3 +38,21 @@ export const LIBRARY_TIPS = [
   'f"{이름}" 처럼 f-문자열을 쓰면 글자 속에 값을 바로 끼워 넣을 수 있어요.',
   '같은 일을 세 번 적고 있다면, 반복문이나 함수로 묶을 때가 된 거예요.',
 ];
+
+/** 의뢰를 맡기는 서고의 주민들. 문제마다 한 명이 정해져 있다(문제 id로 고른다). */
+export const REQUESTERS: { icon: string; name: string; line: string }[] = [
+  { icon: '🦉', name: '부엉이 사서 오르', line: '책장 사이에서 부엉이가 두루마리를 떨어뜨렸어요.' },
+  { icon: '🧙', name: '늙은 마법사 헤일', line: '"젊은 견습생, 이 주문을 마무리해 주겠나?"' },
+  { icon: '🐈‍⬛', name: '검은 고양이 루나', line: '고양이가 꼬리로 두루마리를 툭 밀어 줍니다.' },
+  { icon: '📚', name: '견습 동기 피오', line: '"이거 나 혼자는 도저히 못 하겠어, 도와줘!"' },
+  { icon: '🌙', name: '달의 기록관 세레나', line: '은빛 잉크로 쓴 의뢰서가 조용히 펼쳐집니다.' },
+  { icon: '🕯', name: '등불지기 모르', line: '"등불이 하나 꺼졌다네. 주문으로 다시 밝혀 주게."' },
+  { icon: '🐉', name: '꼬마 용 키키', line: '작은 용이 불씨를 내뿜으며 의뢰서를 내밉니다.' },
+  { icon: '🔭', name: '별지기 아르노', line: '"오늘 밤 별자리 계산이 맞는지 봐 주게."' },
+];
+
+export function requesterFor(id: string) {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return REQUESTERS[h % REQUESTERS.length];
+}

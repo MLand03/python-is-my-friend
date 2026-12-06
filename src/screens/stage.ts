@@ -221,12 +221,12 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   // ---------- 화면 갱신 ----------
   function renderRail() {
     railEl.innerHTML = stage.problems
-      .map((_, i) => {
+      .map((q, i) => {
         const pct = statuses[i] === 'current' && !practice ? (remaining / stage.timeLimitSec) * 100 : 0;
         const urgent = statuses[i] === 'current' && !practice && remaining <= 10;
         const last = i === stage.problems.length - 1 && stage.problems.length > 1;
         return `<div class="scroll ${statuses[i]} ${urgent ? 'urgent' : ''} ${last ? 'last' : ''}">
-          <span>${last && statuses[i] === 'current' ? '마지막 의뢰 ✦' : `의뢰 ${i + 1}`}</span>
+          <span>${last && statuses[i] === 'current' ? '마지막 ✦' : `의뢰 ${i + 1}`}</span><em class="rail-who" aria-hidden="true">${requesterFor(q.id).icon}</em>
           ${statuses[i] === 'current' && !practice ? `<div class="timebar"><i style="width:${pct}%"></i></div><small>${Math.ceil(remaining)}초</small>` : ''}
           ${statuses[i] === 'done' ? '<small>완료 ✦</small>' : ''}
           ${statuses[i] === 'fail' ? '<small>실패</small>' : ''}

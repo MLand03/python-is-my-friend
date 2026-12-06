@@ -1653,3 +1653,12 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(92, 225, 2
 /* 결과: 가장 빠른 시전 */
 .fastest { text-align: center; font-size: 13px; color: var(--muted); margin: 2px 0 6px; animation: ending-rise .6s ease-out 1s both; }
 .fastest b { color: #ffe39a; font-weight: 600; }
+
+/* 의뢰 레일: 두루마리 귀퉁이의 의뢰인 */
+.scroll { position: relative; }
+.scroll .rail-who { position: absolute; top: 6px; right: 8px; font-style: normal; font-size: 14px; opacity: .35; filter: grayscale(.8); transition: opacity .3s, filter .3s, transform .3s; }
+.scroll.current .rail-who { opacity: 1; filter: none; transform: scale(1.1); }
+.scroll.done .rail-who { opacity: .9; filter: drop-shadow(0 0 4px rgba(232, 196, 106, .7)); }
+.scroll.fail .rail-who { opacity: .5; filter: grayscale(1); }
+@media (max-width: 640px) { .scroll .rail-who { font-size: 11px; top: 4px; right: 5px; } }
+.scroll > span { padding-right: 16px; } @media (max-width: 640px) { .scroll > span { padding-right: 12px; } }

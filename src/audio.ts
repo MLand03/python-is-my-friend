@@ -217,6 +217,12 @@ export const sfx = {
     bell(hz(12), 0, 0.09);
     tone({ freq: 1568, dur: 0.12, gain: 0.03, type: 'triangle', delay: 0.04 });
   },
+  /** 서고의 문이 열리는 소리: 낮게 차오르는 울림 + 바람 + 화음 */
+  portal() {
+    tone({ freq: 98, slideTo: 196, dur: 0.9, gain: 0.12, type: 'triangle', attack: 0.3 });
+    noise(0.9, 0.06, 1800);
+    [0, 7, 12, 16, 19].forEach((s, i) => bell(hz(s, 392), 0.25 + i * 0.06, 0.07));
+  },
   /** 위기의 심장박동: 낮은 두 번의 쿵-쿵 */
   heartbeat(hard: boolean) {
     tone({ freq: 62, slideTo: 40, dur: 0.18, gain: hard ? 0.5 : 0.35, type: 'sine', attack: 0.01 });

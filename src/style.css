@@ -1199,3 +1199,15 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .star-peek.locked { border-color: rgba(163, 159, 200, 0.25); }
 .star-peek.locked .pk-head { color: var(--muted); }
 .reduce-motion .star-peek { transition: opacity 0.1s; }
+
+/* ---------- 의뢰 포기 확인 ---------- */
+.quit-ask .modal { text-align: center; animation: qa-in 0.3s cubic-bezier(.2,.8,.2,1); }
+.quit-ask h2 { margin-bottom: 10px; }
+.quit-ask p { color: var(--muted); line-height: 1.6; margin: 0 0 20px; }
+.quit-ask p b { color: var(--gold); }
+.quit-ask .qa-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.quit-ask .qa-hourglass { font-size: 34px; filter: drop-shadow(0 0 10px rgba(232, 196, 106, 0.6)); animation: qa-sand 2.4s ease-in-out infinite; }
+.quit-ask.out { animation: fade-out 0.2s ease forwards; }
+@keyframes qa-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+@keyframes qa-sand { 0%, 40% { transform: rotate(0); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
+@keyframes fade-out { to { opacity: 0; } }

@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "check:content": "node scripts/check-content.mjs",
+    "test": "npm run check:content && npm run build",
     "preview": "vite preview",
     "app": "vite build && electron ."
   },

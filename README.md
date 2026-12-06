@@ -31,6 +31,16 @@ src/style.css       신비로운 밤하늘 테마
 
 `content/problems/chapter01.json` 형식을 그대로 따라 새 문제를 넣으면 된다. 형식 설명은 기획서 7절 참고.
 
+문제를 넣은 뒤에는 꼭 검증기를 돌린다. 모든 모범 답안을 실제 파이썬(Pyodide)으로 채점해서 정답이 틀린 문제를 잡아 준다.
+
+```bash
+npm run check:content   # 문제 데이터 검증
+npm test                # 문제 검증 + 타입 검사 + 빌드 (PR마다 GitHub Actions에서도 자동 실행)
+```
+
+검사 항목: id 중복과 필수 필드, 빈칸 문제의 답안이 빈칸만 채운 코드인지, 결과 예측 문제의 정답이 실제 출력과 같은지(보기 포함),
+디버깅 문제의 원래 코드가 정말 테스트에 실패하는지와 고친 줄이 `bugLines`와 같은지.
+
 ## 웹 배포 (Vercel)
 
 `vercel.json`에 빌드 설정이 들어 있어서, Vercel에 저장소를 연결하면 별도 설정 없이 `npm run build` → `dist/`가 배포된다.

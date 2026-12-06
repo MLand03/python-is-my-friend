@@ -1430,3 +1430,14 @@ input.blank:focus { border-bottom-color: #ffe6a0; }
 .resume-note span { display: inline-block; animation: qa-sand 1.2s ease-in-out 1; }
 @keyframes resume-note { 0% { opacity: 0; transform: translate(-50%, -8px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
 @media (max-width: 760px) { .resume-note { position: fixed; font-size: 12px; top: 12%; } }
+
+/* ---------- 창 열고 닫기: 빛 속에서 떠올랐다 가라앉는다 ---------- */
+.modal-backdrop > .panel { animation: modal-in 0.38s cubic-bezier(.2,.9,.3,1.1); }
+@keyframes modal-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.95); filter: blur(4px) brightness(1.6); }
+  60% { opacity: 1; filter: none; }
+  100% { transform: none; }
+}
+.modal-backdrop.out { animation: fade-out 0.2s ease forwards; pointer-events: none; }
+.modal-backdrop.out > .panel { transform: translateY(6px) scale(0.98); transition: transform 0.2s ease; }
+.reduce-motion .modal-backdrop > .panel { animation: none; }

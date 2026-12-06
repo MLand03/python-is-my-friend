@@ -62,3 +62,11 @@ export function attachTilt(card: HTMLElement, max = 10) {
     card.style.setProperty('--ry', '0deg');
   });
 }
+
+/** 창(모달)을 닫는다: 바로 지우지 않고 살짝 가라앉으며 사라진다 */
+export function closeModal(back: HTMLElement) {
+  if (back.classList.contains('out')) return;
+  back.classList.add('out');
+  back.inert = true;
+  setTimeout(() => back.remove(), document.documentElement.classList.contains('reduce-motion') ? 0 : 200);
+}

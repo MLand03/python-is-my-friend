@@ -3,6 +3,7 @@ import type { StageType } from '../content';
 import { TYPE_LABEL } from '../content';
 import { progress, saveProgress } from '../progress';
 import { magicCircle } from '../fx/magicCircle';
+import { closeModal } from './ui';
 
 export function hasSeen(key: string): boolean {
   return (progress.seen ?? []).includes(key);
@@ -85,7 +86,7 @@ function showSlides(slides: Slide[], finalLabel: string): Promise<void> {
     back.className = 'modal-backdrop guide-backdrop';
     document.body.appendChild(back);
     const close = () => {
-      back.remove();
+      closeModal(back);
       document.removeEventListener('keydown', onKey);
       resolve();
     };

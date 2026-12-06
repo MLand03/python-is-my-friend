@@ -45,8 +45,8 @@ export function showResult(o: StageOutcome) {
         <div class="explain-body">
           ${md(p.prompt)}
           <div class="work-title">모범 주문</div>
-          <pre class="code-view">${highlightPython(p.solution)}</pre>
-          <p class="explain-line">✦ ${md(p.explain)}</p>
+          <pre class="code-view">${(p.type ?? o.stage.type) === 'predict' ? escapeHtml(p.solution) : highlightPython(p.solution)}</pre>
+          <div class="explain-line">✦ ${md(p.explain)}</div>
         </div>
       </details>`,
     )
@@ -73,10 +73,10 @@ export function showResult(o: StageOutcome) {
           <div><small>그림자 결정</small><b>${o.shadow}</b></div>
         </div>
         <div class="actions center">
-          <button class="btn btn-ghost" id="map">별자리로</button>
-          <button class="btn btn-ghost" id="retry">다시 도전</button>
-          ${endingNow ? '<button class="btn btn-primary" id="ending">✦ 엔딩 보기 ✦</button>' : ''}
-          ${next && !endingNow ? `<button class="btn btn-primary" id="next">${nextIsNewFloor ? '다음 층으로 ✦' : '다음 의뢰 ✦'}</button>` : ''}
+          <button class="btn btn-ghost" id="map">별자리로 <small class="kbd">Esc</small></button>
+          <button class="btn btn-ghost" id="retry">다시 도전 <small class="kbd">R</small></button>
+          ${endingNow ? '<button class="btn btn-primary" id="ending">✦ 엔딩 보기 ✦ <small class="kbd">Enter</small></button>' : ''}
+          ${next && !endingNow ? `<button class="btn btn-primary" id="next">${nextIsNewFloor ? '다음 층으로 ✦' : '다음 의뢰 ✦'} <small class="kbd">Enter</small></button>` : ''}
         </div>
       </div>
       <div class="panel cards-panel">
@@ -90,6 +90,28 @@ export function showResult(o: StageOutcome) {
   if (endingNow) $(el, '#ending').addEventListener('click', () => showEnding(() => showMap(chapters.indexOf(o.chapter))));
   if (next && !endingNow) $(el, '#next').addEventListener('click', () => startStage(next.chapter, next.stage));
   checkAchievements();
+
+  // 키보드로 바로 이어 가기: Enter 다음(또는 엔딩), R 다시 도전, Esc 별자리로
+  const onKey = (e: KeyboardEvent) => {
+    if (!el.isConnected || el.classList.contains('leaving')) return document.removeEventListener('keydown', onKey);
+    if (document.querySelector('.modal-backdrop') || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    let btn: HTMLElement | null = null;
+    if (e.key === 'Enter' && !(e.target as HTMLElement | null)?.closest('button, summary')) btn = el.querySelector('#ending, #next') ?? el.querySelector('#retry');
+    else if (e.key === 'r' || e.key === 'R' || e.key === 'ㄱ') btn = el.querySelector('#retry');
+    else if (e.key === 'Escape') btn = el.querySelector('#map');
+    if (!btn) return;
+    e.preventDefault();
+    document.removeEventListener('keydown', onKey);
+    btn.classList.add('pressed');
+    setTimeout(() => btn!.click(), 120);
+  };
+  document.addEventListener('keydown', onKey);
+
+  // 다시 봐야 할 해설 카드가 있으면 첫 장을 미리 펼쳐 둔다
+  const firstMissed = el.querySelector<HTMLDetailsElement>('.explain-card.missed');
+  if (firstMissed && !o.cleared) firstMissed.open = true;
 
   // 점수 올라가는 연출
   const scoreEl = $(el, '#score-count');

@@ -193,6 +193,19 @@ export const sfx = {
     lastType = now;
     tone({ freq: 2400 + Math.random() * 900, dur: 0.035, gain: 0.018, type: 'sine' });
   },
+  /** 점수가 올라가는 동안 짤랑짤랑 (k: 0~1 진행도, 높아질수록 음도 올라간다) */
+  count(k: number) {
+    const now = performance.now();
+    if (now - lastType < 70) return;
+    lastType = now;
+    tone({ freq: 900 + k * 900, dur: 0.05, gain: 0.03, type: 'sine' });
+  },
+  /** 완벽(별 3개) 인장이 찍히는 소리 */
+  stamp() {
+    tone({ freq: 110, slideTo: 55, dur: 0.25, gain: 0.3, type: 'sine', attack: 0.005 });
+    noise(0.15, 0.08, 700);
+    [0, 4, 7, 11, 14].forEach((s, i) => bell(hz(s, 659.25), 0.1 + i * 0.05, 0.08));
+  },
   /** 위기의 심장박동: 낮은 두 번의 쿵-쿵 */
   heartbeat(hard: boolean) {
     tone({ freq: 62, slideTo: 40, dur: 0.18, gain: hard ? 0.5 : 0.35, type: 'sine', attack: 0.01 });

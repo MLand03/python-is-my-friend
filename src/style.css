@@ -856,3 +856,27 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes dust-fall { to { transform: translate(var(--dx), 18px) scale(0.3); opacity: 0; } }
 .sparkle-layer .tap-ring { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 1.5px solid rgba(243, 210, 122, 0.8); box-shadow: 0 0 10px rgba(243, 210, 122, 0.5), inset 0 0 8px rgba(127, 233, 239, 0.35); animation: tap-ring 0.55s ease-out forwards; }
 @keyframes tap-ring { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+
+/* ---------- 결과 화면 디테일 ---------- */
+.result-screen .result-stats > div { animation: ending-rise 0.6s ease-out both; }
+.result-screen .result-stats > div:nth-child(1) { animation-delay: 0.15s; }
+.result-screen .result-stats > div:nth-child(2) { animation-delay: 0.3s; }
+.result-screen .result-stats > div:nth-child(3) { animation-delay: 0.45s; }
+.result-screen .result-stats > div:nth-child(4) { animation-delay: 0.6s; }
+#score-count.landed { animation: score-land 0.5s ease-out; }
+@keyframes score-land { 30% { transform: scale(1.25); color: var(--gold); text-shadow: 0 0 18px rgba(243, 210, 122, 0.8); } }
+.result-emblem.thud .big-stars { animation: emblem-thud 0.3s ease-out; }
+@keyframes emblem-thud { 40% { transform: translateY(3px) scale(1.04); } }
+.result-rays { position: absolute; width: 340px; height: 340px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(243, 210, 122, 0.22) 0deg 6deg, transparent 6deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 68%); mask-image: radial-gradient(circle, #000 20%, transparent 68%);
+  animation: rays-in 1s ease-out 1.5s forwards, ending-spin 40s linear infinite; }
+@keyframes rays-in { to { opacity: 1; } }
+.perfect-seal { position: absolute; right: calc(50% - 150px); top: 8px; padding: 6px 10px; border: 2px solid #ff8fb5; border-radius: 8px; color: #ff8fb5;
+  font-weight: 800; letter-spacing: 0.2em; transform: rotate(14deg); text-shadow: 0 0 10px rgba(255, 143, 181, 0.6); box-shadow: 0 0 14px rgba(255, 143, 181, 0.35), inset 0 0 10px rgba(255, 143, 181, 0.25);
+  animation: seal-stamp 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 1.8s both; }
+@keyframes seal-stamp { from { transform: rotate(14deg) scale(2.6); opacity: 0; } }
+.result-screen.lost .result-panel h2 { color: #c9a9d8; text-shadow: 0 0 14px rgba(140, 60, 160, 0.6); animation: lost-flicker 2.4s ease-in-out infinite; }
+@keyframes lost-flicker { 50% { opacity: 0.75; } }
+@media (max-width: 760px) { .result-rays { width: 280px; height: 280px; } .perfect-seal { right: 8px; } }
+.reduce-motion .result-rays, .reduce-motion .result-screen.lost .result-panel h2 { animation: none; opacity: 1; }

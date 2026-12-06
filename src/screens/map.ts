@@ -137,7 +137,7 @@ export function showMap(chapterIndex?: number) {
       const done = c.stages.every((s) => (progress.stars[s.id] ?? 0) > 0);
       const freshFloor = knownFloors.get(i) === false && open;
       knownFloors.set(i, open);
-      return `<button class="floor-btn ${i === current ? 'active' : ''} ${done ? 'done' : ''} ${freshFloor ? 'just-opened' : ''}" data-c="${i}" ${open ? '' : 'disabled'}
+      return `<button class="floor-btn ${i === current ? 'active' : ''} ${done ? 'done' : ''} ${freshFloor ? 'just-opened' : ''} ${open ? '' : 'locked'}" data-c="${i}" ${open ? '' : 'aria-disabled="true"'}
         title="${open ? c.title : '앞 층을 끝까지 밝히면 열려요'}">
         <span class="fl-no">${c.chapter}층</span>
         <span class="fl-name">${open ? c.title : '봉인됨'}</span>
@@ -197,7 +197,11 @@ export function showMap(chapterIndex?: number) {
     btn.addEventListener('click', () => (btn.classList.contains('locked') ? sealedTap(el, btn) : startStage(chapter, stages[Number(btn.dataset.i)]))),
   );
   el.querySelectorAll<HTMLButtonElement>('.floor-btn').forEach((btn) =>
-    btn.addEventListener('click', () => showMap(Number(btn.dataset.c))),
+    btn.addEventListener('click', () =>
+      btn.classList.contains('locked')
+        ? sealedTap(el, btn, `🔒 ${chapters[Number(btn.dataset.c) - 1]?.chapter ?? 0}층의 마지막 별을 밝히면 열려요`)
+        : showMap(Number(btn.dataset.c)),
+    ),
   );
   $(el, '#rush').addEventListener('click', () => {
     if (!startRush(chapter)) {
@@ -435,7 +439,7 @@ function ambience(el: HTMLElement) {
 }
 
 // ---------- 봉인된 별: 건드리면 사슬 고리가 번쩍이고 이유를 속삭인다 ----------
-function sealedTap(el: HTMLElement, node: HTMLElement) {
+function sealedTap(el: HTMLElement, node: HTMLElement, text = '🔒 앞의 별을 밝히면 봉인이 풀려요') {
   node.classList.remove('shake');
   void node.offsetWidth;
   node.classList.add('shake');
@@ -451,10 +455,14 @@ function sealedTap(el: HTMLElement, node: HTMLElement) {
   const say = document.createElement('div');
   say.className = 'seal-say';
   say.setAttribute('role', 'status');
-  say.textContent = '🔒 앞의 별을 밝히면 봉인이 풀려요';
+  say.textContent = text;
   const r = node.getBoundingClientRect();
   say.style.left = `${Math.min(Math.max(r.left + r.width / 2, 130), innerWidth - 130)}px`;
-  say.style.top = `${Math.max(r.top - 14, 70)}px`;
+  // 화면 위쪽(층 막대)이면 아래로 띄운다
+  if (r.top < 90) {
+    say.classList.add('below');
+    say.style.top = `${r.bottom + 10}px`;
+  } else say.style.top = `${Math.max(r.top - 14, 70)}px`;
   document.body.appendChild(say);
   setTimeout(() => say.classList.add('out'), 1600);
   setTimeout(() => say.remove(), 2000);

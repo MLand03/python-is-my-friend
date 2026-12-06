@@ -1,0 +1,567 @@
+{
+  "chapter": 13,
+  "title": "정렬과 이분 탐색",
+  "floorName": "열세 번째 층: 끝없는 서가",
+  "stages": [
+    {
+      "id": "13-1",
+      "type": "blank",
+      "timeLimitSec": 80,
+      "problems": [
+        {
+          "id": "13-1-01",
+          "prompt": "정렬된 서가에서 `5`가 **들어갈 왼쪽 위치**를 찾으세요. (출력: `2`)",
+          "code": "import bisect\nnums = [1, 3, 5, 7]\nprint(bisect.___(nums, 5))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "2"
+            }
+          ],
+          "hints": [
+            "같은 값이 있으면 그 왼쪽 위치를 주는 함수예요.",
+            "bisect_ + 방향",
+            "`bisect_left`"
+          ],
+          "solution": "import bisect\nnums = [1, 3, 5, 7]\nprint(bisect.bisect_left(nums, 5))",
+          "explain": "`bisect_left`는 x 이상이 처음 나오는 위치, `bisect_right`는 x 초과가 처음 나오는 위치."
+        },
+        {
+          "id": "13-1-02",
+          "prompt": "이분 탐색의 가운데 위치를 정수로 구하세요.",
+          "code": "nums = [2, 4, 6, 8, 10]\nlo, hi = 0, len(nums) - 1\nmid = (lo + hi) ___ 2\nprint(nums[mid])",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "6"
+            }
+          ],
+          "hints": [
+            "인덱스는 정수여야 해요.",
+            "몫 연산자.",
+            "`//`"
+          ],
+          "solution": "nums = [2, 4, 6, 8, 10]\nlo, hi = 0, len(nums) - 1\nmid = (lo + hi) // 2\nprint(nums[mid])",
+          "explain": "`(lo + hi) // 2`가 이분 탐색의 중심."
+        },
+        {
+          "id": "13-1-03",
+          "prompt": "길이 순, 길이가 같으면 **사전순**으로 정렬하세요.",
+          "code": "words = [\"cc\", \"b\", \"aa\", \"a\"]\nwords.sort(key=lambda w: (len(w), ___))\nprint(words)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "['a', 'b', 'aa', 'cc']"
+            }
+          ],
+          "hints": [
+            "두 번째 기준은 단어 자체예요.",
+            "lambda의 매개변수 이름.",
+            "`w`"
+          ],
+          "solution": "words = [\"cc\", \"b\", \"aa\", \"a\"]\nwords.sort(key=lambda w: (len(w), w))\nprint(words)",
+          "explain": "튜플 키는 첫 값이 같을 때 다음 값으로 비교한다."
+        },
+        {
+          "id": "13-1-04",
+          "prompt": "큰 수부터 정렬하세요.",
+          "code": "nums = [3, 1, 2]\nnums.sort(___=True)\nprint(nums)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[3, 2, 1]"
+            }
+          ],
+          "hints": [
+            "'거꾸로'라는 뜻의 매개변수.",
+            "sorted에도 같은 이름이 있어요.",
+            "`reverse`"
+          ],
+          "solution": "nums = [3, 1, 2]\nnums.sort(reverse=True)\nprint(nums)",
+          "explain": "`reverse=True`는 내림차순. 키가 숫자면 `key=lambda x: -x`도 같다."
+        }
+      ]
+    },
+    {
+      "id": "13-2",
+      "type": "predict",
+      "timeLimitSec": 45,
+      "problems": [
+        {
+          "id": "13-2-01",
+          "prompt": "결과는?",
+          "code": "import bisect\nprint(bisect.bisect_right([1, 2, 2, 3], 2))",
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3"
+            }
+          ],
+          "hints": [
+            "2보다 큰 값이 처음 나오는 위치예요.",
+            "3의 위치는?"
+          ],
+          "solution": "3",
+          "explain": "`bisect_right - bisect_left` = 그 값의 개수."
+        },
+        {
+          "id": "13-2-02",
+          "prompt": "문자열을 정렬하면?",
+          "code": "print(sorted(\"banana\"))",
+          "choices": [
+            "['a', 'a', 'a', 'b', 'n', 'n']",
+            "aaabnn",
+            "['banana']",
+            "['b', 'a', 'n']"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "['a', 'a', 'a', 'b', 'n', 'n']"
+            }
+          ],
+          "hints": [
+            "`sorted`는 항상 리스트를 돌려줘요.",
+            "글자 하나하나가 원소예요."
+          ],
+          "solution": "['a', 'a', 'a', 'b', 'n', 'n']",
+          "explain": "문자열로 되돌리려면 `\"\".join(sorted(s))`. 애너그램 판별에 자주 쓴다."
+        },
+        {
+          "id": "13-2-03",
+          "prompt": "결과는?",
+          "code": "print(sorted([3, -1, 2], key=abs))",
+          "choices": [
+            "[-1, 2, 3]",
+            "[-1, 3, 2]",
+            "[1, 2, 3]",
+            "[3, 2, -1]"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[-1, 2, 3]"
+            }
+          ],
+          "hints": [
+            "절댓값 1, 2, 3 순서로 놓여요.",
+            "값 자체는 바뀌지 않아요."
+          ],
+          "solution": "[-1, 2, 3]",
+          "explain": "`key`는 비교 기준만 바꾸고 원소는 그대로 둔다."
+        },
+        {
+          "id": "13-2-04",
+          "prompt": "튜플 정렬 결과의 앞 두 개는?",
+          "code": "pairs = [(2, \"b\"), (1, \"z\"), (2, \"a\")]\nprint(sorted(pairs)[:2])",
+          "choices": [
+            "[(1, 'z'), (2, 'a')]",
+            "[(1, 'z'), (2, 'b')]",
+            "[(2, 'a'), (2, 'b')]",
+            "[(2, 'a'), (1, 'z')]"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[(1, 'z'), (2, 'a')]"
+            }
+          ],
+          "hints": [
+            "첫 값으로 먼저 비교해요.",
+            "첫 값이 같으면 두 번째 값으로."
+          ],
+          "solution": "[(1, 'z'), (2, 'a')]",
+          "explain": "튜플은 앞에서부터 사전식으로 비교된다."
+        }
+      ]
+    },
+    {
+      "id": "13-3",
+      "type": "block",
+      "timeLimitSec": 150,
+      "problems": [
+        {
+          "id": "13-3-01",
+          "prompt": "`binary_search(nums, target)`은 오름차순 정렬된 리스트(중복 없음)에서 target의 위치를 돌려주고, 없으면 `-1`을 돌려줍니다. **직접** 이분 탐색으로 구현해 보세요.",
+          "starter": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    ",
+          "entry": "binary_search",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  3,
+                  5,
+                  7,
+                  9
+                ],
+                7
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                [
+                  1,
+                  3,
+                  5,
+                  7,
+                  9
+                ],
+                4
+              ],
+              "expected": -1
+            },
+            {
+              "args": [
+                [],
+                1
+              ],
+              "expected": -1
+            },
+            {
+              "args": [
+                [
+                  2
+                ],
+                2
+              ],
+              "expected": 0
+            }
+          ],
+          "hints": [
+            "`while lo <= hi:` 동안 가운데를 보세요.",
+            "가운데 값이 작으면 `lo = mid + 1`, 크면 `hi = mid - 1`.",
+            "찾으면 `return mid`, 반복이 끝나면 `return -1`"
+          ],
+          "solution": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1",
+          "explain": "탐색 범위를 매번 절반으로 줄여 O(log n). `<=`와 `±1`이 핵심."
+        },
+        {
+          "id": "13-3-02",
+          "prompt": "`count_between(nums, a, b)`는 정렬된 리스트에서 a 이상 b 이하인 값의 개수를 돌려줍니다. `bisect`를 써 보세요.",
+          "starter": "import bisect\n\ndef count_between(nums, a, b):\n    ",
+          "entry": "count_between",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  2,
+                  3,
+                  5,
+                  8
+                ],
+                2,
+                5
+              ],
+              "expected": 4
+            },
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                4,
+                9
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [
+                  5,
+                  5,
+                  5
+                ],
+                5,
+                5
+              ],
+              "expected": 3
+            }
+          ],
+          "hints": [
+            "b 이하의 개수 - a 미만의 개수.",
+            "`bisect_right(nums, b)`와 `bisect_left(nums, a)`.",
+            "`return bisect.bisect_right(nums, b) - bisect.bisect_left(nums, a)`"
+          ],
+          "solution": "import bisect\n\ndef count_between(nums, a, b):\n    return bisect.bisect_right(nums, b) - bisect.bisect_left(nums, a)",
+          "explain": "범위 개수 세기는 bisect 두 번이면 O(log n)."
+        },
+        {
+          "id": "13-3-03",
+          "prompt": "`merge(a, b)`는 오름차순 정렬된 두 리스트를 합쳐 정렬된 리스트를 돌려줍니다. `sorted` 없이 **두 포인터**로 구현해 보세요.",
+          "starter": "def merge(a, b):\n    i, j = 0, 0\n    out = []\n    ",
+          "entry": "merge",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  4,
+                  7
+                ],
+                [
+                  2,
+                  3,
+                  9
+                ]
+              ],
+              "expected": [
+                1,
+                2,
+                3,
+                4,
+                7,
+                9
+              ]
+            },
+            {
+              "args": [
+                [],
+                [
+                  1
+                ]
+              ],
+              "expected": [
+                1
+              ]
+            },
+            {
+              "args": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1
+                ]
+              ],
+              "expected": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "hints": [
+            "두 리스트의 맨 앞끼리 비교해 작은 쪽을 넣고 그 포인터를 전진.",
+            "한쪽이 끝나면 남은 쪽을 통째로 붙이세요.",
+            "`out += a[i:] + b[j:]`"
+          ],
+          "solution": "def merge(a, b):\n    i, j = 0, 0\n    out = []\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]",
+          "explain": "병합 정렬의 핵심 단계. 두 포인터는 정렬된 배열 문제의 단골 기법."
+        },
+        {
+          "id": "13-3-04",
+          "prompt": "`isqrt(n)`은 `x * x <= n`인 가장 큰 정수 x를 돌려줍니다. n은 최대 10¹²이니 **이분 탐색**으로 구하세요. (`math` 사용 금지 연습)",
+          "starter": "def isqrt(n):\n    ",
+          "entry": "isqrt",
+          "tests": [
+            {
+              "args": [
+                16
+              ],
+              "expected": 4
+            },
+            {
+              "args": [
+                17
+              ],
+              "expected": 4
+            },
+            {
+              "args": [
+                0
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                1000000000000
+              ],
+              "expected": 1000000
+            },
+            {
+              "args": [
+                999999999999
+              ],
+              "expected": 999999
+            }
+          ],
+          "hints": [
+            "답의 범위는 0 ~ n이에요.",
+            "`mid * mid <= n`이면 답 후보로 기억하고 오른쪽으로.",
+            "`lo, hi, ans = 0, n, 0` …"
+          ],
+          "solution": "def isqrt(n):\n    lo, hi, ans = 0, n, 0\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if mid * mid <= n:\n            ans = mid\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return ans",
+          "explain": "'조건을 만족하는 최댓값'을 찾는 이분 탐색(파라메트릭 서치)의 기본형."
+        }
+      ]
+    },
+    {
+      "id": "13-4",
+      "type": "full",
+      "timeLimitSec": 240,
+      "problems": [
+        {
+          "id": "13-4-01",
+          "prompt": "서가에 꽂힌 책 번호 N개와, 찾을 번호 M개가 주어집니다. 각 번호가 서가에 있으면 `1`, 없으면 `0`을 한 줄에 하나씩 출력하세요.\n\n**입력 예**\n```\n5\n4 1 5 2 3\n3\n1 9 3\n```\n**출력 예**\n```\n1\n0\n1\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "5\n4 1 5 2 3\n3\n1 9 3\n",
+              "expected": "1\n0\n1"
+            },
+            {
+              "stdin": "1\n7\n2\n7 8\n",
+              "expected": "1\n0"
+            }
+          ],
+          "hints": [
+            "찾기를 빠르게 하려면 집합이나 정렬 + 이분 탐색.",
+            "`books = set(...)`",
+            "`print(1 if q in books else 0)`"
+          ],
+          "solution": "n = int(input())\nbooks = set(input().split())\nm = int(input())\nfor q in input().split():\n    print(1 if q in books else 0)",
+          "explain": "리스트의 `in`은 O(n), 집합의 `in`은 평균 O(1). 데이터가 크면 차이가 엄청나다."
+        },
+        {
+          "id": "13-4-02",
+          "prompt": "마나 수정 기둥 N개의 높이가 주어집니다. 절단기 높이를 H로 정하면 H보다 높은 부분만 잘려 모입니다. **M 이상** 모으기 위한 H의 최댓값을 출력하세요.\n\n**입력 예**\n```\n4 7\n20 15 10 17\n```\n**출력 예**\n```\n15\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "4 7\n20 15 10 17\n",
+              "expected": "15"
+            },
+            {
+              "stdin": "5 20\n4 42 40 26 46\n",
+              "expected": "36"
+            },
+            {
+              "stdin": "1 1\n1\n",
+              "expected": "0"
+            }
+          ],
+          "hints": [
+            "H를 0 ~ 가장 높은 기둥 사이에서 이분 탐색하세요.",
+            "잘린 양: `sum(h - H for h in hs if h > H)`",
+            "충분하면 `ans = mid; lo = mid + 1`, 부족하면 `hi = mid - 1`"
+          ],
+          "solution": "n, m = map(int, input().split())\nhs = list(map(int, input().split()))\nlo, hi, ans = 0, max(hs), 0\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    got = sum(h - mid for h in hs if h > mid)\n    if got >= m:\n        ans = mid\n        lo = mid + 1\n    else:\n        hi = mid - 1\nprint(ans)",
+          "explain": "'답을 정해 놓고 가능한지 검사'하는 파라메트릭 서치. 코테 단골 유형."
+        },
+        {
+          "id": "13-4-03",
+          "prompt": "정수 N개가 주어집니다. **차이가 가장 작은 두 수**의 차이를 출력하세요.\n\n**입력 예**\n```\n5\n10 3 17 8 12\n```\n**출력 예**\n```\n2\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "5\n10 3 17 8 12\n",
+              "expected": "2"
+            },
+            {
+              "stdin": "2\n-5 5\n",
+              "expected": "10"
+            },
+            {
+              "stdin": "3\n4 4 9\n",
+              "expected": "0"
+            }
+          ],
+          "hints": [
+            "모든 쌍을 보면 느려요. 정렬하면?",
+            "정렬 후에는 이웃끼리만 비교하면 충분해요.",
+            "`min(b - a for a, b in zip(s, s[1:]))`"
+          ],
+          "solution": "n = int(input())\ns = sorted(map(int, input().split()))\nprint(min(b - a for a, b in zip(s, s[1:])))",
+          "explain": "정렬하면 가장 가까운 쌍은 반드시 이웃한다. O(n²) → O(n log n)."
+        }
+      ]
+    },
+    {
+      "id": "13-5",
+      "type": "debug",
+      "timeLimitSec": 130,
+      "problems": [
+        {
+          "id": "13-5-01",
+          "prompt": "있는 값인데도 `-1`이 나올 때가 있습니다. 저주받은 줄을 고치세요.",
+          "code": "def find(nums, t):\n    lo, hi = 0, len(nums) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == t:\n            return mid\n        if nums[mid] < t:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\nprint(find([1, 3, 5, 7], 7), find([2], 2))",
+          "bugLines": [
+            3
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "3 0"
+            }
+          ],
+          "hints": [
+            "lo와 hi가 같아지는 순간에도 한 칸이 남아 있어요.",
+            "그 칸을 확인하지 않고 끝나요.",
+            "`while lo <= hi:`"
+          ],
+          "solution": "def find(nums, t):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == t:\n            return mid\n        if nums[mid] < t:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\nprint(find([1, 3, 5, 7], 7), find([2], 2))",
+          "explain": "닫힌 구간 [lo, hi]를 쓰면 조건은 `lo <= hi`."
+        },
+        {
+          "id": "13-5-02",
+          "prompt": "점수 **내림차순**, 동점이면 이름 오름차순이어야 하는데 점수가 오름차순으로 나옵니다. 저주받은 줄을 고치세요.",
+          "code": "rows = [(\"루나\", 80), (\"아르\", 95), (\"세린\", 80)]\nrows.sort(key=lambda p: (p[1], p[0]))\nfor name, score in rows:\n    print(name, score)",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "아르 95\n루나 80\n세린 80"
+            }
+          ],
+          "hints": [
+            "숫자를 내림차순으로 하려면?",
+            "점수에 마이너스를 붙이세요.",
+            "`rows.sort(key=lambda p: (-p[1], p[0]))`"
+          ],
+          "solution": "rows = [(\"루나\", 80), (\"아르\", 95), (\"세린\", 80)]\nrows.sort(key=lambda p: (-p[1], p[0]))\nfor name, score in rows:\n    print(name, score)",
+          "explain": "기준마다 방향이 다르면 숫자 기준에 `-`를 붙인다. `reverse=True`는 모든 기준을 뒤집는다."
+        },
+        {
+          "id": "13-5-03",
+          "prompt": "`x` **이하**인 수의 개수를 세는데 `x`와 같은 수가 빠집니다. 저주받은 줄을 고치세요.",
+          "code": "import bisect\nnums = sorted(map(int, input().split()))\nx = int(input())\nprint(bisect.bisect_left(nums, x))",
+          "bugLines": [
+            4
+          ],
+          "tests": [
+            {
+              "stdin": "1 3 3 5\n3\n",
+              "expected": "3"
+            },
+            {
+              "stdin": "2 4\n1\n",
+              "expected": "0"
+            }
+          ],
+          "hints": [
+            "`bisect_left`는 x '미만'의 개수예요.",
+            "같은 값까지 세려면 오른쪽.",
+            "`print(bisect.bisect_right(nums, x))`"
+          ],
+          "solution": "import bisect\nnums = sorted(map(int, input().split()))\nx = int(input())\nprint(bisect.bisect_right(nums, x))",
+          "explain": "`bisect_left(a, x)` = x 미만 개수, `bisect_right(a, x)` = x 이하 개수."
+        }
+      ]
+    }
+  ]
+}

@@ -206,6 +206,12 @@ export const sfx = {
     noise(0.15, 0.08, 700);
     [0, 4, 7, 11, 14].forEach((s, i) => bell(hz(s, 659.25), 0.1 + i * 0.05, 0.08));
   },
+  /** 지도에서 별이 깨어나는 소리: 열림은 맑게 올라가고, 완수는 따뜻하게 */
+  awaken(opened: boolean) {
+    const seq = opened ? [0, 7, 12, 19] : [0, 4, 7];
+    seq.forEach((s, i) => bell(hz(s, opened ? 783.99 : 523.25), i * 0.09, 0.1));
+    if (opened) tone({ freq: 196, slideTo: 392, dur: 0.6, gain: 0.05, type: 'triangle', attack: 0.1 });
+  },
   /** 위기의 심장박동: 낮은 두 번의 쿵-쿵 */
   heartbeat(hard: boolean) {
     tone({ freq: 62, slideTo: 40, dur: 0.18, gain: hard ? 0.5 : 0.35, type: 'sine', attack: 0.01 });

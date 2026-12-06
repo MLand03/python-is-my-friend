@@ -2,6 +2,7 @@ import type { Chapter, Stage } from '../content';
 import { TYPE_LABEL, nextStageOf, chapters, buildRush } from '../content';
 import { md, escapeHtml } from '../md';
 import { highlightPython } from '../highlight';
+import { requesterFor } from '../lore';
 import { recordStage, progress, saveProgress } from '../progress';
 import { burst, gloom, sparkle } from '../stars';
 import { mount, $ } from './ui';
@@ -76,6 +77,7 @@ export function showResult(o: StageOutcome) {
           <div><small>최대 콤보</small><b>${o.maxCombo}</b></div>
           <div><small>그림자 결정</small><b>${o.shadow}</b></div>
         </div>
+        ${helpedRow(o.stage, o.wrongIds)}
         <div class="actions center">
           <button class="btn btn-ghost" id="map">별자리로 <small class="kbd">Esc</small></button>
           <button class="btn btn-ghost" id="retry">다시 도전 <small class="kbd">R</small></button>
@@ -234,4 +236,23 @@ export function startRush(chapter: Chapter): boolean {
   if (!stage) return false;
   startStage(chapter, stage, { rush: true });
   return true;
+}
+
+/** 이번 층에서 만난 의뢰인들. 한 번에 도운 의뢰인은 밝게, 아쉬웠던 의뢰인은 흐리게. */
+function helpedRow(stage: Stage, wrongIds: string[]) {
+  const seen = new Map<string, { icon: string; name: string; happy: boolean }>();
+  for (const p of stage.problems) {
+    const who = requesterFor(p.id);
+    const happy = !wrongIds.includes(p.id);
+    const cur = seen.get(who.name);
+    seen.set(who.name, { icon: who.icon, name: who.name, happy: happy || !!cur?.happy });
+  }
+  const list = [...seen.values()];
+  const glad = list.filter((w) => w.happy).length;
+  return `<div class="helped" aria-label="만난 의뢰인">
+    <small>${glad ? `의뢰인 ${glad}명이 고마워해요` : '의뢰인들이 다음을 기다려요'}</small>
+    <div class="helped-icons">${list
+      .map((w, i) => `<span class="${w.happy ? 'happy' : ''}" title="${escapeHtml(w.name)}" style="animation-delay:${1.2 + i * 0.12}s">${w.icon}</span>`)
+      .join('')}</div>
+  </div>`;
 }

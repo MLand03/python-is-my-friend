@@ -486,7 +486,7 @@ export function initCursorDust() {
  * 빛 구슬이 from 영역 안 여기저기서 솟아 곡선을 그리며 to 지점으로 날아간다.
  * 첫 구슬이 닿을 때 onArrive가 한 번 불린다. 움직임 줄이기면 바로 onArrive.
  */
-export function flyOrbs(from: DOMRect, to: { x: number; y: number }, n: number, onArrive?: () => void) {
+export function flyOrbs(from: DOMRect, to: { x: number; y: number }, n: number, onArrive?: () => void, kind: 'light' | 'shadow' = 'light') {
   if (settings.reduceMotion || typeof Element.prototype.animate !== 'function') {
     onArrive?.();
     return;
@@ -495,14 +495,15 @@ export function flyOrbs(from: DOMRect, to: { x: number; y: number }, n: number, 
   let arrived = false;
   for (let i = 0; i < n; i++) {
     const o = document.createElement('i');
-    o.className = 'orb-fly';
+    o.className = kind === 'shadow' ? 'orb-fly shadow' : 'orb-fly';
     const sx = from.left + from.width * (0.15 + Math.random() * 0.7);
     const sy = from.top + from.height * (0.2 + Math.random() * 0.6);
-    o.style.setProperty('--c', i % 3 === 0 ? '#7fe9ef' : '#f3d27a');
+    o.style.setProperty('--c', kind === 'shadow' ? (i % 2 ? '#ff4fa3' : '#9b3dff') : i % 3 === 0 ? '#7fe9ef' : '#f3d27a');
     host.appendChild(o);
     // 위로 솟았다가 휘어 들어가는 곡선 (중간점을 옆으로 밀어 낸다)
-    const mx = (sx + to.x) / 2 + (Math.random() - 0.5) * 220;
-    const my = Math.min(sy, to.y) - 40 - Math.random() * 80;
+    const mx = (sx + to.x) / 2 + (Math.random() - 0.5) * (kind === 'shadow' ? 320 : 220);
+    // 빛은 위로 솟고, 그림자는 아래로 처지며 기어간다
+    const my = kind === 'shadow' ? Math.max(sy, to.y) + 20 + Math.random() * 60 : Math.min(sy, to.y) - 40 - Math.random() * 80;
     const delay = 120 + i * 70;
     const dur = 650 + Math.random() * 250;
     const anim = o.animate(

@@ -913,3 +913,9 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
   background: radial-gradient(circle at 50% 50%, rgba(255, 244, 214, 0.95), rgba(243, 210, 122, 0.4) 30%, transparent 65%);
   opacity: 0; animation: portal-flash 0.7s ease-in forwards; }
 @keyframes portal-flash { 60% { opacity: 0.25; } 100% { opacity: 0.85; } }
+
+/* ---------- 오답: 그림자 조각이 결정 칸으로 ---------- */
+.sparkle-layer .orb-fly.shadow { width: 16px; height: 16px; margin: -8px 0 0 -8px; opacity: 0.9;
+  background: radial-gradient(circle, #1a0626 0 28%, var(--c) 50%, transparent 72%); box-shadow: 0 0 18px 6px var(--c), 0 0 4px 1px #ffd1ec; }
+.slot.hit svg { animation: slot-hit 0.45s ease-out; }
+@keyframes slot-hit { 0% { filter: brightness(2.4) drop-shadow(0 0 16px #ff6fb5); transform: scale(1.25); } 100% { filter: drop-shadow(0 0 8px rgba(214, 70, 160, 0.7)); transform: none; } }

@@ -223,6 +223,11 @@ export const sfx = {
     noise(0.9, 0.06, 1800);
     [0, 7, 12, 16, 19].forEach((s, i) => bell(hz(s, 392), 0.25 + i * 0.06, 0.07));
   },
+  /** 몰입 상태에 들어갈 때: 위로 쓸어 올리는 하프 같은 소리 */
+  flow(level: number) {
+    const steps = level >= 2 ? [0, 2, 4, 7, 9, 12, 14] : [0, 4, 7, 12];
+    steps.forEach((s, i) => tone({ freq: hz(s, 659.25), dur: 0.5, gain: 0.05, type: 'triangle', delay: i * 0.045, attack: 0.005 }));
+  },
   /** 위기의 심장박동: 낮은 두 번의 쿵-쿵 */
   heartbeat(hard: boolean) {
     tone({ freq: 62, slideTo: 40, dur: 0.18, gain: hard ? 0.5 : 0.35, type: 'sine', attack: 0.01 });
@@ -255,6 +260,12 @@ const MOODS: Record<'bright' | 'mystic' | 'deep' | 'final' | 'title', number[][]
 const ROOTS = [0, 2, -3, 5, -1, 3, -5, 4, 1, -2, 6, -4, 2, -6, 3, 0, 5, -1];
 let mood: Mood = { chords: MOODS.title, root: 0, sparkle: 2, bar: 7000 };
 let tensionLevel = 0;
+let flowBoost = 0;
+
+/** 콤보로 '몰입' 상태가 되면 배경음에 반짝이는 음이 늘어난다 (0 평상, 1, 2). */
+export function setBgmFlow(level: 0 | 1 | 2) {
+  flowBoost = level * 2;
+}
 
 /** 층(챕터)에 맞춰 배경음 분위기를 바꾼다. -1은 타이틀. 다음 마디부터 적용된다. */
 export function setBgmFloor(chapter: number) {
@@ -294,7 +305,7 @@ function startBgm() {
         tone({ freq: hz(s + m.root, 130.81), dur: len + 0.5, gain: i === 0 ? 0.12 : 0.06, type: i === 0 ? 'sine' : 'triangle', attack: 2.2, bus: 'bgm' }),
       );
       // 반짝이는 음
-      const n = m.sparkle + (bar % 2);
+      const n = m.sparkle + (bar % 2) + flowBoost;
       for (let k = 0; k < n; k++) {
         const s = chord[Math.floor(Math.random() * chord.length)] + 24 + m.root;
         tone({ freq: hz(s, 130.81), dur: 2.5, gain: 0.035, type: 'sine', delay: 1 + Math.random() * (len - 2), attack: 0.02, bus: 'bgm' });

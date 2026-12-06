@@ -12,7 +12,7 @@ import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
 import { introduceType } from './guide';
 import { recordConquered, checkAchievements } from '../achievements';
-import { sfx, setBgmFloor, setBgmTension } from '../audio';
+import { sfx, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
 import { mount, $ } from './ui';
 import { showMap } from './map';
 import { showResult, showRushResult, type StageOutcome } from './result';
@@ -104,6 +104,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       </footer>
       <div class="vignette" id="vignette" aria-hidden="true"></div>
       <div class="tension-glow" aria-hidden="true"></div>
+      <div class="flow-aura" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
       <div class="fx-layer" id="fx" aria-hidden="true"></div>
       <div class="loading" id="loading"><div class="loading-circle">${magicCircle()}</div><p>마나를 모으는 중… (파이썬 엔진 로딩)</p></div>
     </div>`);
@@ -151,7 +152,17 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       .join('');
   }
 
+  let flowLevel = 0;
   function renderHud() {
+    // 콤보 3 이상이면 '몰입' 상태: 가장자리가 금빛으로 물들고 빛 알갱이가 떠오른다
+    const lv = combo >= 6 ? 2 : combo >= 3 ? 1 : 0;
+    if (lv !== flowLevel) {
+      if (lv > flowLevel) sfx.flow(lv);
+      flowLevel = lv;
+      el.classList.toggle('in-flow', lv > 0);
+      el.classList.toggle('flow-max', lv > 1);
+      setBgmFlow(lv as 0 | 1 | 2);
+    }
     $(el, '#score').textContent = String(score);
     $(el, '#combo').textContent = combo >= 2 ? `콤보 ×${combo}` : '';
     el.querySelectorAll('#gauge .slot').forEach((s, i) => s.classList.toggle('filled', i < shadow));
@@ -611,6 +622,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     if (ended) return;
     ended = true;
     stopTimer();
+    setBgmFlow(0);
     document.removeEventListener('keydown', onKey);
     let stars = 0;
     if (cleared) {

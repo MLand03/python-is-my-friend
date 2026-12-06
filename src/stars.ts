@@ -1,4 +1,4 @@
-import { settings } from './settings';
+import { settings, onSettings } from './settings';
 // 배경 밤하늘: 성운, 3겹 별(시차), 십자 광채 별, 희미한 별자리 선, 떠오르는 빛먼지, 유성, 마우스 별가루.
 // 외부 그림 없이 캔버스만으로 그린다.
 
@@ -75,7 +75,7 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   nebula = makeNebula();
 
-  const count = Math.round((w * h) / 2600);
+  const count = Math.round((w * h) / (settings.lite ? 5200 : 2600));
   stars = Array.from({ length: count }, () => {
     const layer = Math.random() < 0.6 ? 0 : Math.random() < 0.75 ? 1 : 2;
     const bright = layer === 2 && Math.random() < 0.35;
@@ -331,6 +331,7 @@ function frame() {
 /** (x, y) 위치에서 별가루와 빛의 고리를 터뜨린다. */
 export function burst(x: number, y: number, count = 60) {
   if (settings.reduceMotion) count = Math.ceil(count / 5);
+  else if (settings.lite) count = Math.ceil(count / 2);
   rings.push({ x, y, life: 0, max: 50, hue: 45 }, { x, y, life: -8, max: 55, hue: 183 });
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
@@ -353,6 +354,7 @@ export function burst(x: number, y: number, count = 60) {
 /** 그림자 기운: 어두운 자주색 입자가 가라앉는다. */
 export function gloom(x: number, y: number, count = 24) {
   if (settings.reduceMotion) count = Math.ceil(count / 5);
+  else if (settings.lite) count = Math.ceil(count / 2);
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = Math.random() * 2 + 0.5;
@@ -373,6 +375,14 @@ export function gloom(x: number, y: number, count = 24) {
 
 export function startSky() {
   window.addEventListener('resize', resize);
+  // 가벼운 연출을 켜고 끄면 별 수를 다시 만든다
+  let wasLite = settings.lite;
+  onSettings((st) => {
+    if (st.lite !== wasLite) {
+      wasLite = st.lite;
+      resize();
+    }
+  });
   window.addEventListener('pointermove', (e) => {
     targetX = e.clientX / w;
     targetY = e.clientY / h;
@@ -424,7 +434,7 @@ function layer(): HTMLElement {
 export function sparkle(x: number, y: number) {
   if (settings.reduceMotion) return;
   const host = layer();
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < (settings.lite ? 1 : 3); i++) {
     const d = document.createElement('i');
     const gold = Math.random() < 0.6;
     d.className = Math.random() < 0.35 ? 'sp star' : 'sp';
@@ -446,7 +456,7 @@ export function initCursorDust() {
   window.addEventListener(
     'pointermove',
     (e) => {
-      if (settings.reduceMotion || e.pointerType !== 'mouse') return;
+      if (settings.reduceMotion || settings.lite || e.pointerType !== 'mouse') return;
       const dx = e.clientX - lx;
       const dy = e.clientY - ly;
       if (dx * dx + dy * dy < 22 * 22 || live > 24) return;
@@ -492,6 +502,7 @@ export function flyOrbs(from: DOMRect, to: { x: number; y: number }, n: number, 
     return;
   }
   const host = layer();
+  if (settings.lite) n = Math.max(2, Math.ceil(n / 2));
   let arrived = false;
   for (let i = 0; i < n; i++) {
     const o = document.createElement('i');

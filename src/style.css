@@ -1121,3 +1121,9 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .reduce-motion .title-screen.intro *, .reduce-motion .beam-motes i { animation: none !important; }
 .reduce-motion .title-screen.intro .game-title { -webkit-mask-image: none; mask-image: none; }
 .reduce-motion .beam-motes { display: none; }
+
+/* ---------- 가벼운 연출 (설정) ---------- */
+.lite .stage-circle, .lite .beam-motes, .lite .flow-aura i, .lite .note-card .shade i, .lite .light-beams { display: none; }
+.lite *, .lite *::before, .lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.lite .trophy.on::before, .lite .tension-hard .gauge { animation: none; }
+.lite .panel { background: linear-gradient(160deg, rgba(40, 30, 84, 0.96), rgba(20, 16, 48, 0.96)); }

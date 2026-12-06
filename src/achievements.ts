@@ -130,6 +130,11 @@ export function recordConquered(n: number) {
 }
 
 function toast(a: Achievement) {
+  showToast(a.icon, '업적 달성', a.name, a.desc);
+}
+
+/** 화면 위쪽에 잠깐 떠오르는 알림 카드 (업적, 친밀도 등) */
+export function showToast(icon: string, label: string, name: string, desc: string, cls = '') {
   let host = document.querySelector<HTMLElement>('.ach-toasts');
   if (!host) {
     host = document.createElement('div');
@@ -138,8 +143,8 @@ function toast(a: Achievement) {
     document.body.appendChild(host);
   }
   const el = document.createElement('div');
-  el.className = 'ach-toast';
-  el.innerHTML = `<span class="ach-icon">${a.icon}</span><div><small>업적 달성</small><b>${escapeHtml(a.name)}</b><em>${escapeHtml(a.desc)}</em></div>`;
+  el.className = `ach-toast ${cls}`.trim();
+  el.innerHTML = `<span class="ach-icon">${icon}</span><div><small>${escapeHtml(label)}</small><b>${escapeHtml(name)}</b><em>${escapeHtml(desc)}</em></div>`;
   host.appendChild(el);
   sfx.achieve();
   // 아이콘 자리에서 반짝이가 흩어진다
@@ -149,4 +154,19 @@ function toast(a: Achievement) {
   });
   setTimeout(() => el.classList.add('out'), 3600);
   setTimeout(() => el.remove(), 4200);
+}
+
+/** 의뢰인을 도운 횟수를 올리고, 친밀도가 오르는 순간(10번, 30번)엔 알림을 띄운다. */
+export function recordHelped(who: { icon: string; name: string; thanks: string }) {
+  const hp = (stats().helped ??= {});
+  const n = (hp[who.name] = (hp[who.name] ?? 0) + 1);
+  saveProgress();
+  if (n === 10) showToast(who.icon, '친밀도 ♥♥', `${who.name}${wa(who.name)} 더 가까워졌어요`, who.thanks, 'friend-toast');
+  if (n === 30) showToast(who.icon, '친밀도 ♥♥♥ · 단짝', `${who.name}${wa(who.name)} 단짝이 되었어요`, '업적 전시실의 서고의 친구들에서 볼 수 있어요.', 'friend-toast');
+}
+
+/** 받침이 있으면 '과', 없으면 '와' */
+function wa(word: string) {
+  const c = word.charCodeAt(word.length - 1) - 0xac00;
+  return c >= 0 && c < 11172 && c % 28 ? '과' : '와';
 }

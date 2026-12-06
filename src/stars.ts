@@ -547,3 +547,16 @@ export function manaLevel(): number {
   const dt = (performance.now() - manaAt) / 1000;
   return Math.max(0, mana - dt * 0.35);
 }
+
+/** 키워드를 다 쓰면 그 자리에서 작은 룬 이름표가 떠올랐다 사라진다. */
+export function runeWord(x: number, y: number, label: string, color: string) {
+  if (settings.reduceMotion) return;
+  const d = document.createElement('div');
+  d.className = 'rune-word';
+  d.textContent = label;
+  d.style.left = `${x}px`;
+  d.style.top = `${y}px`;
+  d.style.setProperty('--c', color);
+  layer().appendChild(d);
+  setTimeout(() => d.remove(), 1100);
+}

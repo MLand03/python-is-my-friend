@@ -277,6 +277,11 @@ export const sfx = {
     noise(0.25, 0.05, 6000);
     tone({ freq: 330, slideTo: 165, dur: 0.4, gain: 0.05, type: 'sine', delay: 0.05 });
   },
+  /** 키워드 룬이 새겨질 때: 맑은 두 음 */
+  rune(step: number) {
+    tone({ freq: hz(PENTA[step % PENTA.length], 1046.5), dur: 0.18, gain: 0.03, type: 'sine', attack: 0.01 });
+    tone({ freq: hz(PENTA[(step + 2) % PENTA.length], 1046.5), dur: 0.22, gain: 0.022, type: 'sine', delay: 0.06 });
+  },
   /** 주문서가 펼쳐지는 소리: 종이 스치는 소리 + 작은 종 */
   unfurl() {
     noise(0.28, 0.05, 3200);

@@ -92,3 +92,24 @@ export function requesterLine(id: string): string {
   for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   return all[(h >>> 7) % all.length];
 }
+
+/** 의뢰를 풀었을 때의 다른 감사 인사들 (기본 thanks와 번갈아 나온다) */
+const MORE_THANKS: Record<string, string[]> = {
+  '🦉': ['오르가 고개를 180도 돌려 당신을 바라봅니다. 칭찬인가 봐요.', '"부엉! 이 책은 이제 제자리로."'],
+  '🧙': ['헤일이 지팡이 끝으로 작은 불꽃놀이를 터뜨립니다.', '"허허, 내 젊은 시절이 떠오르는군."'],
+  '🐈‍⬛': ['루나가 당신 무릎에 올라와 웅크립니다.', '루나가 꼬리를 물음표 모양으로 세웁니다. 기분이 좋대요.'],
+  '📚': ['"너 없었으면 오늘 밤샐 뻔했어!"', '"다음엔 내가 간식 살게!"'],
+  '🌙': ['세레나의 기록장에 작은 별 하나가 새겨집니다.', '"아름다운 주문이에요. 오래 기억할게요."'],
+  '🕯️': ['복도 끝까지 등불이 하나씩 켜집니다.', '"따뜻하군. 고맙네, 젊은이."'],
+  '🐉': ['키키가 당신 머리 위를 빙글빙글 날아다닙니다.', '키키가 반짝이는 비늘 하나를 선물로 떨어뜨립니다.'],
+  '🔭': ['"자네 덕에 오늘 밤 혜성을 놓치지 않겠어!"', '아르노가 망원경을 건네줍니다. 별이 또렷해요.'],
+};
+
+/** 의뢰마다 고정된 감사 인사 */
+export function requesterThanks(id: string): string {
+  const who = requesterFor(id);
+  const all = [who.thanks, ...(MORE_THANKS[who.icon] ?? [])];
+  let h = 374761393;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 2246822519) >>> 0;
+  return all[(h >>> 9) % all.length];
+}

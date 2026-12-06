@@ -5,6 +5,7 @@ import { highlightPython } from '../highlight';
 import { mount, $ } from './ui';
 import { showMap } from './map';
 import { startStage } from './stage';
+import { requesterFor } from '../lore';
 
 /** 오답 노트: 틀리거나 시간이 지나 놓친 의뢰를 모아 다시 풀게 한다. */
 export function showNotes(toast?: string) {
@@ -33,6 +34,7 @@ export function showNotes(toast?: string) {
             <header>
               <span class="badge">${r.problem.id}</span>
               <span class="note-type">${TYPE_LABEL[r.stage.type]}</span>
+              <span class="note-who" title="${escapeHtml(requesterFor(r.problem.id).name)}의 의뢰가 아직 남아 있어요">${requesterFor(r.problem.id).icon}<small>기다리는 중</small></span>
               <button class="btn btn-primary btn-small" data-id="${r.problem.id}">다시 풀기 ✦</button>
             </header>
             <div class="note-prompt">${md(r.problem.prompt.split('\n\n')[0])}</div>

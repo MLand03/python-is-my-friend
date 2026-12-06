@@ -187,11 +187,21 @@ export const sfx = {
     buzz(final ? 35 : 10);
   },
   /** 타자 소리: 아주 작은 유리 구슬 소리, 음높이가 조금씩 다르다 */
-  type() {
+  /** 타자 소리: 글자는 맑은 틱, 지우기는 거꾸로 스치는 소리, 줄바꿈은 낮은 '톡', 기호는 살짝 높은 틱 */
+  type(kind: 'char' | 'delete' | 'enter' | 'symbol' = 'char') {
     const now = performance.now();
-    if (now - lastType < 35) return;
+    if (now - lastType < 35 && kind === 'char') return;
     lastType = now;
-    tone({ freq: 2400 + Math.random() * 900, dur: 0.035, gain: 0.018, type: 'sine' });
+    if (kind === 'enter') {
+      tone({ freq: 520, slideTo: 380, dur: 0.08, gain: 0.04, type: 'sine' });
+      tone({ freq: 1560, dur: 0.05, gain: 0.015, type: 'sine', delay: 0.02 });
+    } else if (kind === 'delete') {
+      tone({ freq: 1500, slideTo: 2600, dur: 0.05, gain: 0.016, type: 'sine' });
+    } else if (kind === 'symbol') {
+      tone({ freq: 3300 + Math.random() * 500, dur: 0.03, gain: 0.02, type: 'triangle' });
+    } else {
+      tone({ freq: 2400 + Math.random() * 900, dur: 0.035, gain: 0.018, type: 'sine' });
+    }
   },
   /** 점수가 올라가는 동안 짤랑짤랑 (k: 0~1 진행도, 높아질수록 음도 올라간다) */
   count(k: number) {

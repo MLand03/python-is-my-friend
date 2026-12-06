@@ -449,11 +449,12 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     workEl.innerHTML = `<div class="work-title">주문서</div><pre class="code-view">${html}</pre>${castButtons(false)}`;
     const inputs = Array.from(workEl.querySelectorAll<HTMLInputElement>('input.blank'));
     inputs.forEach((inp) => {
-      inp.addEventListener('input', () => {
+      inp.addEventListener('input', (e) => {
         inp.size = Math.max(4, inp.value.length + 1);
         const r = inp.getBoundingClientRect();
         sparkle(r.right - 6, r.top + r.height / 2);
-        sfx.type();
+        const ie = e as InputEvent;
+        sfx.type(ie.inputType?.startsWith('delete') ? 'delete' : ie.data && /^[^\w\s가-힣]+$/.test(ie.data) ? 'symbol' : 'char');
         manaPulse();
       });
       inp.addEventListener('keydown', (e) => {

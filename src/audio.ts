@@ -186,6 +186,12 @@ export const sfx = {
     lastType = now;
     tone({ freq: 2400 + Math.random() * 900, dur: 0.035, gain: 0.018, type: 'sine' });
   },
+  /** 위기의 심장박동: 낮은 두 번의 쿵-쿵 */
+  heartbeat(hard: boolean) {
+    tone({ freq: 62, slideTo: 40, dur: 0.18, gain: hard ? 0.5 : 0.35, type: 'sine', attack: 0.01 });
+    tone({ freq: 55, slideTo: 36, dur: 0.16, gain: hard ? 0.4 : 0.26, type: 'sine', attack: 0.01, delay: 0.2 });
+    if (hard) buzz([25, 170, 20]);
+  },
   /** 층 이동: 바람 소리와 함께 음이 올라가거나 내려간다 */
   warp(up: boolean) {
     tone({ freq: up ? 220 : 660, slideTo: up ? 660 : 220, dur: 0.7, gain: 0.06, type: 'triangle', attack: 0.15 });

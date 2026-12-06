@@ -102,6 +102,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         </div>
       </footer>
       <div class="vignette" id="vignette" aria-hidden="true"></div>
+      <div class="tension-glow" aria-hidden="true"></div>
       <div class="fx-layer" id="fx" aria-hidden="true"></div>
       <div class="loading" id="loading"><div class="loading-circle">${magicCircle()}</div><p>마나를 모으는 중… (파이썬 엔진 로딩)</p></div>
     </div>`);
@@ -190,6 +191,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       remaining = Math.max(0, startRemaining - (performance.now() - startedAt) / 1000);
       const now = Math.ceil(remaining);
       if (now !== before && now <= 10 && now > 0) sfx.tick(now <= 5);
+      pulseTension();
       renderRail();
       if (remaining <= 0) onTimeout();
     }, 200);
@@ -198,6 +200,27 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   function stopTimer() {
     if (timer !== undefined) clearInterval(timer);
     timer = undefined;
+    el.classList.remove('tension', 'tension-hard');
+  }
+
+  /** 위기 연출: 시간이 10초 이하이거나 그림자 결정이 거의 찼을 때 심장이 뛴다 */
+  let beatAt = 0;
+  function pulseTension() {
+    const hard = remaining <= 5 || shadow >= MAX_SHADOW - 1;
+    const tense = hard || remaining <= 10 || shadow >= MAX_SHADOW - 2;
+    el.classList.toggle('tension', tense);
+    el.classList.toggle('tension-hard', hard);
+    if (!tense) return;
+    const t = performance.now();
+    if (t < beatAt) return;
+    beatAt = t + (hard ? 560 : 860);
+    sfx.heartbeat(hard);
+    const v = el.querySelector<HTMLElement>('.tension-glow');
+    if (v) {
+      v.classList.remove('beat');
+      void v.offsetWidth;
+      v.classList.add('beat');
+    }
   }
 
   function onTimeout() {
@@ -215,6 +238,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   function addShadow(n: number) {
     shadow = Math.min(MAX_SHADOW, shadow + n);
     renderHud();
+    pulseTension();
     sfx.crystal();
     const v = $(el, '#vignette');
     v.classList.remove('on');

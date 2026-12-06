@@ -7,7 +7,8 @@ import { createEditor } from '../editor';
 import { escapeHtml, md } from '../md';
 import { burst, gloom } from '../stars';
 import { magicCircle } from '../fx/magicCircle';
-import { progress } from '../progress';
+import { progress, saveProgress } from '../progress';
+import { showNotes } from './notes';
 import { sfx } from '../audio';
 import { mount, $ } from './ui';
 import { showMap } from './map';
@@ -31,8 +32,15 @@ interface WorkArea {
   focus?(): void;
 }
 
-export function startStage(chapter: Chapter, stage: Stage) {
-  const practice = progress.practice;
+export interface StageOptions {
+  /** 오답 노트 복습: 타이머 없음, 별/점수 기록 없음, 맞히면 오답 노트에서 지운다. */
+  review?: boolean;
+}
+
+export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = {}) {
+  const review = !!opts.review;
+  const practice = progress.practice || review;
+  let conquered = 0;
   const statuses: Status[] = stage.problems.map(() => 'pending');
   const wrongIds = new Set<string>();
   let idx = 0;
@@ -52,11 +60,11 @@ export function startStage(chapter: Chapter, stage: Stage) {
   const el = mount(`
     <div class="stage-screen">
       <header class="hud">
-        <button class="btn btn-ghost" id="quit">← 별자리로</button>
+        <button class="btn btn-ghost" id="quit">${review ? '← 오답 노트' : '← 별자리로'}</button>
         <div class="hud-title">
           <span class="badge">${stage.id}</span>
           <span>${TYPE_LABEL[stage.type]}</span>
-          ${practice ? '<span class="badge practice">연습</span>' : ''}
+          ${review ? '<span class="badge practice">복습</span>' : practice ? '<span class="badge practice">연습</span>' : ''}
         </div>
         <div class="hud-stats">
           <span>점수 <b id="score">0</b></span>
@@ -108,7 +116,8 @@ export function startStage(chapter: Chapter, stage: Stage) {
     stopTimer();
     ended = true;
     document.removeEventListener('keydown', onKey);
-    showMap(chapters.indexOf(chapter));
+    if (review) showNotes();
+    else showMap(chapters.indexOf(chapter));
   });
   hintBtn.addEventListener('click', showNextHint);
 
@@ -233,6 +242,11 @@ export function startStage(chapter: Chapter, stage: Stage) {
       score += gained;
       statuses[idx] = 'done';
       sfx.success(combo);
+      if (review && progress.wrong.includes(p.id)) {
+        progress.wrong = progress.wrong.filter((id) => id !== p.id);
+        saveProgress();
+        conquered++;
+      }
       renderHud();
       renderRail();
       log(`${stage.type === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}`, 'good');
@@ -445,6 +459,10 @@ export function startStage(chapter: Chapter, stage: Stage) {
       if (shadow <= MAX_SHADOW / 2) stars = 2;
       if (shadow === 0 && !usedHints) stars = 3;
       if (practice) stars = Math.min(stars, 1);
+    }
+    if (review) {
+      setTimeout(() => showNotes(conquered ? `✦ 그림자 ${conquered}개를 걷어 냈어요!` : undefined), cleared ? 900 : 1200);
+      return;
     }
     if (!cleared) sfx.defeat();
     const outcome: StageOutcome = { chapter, stage, cleared, stars, score, maxCombo, shadow, wrongIds: [...wrongIds] };

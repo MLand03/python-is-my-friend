@@ -1284,3 +1284,11 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @media (hover: none), (max-width: 760px) { .map-hint .key-hint { display: none; } }
 .star-node.chosen .core { transform: scale(1.35); filter: brightness(1.6); transition: transform 0.2s, filter 0.2s; }
 .star-node.shake .core { animation: shake 0.4s; }
+
+/* ---------- 타이틀: 시간대 인사 ---------- */
+.greeting {
+  margin: -6px 0 4px; max-width: min(460px, 88vw); color: var(--muted); font-size: 14px; line-height: 1.6;
+  text-shadow: 0 0 12px rgba(11, 10, 31, 0.9);
+}
+.greeting b { color: var(--teal); font-weight: 500; }
+.title-screen.intro .greeting { animation: ending-rise 0.8s ease-out 1.6s both; }

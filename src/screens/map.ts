@@ -155,5 +155,14 @@ export function showMap(chapterIndex?: number) {
   );
   $(el, '#prev').addEventListener('click', () => showMap(current - 1));
   $(el, '#next').addEventListener('click', () => showMap(current + 1));
-  el.querySelector('.floor-btn.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  // scrollIntoView는 문서 전체까지 가로로 밀어 버리므로(휴대폰) 층 막대만 직접 스크롤한다.
+  const bar = el.querySelector<HTMLElement>('.floor-bar');
+  const active = el.querySelector<HTMLElement>('.floor-btn.active');
+  if (bar && active) {
+    requestAnimationFrame(() => {
+      const a = active.getBoundingClientRect();
+      const b = bar.getBoundingClientRect();
+      bar.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+    });
+  }
 }

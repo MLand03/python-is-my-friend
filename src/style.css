@@ -758,3 +758,9 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @media (max-width: 760px) {
   .ach-toasts { bottom: auto; top: 12px; right: 16px; left: 16px; }
 }
+
+/* ── 지도 머리 버튼 줄바꿈 방지 ── */
+.map-header .btn, .map-header .notes-btn { white-space: nowrap; flex-shrink: 0; }
+.map-header .toggle span { white-space: nowrap; }
+@media (min-width: 761px) { .map-header .toggle small { display: block; } }
+.map-header .toggle { flex-shrink: 0; }

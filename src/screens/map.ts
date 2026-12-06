@@ -109,7 +109,7 @@ export function showMap(chapterIndex?: number) {
       known.set(s.id, state);
       if (fresh) freshNodes.push(i);
       return `
-        <button class="star-node ${state} ${fresh} ${stars >= 3 ? 'perfect' : ''}" style="left:${x}%;top:${y}%" data-i="${i}" ${state === 'locked' ? 'disabled' : ''}
+        <button class="star-node ${state} ${fresh} ${stars >= 3 ? 'perfect' : ''}" style="left:${x}%;top:${y}%" data-i="${i}" ${state === 'locked' ? 'aria-disabled="true"' : ''}
           aria-label="${s.id} ${TYPE_LABEL[s.type]}, ${state === 'locked' ? '잠김' : `별 ${stars}개`}">
           <span class="core">
             <svg viewBox="-20 -20 40 40" aria-hidden="true">
@@ -194,7 +194,7 @@ export function showMap(chapterIndex?: number) {
     saveProgress();
   });
   el.querySelectorAll<HTMLButtonElement>('.star-node').forEach((btn) =>
-    btn.addEventListener('click', () => startStage(chapter, stages[Number(btn.dataset.i)])),
+    btn.addEventListener('click', () => (btn.classList.contains('locked') ? sealedTap(el, btn) : startStage(chapter, stages[Number(btn.dataset.i)]))),
   );
   el.querySelectorAll<HTMLButtonElement>('.floor-btn').forEach((btn) =>
     btn.addEventListener('click', () => showMap(Number(btn.dataset.c))),
@@ -389,12 +389,7 @@ function mapKeys(el: HTMLElement, chapter: Chapter, prevOpen: boolean, nextOpen:
       const node = el.querySelector<HTMLButtonElement>(`.star-node[data-i="${Number(e.key) - 1}"]`);
       if (!node) return;
       e.preventDefault();
-      if (node.disabled) {
-        node.classList.remove('shake');
-        void node.offsetWidth;
-        node.classList.add('shake');
-        return;
-      }
+      if (node.classList.contains('locked')) return sealedTap(el, node);
       node.focus();
       node.classList.add('chosen');
       setTimeout(() => node.isConnected && startStage(chapter, chapter.stages[Number(node.dataset.i)]), 220);
@@ -437,4 +432,30 @@ function ambience(el: HTMLElement) {
     ambienceTimer = window.setTimeout(tick, 8000 + Math.random() * 12000);
   };
   ambienceTimer = window.setTimeout(tick, 5000 + Math.random() * 6000);
+}
+
+// ---------- 봉인된 별: 건드리면 사슬 고리가 번쩍이고 이유를 속삭인다 ----------
+function sealedTap(el: HTMLElement, node: HTMLElement) {
+  node.classList.remove('shake');
+  void node.offsetWidth;
+  node.classList.add('shake');
+  sfx.sealed();
+  const ring = document.createElement('span');
+  ring.className = 'seal-ring';
+  ring.setAttribute('aria-hidden', 'true');
+  node.appendChild(ring);
+  setTimeout(() => ring.remove(), 700);
+  document.querySelector('.seal-say')?.remove();
+  // 미리보기 카드가 이미 이유를 보여 주고 있으면 말풍선은 겹쳐 띄우지 않는다
+  if (el.querySelector('.star-peek.on')) return;
+  const say = document.createElement('div');
+  say.className = 'seal-say';
+  say.setAttribute('role', 'status');
+  say.textContent = '🔒 앞의 별을 밝히면 봉인이 풀려요';
+  const r = node.getBoundingClientRect();
+  say.style.left = `${Math.min(Math.max(r.left + r.width / 2, 130), innerWidth - 130)}px`;
+  say.style.top = `${Math.max(r.top - 14, 70)}px`;
+  document.body.appendChild(say);
+  setTimeout(() => say.classList.add('out'), 1600);
+  setTimeout(() => say.remove(), 2000);
 }

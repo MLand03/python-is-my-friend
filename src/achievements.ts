@@ -31,6 +31,8 @@ interface Achievement {
   name: string;
   desc: string;
   done(): boolean;
+  /** 아직이면 얼마나 왔는지 [지금, 목표] (잴 수 있는 업적만) */
+  prog?: () => [number, number];
 }
 
 const totalStars = () => chapters.reduce((s, c) => s + chapterStars(c), 0);
@@ -41,27 +43,27 @@ const perfectFloor = () => chapters.some((c) => c.stages.every((s) => (progress.
 export const ACHIEVEMENTS: Achievement[] = [
   { id: 'first-star', icon: '✦', name: '첫 별빛', desc: '처음으로 별을 얻었다', done: () => totalStars() > 0 },
   { id: 'three-star', icon: '★', name: '완벽한 주문', desc: '스테이지를 별 3개로 클리어', done: () => stats().perfects > 0 },
-  { id: 'combo-4', icon: '⚡', name: '연쇄 시전', desc: '콤보 4 달성', done: () => stats().bestCombo >= 4 },
-  { id: 'combo-6', icon: '🌪', name: '폭풍 시전', desc: '콤보 6 달성 (배율 ×2)', done: () => stats().bestCombo >= 6 },
+  { id: 'combo-4', icon: '⚡', name: '연쇄 시전', desc: '콤보 4 달성', done: () => stats().bestCombo >= 4, prog: () => [stats().bestCombo, 4] },
+  { id: 'combo-6', icon: '🌪', name: '폭풍 시전', desc: '콤보 6 달성 (배율 ×2)', done: () => stats().bestCombo >= 6, prog: () => [stats().bestCombo, 6] },
   { id: 'clutch', icon: '💦', name: '아슬아슬', desc: '그림자 결정 5개를 안고 클리어', done: () => stats().clutch > 0 },
   { id: 'conquer-1', icon: '📜', name: '다시 일어서기', desc: '오답 노트의 의뢰를 처음 극복', done: () => stats().conquered >= 1 },
-  { id: 'conquer-10', icon: '🗡', name: '그림자 사냥꾼', desc: '오답 노트 의뢰 10개 극복', done: () => stats().conquered >= 10 },
-  { id: 'debug-5', icon: '🔮', name: '저주 해제사', desc: '디버깅 스테이지 5개 클리어', done: () => (stats().byType.debug ?? 0) >= 5 },
-  { id: 'predict-5', icon: '👁', name: '예언자', desc: '결과 예측 스테이지 5개 클리어', done: () => (stats().byType.predict ?? 0) >= 5 },
-  { id: 'full-5', icon: '📖', name: '백지의 주문서', desc: '전체 작성 스테이지 5개 클리어', done: () => (stats().byType.full ?? 0) >= 5 },
+  { id: 'conquer-10', icon: '🗡', name: '그림자 사냥꾼', desc: '오답 노트 의뢰 10개 극복', done: () => stats().conquered >= 10, prog: () => [stats().conquered, 10] },
+  { id: 'debug-5', icon: '🔮', name: '저주 해제사', desc: '디버깅 스테이지 5개 클리어', done: () => (stats().byType.debug ?? 0) >= 5, prog: () => [stats().byType.debug ?? 0, 5] },
+  { id: 'predict-5', icon: '👁', name: '예언자', desc: '결과 예측 스테이지 5개 클리어', done: () => (stats().byType.predict ?? 0) >= 5, prog: () => [stats().byType.predict ?? 0, 5] },
+  { id: 'full-5', icon: '📖', name: '백지의 주문서', desc: '전체 작성 스테이지 5개 클리어', done: () => (stats().byType.full ?? 0) >= 5, prog: () => [stats().byType.full ?? 0, 5] },
   { id: 'practice', icon: '🕯', name: '연습은 배신하지 않는다', desc: '연습 모드로 스테이지 클리어', done: () => stats().practiceClears > 0 },
-  { id: 'friends-all', icon: '🤝', name: '모두의 친구', desc: '서고의 친구 8명을 모두 만나기', done: () => Object.values(stats().helped ?? {}).filter((n) => n > 0).length >= 8 },
-  { id: 'friend-best', icon: '💞', name: '서고의 단짝', desc: '한 의뢰인을 30번 돕기', done: () => Object.values(stats().helped ?? {}).some((n) => n >= 30) },
+  { id: 'friends-all', icon: '🤝', name: '모두의 친구', desc: '서고의 친구 8명을 모두 만나기', done: () => Object.values(stats().helped ?? {}).filter((n) => n > 0).length >= 8, prog: () => [Object.values(stats().helped ?? {}).filter((n) => n > 0).length, 8] },
+  { id: 'friend-best', icon: '💞', name: '서고의 단짝', desc: '한 의뢰인을 30번 돕기', done: () => Object.values(stats().helped ?? {}).some((n) => n >= 30), prog: () => [Math.max(0, ...Object.values(stats().helped ?? {})), 30] },
   { id: 'wish', icon: '🌠', name: '별똥별에 소원을', desc: '하늘을 가르는 별똥별을 붙잡기', done: () => (stats().wishes ?? 0) > 0 },
   { id: 'night-owl', icon: '🦉', name: '올빼미 견습생', desc: '새벽(0~5시)에 스테이지 클리어', done: () => stats().nightOwl > 0 },
   { id: 'floor-1', icon: '🏛', name: '첫 층 정복', desc: '한 층의 모든 별을 깨움', done: () => floorsCleared() >= 1 },
-  { id: 'floor-4', icon: '🗼', name: '탑의 중턱', desc: '4개 층 정복', done: () => floorsCleared() >= 4 },
-  { id: 'floor-8', icon: '🌌', name: '구름 위의 서고', desc: '8개 층 정복', done: () => floorsCleared() >= 8 },
-  { id: 'floor-all', icon: '👑', name: '탑의 꼭대기', desc: '모든 층 정복', done: () => floorsCleared() >= chapters.length },
+  { id: 'floor-4', icon: '🗼', name: '탑의 중턱', desc: '4개 층 정복', done: () => floorsCleared() >= 4, prog: () => [floorsCleared(), 4] },
+  { id: 'floor-8', icon: '🌌', name: '구름 위의 서고', desc: '8개 층 정복', done: () => floorsCleared() >= 8, prog: () => [floorsCleared(), 8] },
+  { id: 'floor-all', icon: '👑', name: '탑의 꼭대기', desc: '모든 층 정복', done: () => floorsCleared() >= chapters.length, prog: () => [floorsCleared(), chapters.length] },
   { id: 'perfect-floor', icon: '💎', name: '흠 없는 층', desc: '한 층의 모든 스테이지를 별 3개로', done: perfectFloor },
-  { id: 'stars-50', icon: '🌠', name: '별 50개', desc: '별 50개 모으기', done: () => totalStars() >= 50 },
-  { id: 'stars-200', icon: '🌟', name: '별 200개', desc: '별 200개 모으기', done: () => totalStars() >= 200 },
-  { id: 'stars-all', icon: '☀', name: '별의 주인', desc: '모든 별 모으기', done: () => totalStars() >= maxStars() },
+  { id: 'stars-50', icon: '🌠', name: '별 50개', desc: '별 50개 모으기', done: () => totalStars() >= 50, prog: () => [totalStars(), 50] },
+  { id: 'stars-200', icon: '🌟', name: '별 200개', desc: '별 200개 모으기', done: () => totalStars() >= 200, prog: () => [totalStars(), 200] },
+  { id: 'stars-all', icon: '☀', name: '별의 주인', desc: '모든 별 모으기', done: () => totalStars() >= maxStars(), prog: () => [totalStars(), maxStars()] },
 ];
 
 const TITLES: [number, string][] = [

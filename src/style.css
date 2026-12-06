@@ -1929,3 +1929,10 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 .guide.turned { perspective: 900px; }
 .guide { touch-action: pan-y; }
 .reduce-motion .guide.turned > * { animation: none; }
+
+/* 업적: 아직 못 얻은 것의 진행 빛줄기 */
+.t-prog { position: relative; width: 78%; height: 14px; margin: 8px auto 0; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(155, 123, 255, .25); overflow: hidden; }
+.t-prog i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, rgba(124, 92, 230, .6), rgba(92, 225, 230, .75)); box-shadow: 0 0 10px rgba(92, 225, 230, .5); animation: t-prog-in 1s ease-out both; transform-origin: left; }
+.t-prog span { position: relative; display: block; font-size: 10px; line-height: 12px; color: #e8f6ff; letter-spacing: .05em; text-shadow: 0 0 3px #000; }
+@keyframes t-prog-in { from { transform: scaleX(0); } }
+.reduce-motion .t-prog i { animation: none; }

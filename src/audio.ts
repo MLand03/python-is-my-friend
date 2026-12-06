@@ -4,6 +4,7 @@ import { settings, onSettings } from './settings';
 let ctx: AudioContext | null = null;
 let sfxBus: GainNode;
 let bgmBus: GainNode;
+let bgmFilter: BiquadFilterNode;
 let reverb: ConvolverNode;
 let bgmStarted = false;
 
@@ -38,8 +39,14 @@ function ensure(): AudioContext | null {
   bgmBus = ctx.createGain();
   sfxBus.connect(master);
   sfxBus.connect(reverb);
-  bgmBus.connect(master);
-  bgmBus.connect(reverb);
+  // 배경음은 저역 통과 필터를 거친다: 위기 때 먹먹해지는 연출용
+  bgmFilter = ctx.createBiquadFilter();
+  bgmFilter.type = 'lowpass';
+  bgmFilter.frequency.value = 12000;
+  bgmFilter.Q.value = 0.7;
+  bgmBus.connect(bgmFilter);
+  bgmFilter.connect(master);
+  bgmFilter.connect(reverb);
   onSettings((s) => {
     if (!ctx) return;
     sfxBus.gain.setTargetAtTime(s.sfx * 0.6, ctx.currentTime, 0.05);
@@ -200,12 +207,42 @@ export const sfx = {
 };
 
 // ---------- 배경음: 느린 화음이 바뀌며 가끔 반짝이는 음이 떠오르는 앰비언트 ----------
-const CHORDS = [
-  [0, 7, 12, 16],
-  [-3, 4, 9, 12],
-  [-7, 0, 5, 9],
-  [-5, 2, 7, 11],
-];
+// 층마다 조성과 분위기가 조금씩 달라진다 (밝음 → 신비 → 깊음 → 마지막 층은 어둡고 장엄하게).
+type Mood = { chords: number[][]; root: number; sparkle: number; bar: number };
+const MOODS: Record<'bright' | 'mystic' | 'deep' | 'final' | 'title', number[][]> = {
+  title: [[0, 7, 12, 16], [-3, 4, 9, 12], [-7, 0, 5, 9], [-5, 2, 7, 11]],
+  bright: [[0, 7, 12, 16], [-5, 2, 7, 11], [-3, 4, 9, 12], [-7, 0, 5, 9]],
+  mystic: [[0, 7, 14, 18], [-2, 5, 12, 16], [-5, 2, 9, 14], [-7, 0, 7, 11]], // 리디안 느낌
+  deep: [[0, 7, 10, 15], [-4, 3, 8, 12], [-2, 5, 10, 14], [-5, 2, 7, 10]], // 단조
+  final: [[0, 7, 12, 15], [1, 8, 13, 17], [-4, 3, 8, 12], [-5, 2, 7, 11]], // 프리지안 + 장3화음 종지
+};
+const ROOTS = [0, 2, -3, 5, -1, 3, -5, 4, 1, -2, 6, -4, 2, -6, 3, 0, 5, -1];
+let mood: Mood = { chords: MOODS.title, root: 0, sparkle: 2, bar: 7000 };
+let tensionLevel = 0;
+
+/** 층(챕터)에 맞춰 배경음 분위기를 바꾼다. -1은 타이틀. 다음 마디부터 적용된다. */
+export function setBgmFloor(chapter: number) {
+  if (chapter < 0) {
+    mood = { chords: MOODS.title, root: 0, sparkle: 2, bar: 7000 };
+    return;
+  }
+  const kind = chapter >= 18 ? 'final' : chapter < 6 ? 'bright' : chapter < 12 ? 'mystic' : 'deep';
+  mood = {
+    chords: MOODS[kind],
+    root: chapter >= 18 ? -2 : ROOTS[chapter % ROOTS.length],
+    sparkle: kind === 'bright' ? 3 : kind === 'final' ? 1 : 2,
+    bar: kind === 'final' ? 8000 : kind === 'deep' ? 7500 : 7000,
+  };
+}
+
+/** 위기 정도(0 평상, 1 긴장, 2 아슬아슬)에 따라 배경음을 먹먹하게 한다. */
+export function setBgmTension(level: 0 | 1 | 2) {
+  if (level === tensionLevel) return;
+  tensionLevel = level;
+  if (!ctx || !bgmFilter) return;
+  const f = level === 2 ? 520 : level === 1 ? 1400 : 12000;
+  bgmFilter.frequency.setTargetAtTime(f, ctx.currentTime, level ? 0.4 : 0.8);
+}
 
 function startBgm() {
   if (bgmStarted || !ctx) return;
@@ -213,20 +250,22 @@ function startBgm() {
   let bar = 0;
   const playBar = () => {
     if (!ctx) return;
+    const m = mood;
     if (settings.bgm > 0 && document.visibilityState === 'visible') {
-      const chord = CHORDS[bar % CHORDS.length];
+      const chord = m.chords[bar % m.chords.length];
+      const len = m.bar / 1000;
       chord.forEach((s, i) =>
-        tone({ freq: hz(s, 130.81), dur: 7.5, gain: i === 0 ? 0.12 : 0.06, type: i === 0 ? 'sine' : 'triangle', attack: 2.2, bus: 'bgm' }),
+        tone({ freq: hz(s + m.root, 130.81), dur: len + 0.5, gain: i === 0 ? 0.12 : 0.06, type: i === 0 ? 'sine' : 'triangle', attack: 2.2, bus: 'bgm' }),
       );
-      // 반짝이는 음 2~3개
-      const n = 2 + (bar % 2);
+      // 반짝이는 음
+      const n = m.sparkle + (bar % 2);
       for (let k = 0; k < n; k++) {
-        const s = chord[Math.floor(Math.random() * chord.length)] + 24;
-        tone({ freq: hz(s, 130.81), dur: 2.5, gain: 0.035, type: 'sine', delay: 1 + Math.random() * 5, attack: 0.02, bus: 'bgm' });
+        const s = chord[Math.floor(Math.random() * chord.length)] + 24 + m.root;
+        tone({ freq: hz(s, 130.81), dur: 2.5, gain: 0.035, type: 'sine', delay: 1 + Math.random() * (len - 2), attack: 0.02, bus: 'bgm' });
       }
     }
     bar++;
+    window.setTimeout(playBar, m.bar);
   };
   playBar();
-  window.setInterval(playBar, 7000);
 }

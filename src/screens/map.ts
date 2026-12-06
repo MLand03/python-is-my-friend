@@ -1,5 +1,5 @@
 import { setSkyHue, hueForChapter, warp } from '../stars';
-import { sfx } from '../audio';
+import { sfx, setBgmFloor } from '../audio';
 import { startRush } from './result';
 import { chapters, TYPE_LABEL, type Chapter } from '../content';
 import { progress, saveProgress, chapterStars, isChapterUnlocked, isStageUnlocked, defaultChapterIndex } from '../progress';
@@ -52,6 +52,7 @@ export function showMap(chapterIndex?: number) {
   const moved = shownChapter >= 0 && shownChapter !== current ? (current > shownChapter ? 1 : -1) : 0;
   shownChapter = current;
   setSkyHue(hueForChapter(chapter.chapter));
+  setBgmFloor(chapter.chapter);
   if (moved) {
     warp(moved as 1 | -1);
     sfx.warp(moved > 0);

@@ -12,7 +12,7 @@ import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
 import { introduceType } from './guide';
 import { recordConquered, checkAchievements } from '../achievements';
-import { sfx } from '../audio';
+import { sfx, setBgmFloor, setBgmTension } from '../audio';
 import { mount, $ } from './ui';
 import { showMap } from './map';
 import { showResult, showRushResult, type StageOutcome } from './result';
@@ -49,6 +49,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   const rush = !!opts.rush;
   const typeOf = (p: Problem): StageType => p.type ?? stage.type;
   setSkyHue(hueForChapter(chapter.chapter));
+  setBgmFloor(chapter.chapter);
   const practice = (progress.practice && !rush) || review;
   let conquered = 0;
   const statuses: Status[] = stage.problems.map(() => 'pending');
@@ -201,6 +202,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     if (timer !== undefined) clearInterval(timer);
     timer = undefined;
     el.classList.remove('tension', 'tension-hard');
+    setBgmTension(0);
   }
 
   /** 위기 연출: 시간이 10초 이하이거나 그림자 결정이 거의 찼을 때 심장이 뛴다 */
@@ -210,6 +212,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     const tense = hard || remaining <= 10 || shadow >= MAX_SHADOW - 2;
     el.classList.toggle('tension', tense);
     el.classList.toggle('tension-hard', hard);
+    setBgmTension(hard ? 2 : tense ? 1 : 0);
     if (!tense) return;
     const t = performance.now();
     if (t < beatAt) return;

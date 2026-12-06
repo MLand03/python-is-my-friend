@@ -10,6 +10,8 @@ export interface Progress {
   practice: boolean;
   /** 마지막으로 본 챕터 번호 */
   lastChapter?: number;
+  /** 이미 본 안내 (intro, type:blank 등) */
+  seen?: string[];
 }
 
 function load(): Progress {

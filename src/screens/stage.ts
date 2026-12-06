@@ -10,6 +10,7 @@ import { burst, gloom } from '../stars';
 import { magicCircle } from '../fx/magicCircle';
 import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
+import { introduceType } from './guide';
 import { sfx } from '../audio';
 import { mount, $ } from './ui';
 import { showMap } from './map';
@@ -555,9 +556,11 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     .then(() => {
       if (ended) return;
       loadingEl.remove();
-      countdown(review ? 0 : 3).then(() => {
-        if (!ended) loadProblem();
-      });
+      introduceType(stage.type)
+        .then(() => countdown(review ? 0 : 3))
+        .then(() => {
+          if (!ended) loadProblem();
+        });
     })
     .catch((err) => {
       loadingEl.innerHTML = `<p>파이썬 엔진을 불러오지 못했어요.<br><small>${escapeHtml(String(err))}</small></p>`;

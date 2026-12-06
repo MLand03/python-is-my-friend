@@ -252,6 +252,17 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     workEl.classList.add('shake');
     const g = $(el, '#gauge').getBoundingClientRect();
     gloom(g.left + g.width / 2, g.top + g.height / 2, 30 * n);
+    // 틀린 자리(오류 줄)에서 그림자 조각이 기어 나와 결정 칸으로 스며든다
+    const slot = el.querySelectorAll<HTMLElement>('#gauge .slot')[shadow - 1];
+    const src = workEl.querySelector<HTMLElement>('.cm-error-line') ?? workEl;
+    if (slot && !ended) {
+      const t = slot.getBoundingClientRect();
+      flyOrbs(src.getBoundingClientRect(), { x: t.left + t.width / 2, y: t.top + t.height / 2 }, 8, () => {
+        slot.classList.remove('hit');
+        void slot.offsetWidth;
+        slot.classList.add('hit');
+      }, 'shadow');
+    }
     if (shadow >= MAX_SHADOW) finish(false);
   }
 

@@ -2,7 +2,7 @@ import { sparkle, manaPulse, runeWord } from './stars';
 import { sfx } from './audio';
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
-import { keymap, Decoration, type DecorationSet } from '@codemirror/view';
+import { keymap, Decoration, placeholder, type DecorationSet } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
 import { python } from '@codemirror/lang-python';
 import { oneDark } from '@codemirror/theme-one-dark';
@@ -68,6 +68,8 @@ export interface EditorOptions {
   doc: string;
   readOnly?: boolean;
   onSubmit?: () => void;
+  /** 빈 주문서일 때 흐릿하게 떠 있는 안내 */
+  placeholder?: string;
 }
 
 export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorView {
@@ -105,6 +107,12 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         }
       }),
     );
+  }
+  if (opts.placeholder) {
+    const ph = document.createElement('span');
+    ph.className = 'scroll-ph';
+    ph.innerHTML = `<i aria-hidden="true">✒</i> ${opts.placeholder}`;
+    extensions.push(placeholder(ph));
   }
   if (opts.readOnly) extensions.push(EditorState.readOnly.of(true), EditorView.editable.of(false));
   if (opts.onSubmit) {

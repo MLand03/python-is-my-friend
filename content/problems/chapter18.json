@@ -1,0 +1,556 @@
+{
+  "chapter": 18,
+  "title": "최종 시련: 종합 문제",
+  "floorName": "꼭대기 층: 아스트라의 별의 정상",
+  "stages": [
+    {
+      "id": "18-1",
+      "type": "blank",
+      "timeLimitSec": 70,
+      "problems": [
+        {
+          "id": "18-1-01",
+          "prompt": "단어마다 몇 번 나왔는지 세는 주문을 완성하세요.",
+          "code": "from collections import Counter\nwords = \"별 달 별 해 별 달\".split()\nc = ___(words)\nprint(c.most_common(1)[0])",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "('별', 3)"
+            }
+          ],
+          "hints": [
+            "collections에서 가져온 이름.",
+            "개수를 세 주는 사전.",
+            "`Counter`"
+          ],
+          "solution": "from collections import Counter\nwords = \"별 달 별 해 별 달\".split()\nc = Counter(words)\nprint(c.most_common(1)[0])",
+          "explain": "`Counter.most_common(k)`은 가장 많이 나온 k개를 (값, 개수)로 준다."
+        },
+        {
+          "id": "18-1-02",
+          "prompt": "정렬된 리스트에서 x가 들어갈 위치를 이분 탐색으로 찾습니다.",
+          "code": "from bisect import ___\na = [1, 3, 5, 7]\nprint(bisect_left(a, 5))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "2"
+            }
+          ],
+          "hints": [
+            "아래 줄에서 쓰는 함수 이름.",
+            "bisect 모듈의 왼쪽 경계 함수.",
+            "`bisect_left`"
+          ],
+          "solution": "from bisect import bisect_left\na = [1, 3, 5, 7]\nprint(bisect_left(a, 5))",
+          "explain": "`bisect_left`는 O(log n)으로 삽입 위치(=x 이상인 첫 인덱스)를 찾는다."
+        },
+        {
+          "id": "18-1-03",
+          "prompt": "2차원 격자를 **전치**(행↔열)합니다.",
+          "code": "g = [[1, 2, 3], [4, 5, 6]]\nt = [list(r) for r in zip(___g)]\nprint(t)",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[[1, 4], [2, 5], [3, 6]]"
+            }
+          ],
+          "hints": [
+            "리스트를 풀어서 각 행을 인자로 넘겨요.",
+            "언패킹 연산자.",
+            "`*`"
+          ],
+          "solution": "g = [[1, 2, 3], [4, 5, 6]]\nt = [list(r) for r in zip(*g)]\nprint(t)",
+          "explain": "`zip(*g)`는 격자 회전·전치에 자주 쓰는 관용구."
+        },
+        {
+          "id": "18-1-04",
+          "prompt": "모든 원소가 양수인지 한 번에 확인하세요.",
+          "code": "a = [3, 1, 4]\nprint(___(x > 0 for x in a))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "True"
+            }
+          ],
+          "hints": [
+            "'모두'를 뜻하는 내장 함수.",
+            "하나라도면 any, 모두면?",
+            "`all`"
+          ],
+          "solution": "a = [3, 1, 4]\nprint(all(x > 0 for x in a))",
+          "explain": "`all`/`any`와 제너레이터 식을 함께 쓰면 반복문 없이 검사할 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "18-2",
+      "type": "predict",
+      "timeLimitSec": 40,
+      "problems": [
+        {
+          "id": "18-2-01",
+          "prompt": "결과는?",
+          "code": "a = [1, 2, 3]\nb = a\nb += [4]\nprint(len(a))",
+          "choices": [
+            "4",
+            "3",
+            "1",
+            "오류"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "4"
+            }
+          ],
+          "hints": [
+            "b와 a는 같은 리스트를 가리켜요.",
+            "`+=`는 리스트를 제자리에서 늘려요."
+          ],
+          "solution": "4",
+          "explain": "별칭(alias): 같은 객체를 두 이름이 공유한다."
+        },
+        {
+          "id": "18-2-02",
+          "prompt": "결과를 정확히 적으세요.",
+          "code": "def add(x, box=[]):\n    box.append(x)\n    return len(box)\nadd(1)\nprint(add(2))",
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "2"
+            }
+          ],
+          "hints": [
+            "기본값 리스트는 함수가 만들어질 때 한 번만 생겨요.",
+            "두 번째 호출 때 이미 1이 들어 있어요."
+          ],
+          "solution": "2",
+          "explain": "가변 기본값 함정! 기본값은 `None`으로 두고 안에서 새로 만들자."
+        },
+        {
+          "id": "18-2-03",
+          "prompt": "결과는?",
+          "code": "print(sorted({3: 'c', 1: 'a', 2: 'b'}.items(), key=lambda kv: kv[1], reverse=True)[0])",
+          "choices": [
+            "(3, 'c')",
+            "(1, 'a')",
+            "(2, 'b')",
+            "3"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "(3, 'c')"
+            }
+          ],
+          "hints": [
+            "값(문자) 기준 내림차순.",
+            "'c'가 가장 커요."
+          ],
+          "solution": "(3, 'c')",
+          "explain": "딕셔너리 items()를 값 기준으로 정렬하는 패턴."
+        },
+        {
+          "id": "18-2-04",
+          "prompt": "결과는?",
+          "code": "s = \"a,b,,c\"\nprint(len(s.split(\",\")), len(s.replace(\",\", \"\")))",
+          "choices": [
+            "4 3",
+            "3 3",
+            "4 4",
+            "3 4"
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "4 3"
+            }
+          ],
+          "hints": [
+            "빈 칸도 하나의 조각이에요.",
+            "쉼표를 지우면 abc."
+          ],
+          "solution": "4 3",
+          "explain": "`split(',')`은 빈 문자열 조각도 남긴다."
+        }
+      ]
+    },
+    {
+      "id": "18-3",
+      "type": "block",
+      "timeLimitSec": 180,
+      "problems": [
+        {
+          "id": "18-3-01",
+          "prompt": "`two_sum(nums, target)`은 합이 target인 두 원소의 인덱스 `[i, j]`(i < j)를 돌려줍니다. 답은 하나뿐이에요. O(n)으로 도전!",
+          "starter": "def two_sum(nums, target):\n    ",
+          "entry": "two_sum",
+          "tests": [
+            {
+              "args": [
+                [
+                  2,
+                  7,
+                  11,
+                  15
+                ],
+                9
+              ],
+              "expected": [
+                0,
+                1
+              ]
+            },
+            {
+              "args": [
+                [
+                  3,
+                  2,
+                  4
+                ],
+                6
+              ],
+              "expected": [
+                1,
+                2
+              ]
+            },
+            {
+              "args": [
+                [
+                  3,
+                  3
+                ],
+                6
+              ],
+              "expected": [
+                0,
+                1
+              ]
+            }
+          ],
+          "hints": [
+            "지금까지 본 값의 인덱스를 사전에 기록하세요.",
+            "x를 볼 때 target - x가 사전에 있나요?",
+            "`seen[x] = i`는 확인 **뒤에**."
+          ],
+          "solution": "def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i",
+          "explain": "사전으로 '짝'을 바로 찾으면 이중 반복문(O(n²))이 필요 없다."
+        },
+        {
+          "id": "18-3-02",
+          "prompt": "`compress(s)`는 연속된 같은 글자를 `글자+개수`로 압축합니다. 개수가 1이면 숫자를 생략해요. 예: `\"aaabcc\"` → `\"a3bc2\"`.",
+          "starter": "def compress(s):\n    ",
+          "entry": "compress",
+          "tests": [
+            {
+              "args": [
+                "aaabcc"
+              ],
+              "expected": "a3bc2"
+            },
+            {
+              "args": [
+                ""
+              ],
+              "expected": ""
+            },
+            {
+              "args": [
+                "별별별달"
+              ],
+              "expected": "별3달"
+            },
+            {
+              "args": [
+                "abc"
+              ],
+              "expected": "abc"
+            }
+          ],
+          "hints": [
+            "같은 글자가 이어지는 동안 개수를 세세요.",
+            "글자가 바뀌면 지금까지를 결과에 붙이고 초기화.",
+            "itertools.groupby를 써도 좋아요."
+          ],
+          "solution": "def compress(s):\n    out = []\n    i = 0\n    while i < len(s):\n        j = i\n        while j < len(s) and s[j] == s[i]:\n            j += 1\n        n = j - i\n        out.append(s[i] + (str(n) if n > 1 else \"\"))\n        i = j\n    return \"\".join(out)",
+          "explain": "'구간 끝 찾기' 두 포인터 패턴."
+        },
+        {
+          "id": "18-3-03",
+          "prompt": "`max_window(a, k)`는 길이 k인 연속 구간 합 중 최댓값을 돌려줍니다(1 ≤ k ≤ len(a)).",
+          "starter": "def max_window(a, k):\n    ",
+          "entry": "max_window",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  4,
+                  -2,
+                  5,
+                  3
+                ],
+                2
+              ],
+              "expected": 8
+            },
+            {
+              "args": [
+                [
+                  5
+                ],
+                1
+              ],
+              "expected": 5
+            },
+            {
+              "args": [
+                [
+                  -3,
+                  -1,
+                  -2
+                ],
+                2
+              ],
+              "expected": -3
+            },
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                4
+              ],
+              "expected": 10
+            }
+          ],
+          "hints": [
+            "처음 k개의 합을 구하세요.",
+            "창을 한 칸 밀 때: 새로 들어온 값 더하고, 빠진 값 빼기.",
+            "최댓값을 계속 갱신."
+          ],
+          "solution": "def max_window(a, k):\n    cur = sum(a[:k])\n    best = cur\n    for i in range(k, len(a)):\n        cur += a[i] - a[i - k]\n        best = max(best, cur)\n    return best",
+          "explain": "슬라이딩 윈도우: 매번 다시 더하지 않고 양 끝만 고친다."
+        },
+        {
+          "id": "18-3-04",
+          "prompt": "`group_anagrams(words)`는 글자 구성이 같은 단어끼리 묶어, 각 묶음을 사전순 정렬하고 묶음들도 사전순으로 정렬한 리스트를 돌려줍니다.",
+          "starter": "def group_anagrams(words):\n    ",
+          "entry": "group_anagrams",
+          "tests": [
+            {
+              "args": [
+                [
+                  "eat",
+                  "tea",
+                  "tan",
+                  "ate",
+                  "nat",
+                  "bat"
+                ]
+              ],
+              "expected": [
+                [
+                  "ate",
+                  "eat",
+                  "tea"
+                ],
+                [
+                  "bat"
+                ],
+                [
+                  "nat",
+                  "tan"
+                ]
+              ]
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": []
+            },
+            {
+              "args": [
+                [
+                  "a"
+                ]
+              ],
+              "expected": [
+                [
+                  "a"
+                ]
+              ]
+            }
+          ],
+          "hints": [
+            "정렬한 글자열을 열쇠로 쓰세요: `\"\".join(sorted(w))`",
+            "defaultdict(list)에 모으기.",
+            "마지막에 각 묶음 정렬 → 전체 정렬."
+          ],
+          "solution": "from collections import defaultdict\n\ndef group_anagrams(words):\n    g = defaultdict(list)\n    for w in words:\n        g[\"\".join(sorted(w))].append(w)\n    return sorted(sorted(v) for v in g.values())",
+          "explain": "'같은 것끼리 묶기'는 정규화한 열쇠 + 사전 패턴."
+        }
+      ]
+    },
+    {
+      "id": "18-4",
+      "type": "full",
+      "timeLimitSec": 300,
+      "problems": [
+        {
+          "id": "18-4-01",
+          "prompt": "N개의 별의 밝기가 주어집니다. 각 별에 대해 **오른쪽에 있는 별 중 자신보다 밝은 첫 번째 별**의 밝기를 출력하세요. 없으면 -1. (N ≤ 100,000)\n\n**입력 예**\n```\n4\n3 5 2 7\n```\n**출력 예**\n```\n5 7 7 -1\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "4\n3 5 2 7\n",
+              "expected": "5 7 7 -1"
+            },
+            {
+              "stdin": "4\n9 5 4 8\n",
+              "expected": "-1 8 8 -1"
+            },
+            {
+              "stdin": "1\n1\n",
+              "expected": "-1"
+            }
+          ],
+          "hints": [
+            "이중 반복문은 너무 느려요.",
+            "스택에 '아직 답을 못 찾은 인덱스'를 쌓아 두세요.",
+            "새 값이 스택 맨 위 값보다 크면, 꺼내며 답을 적어요."
+          ],
+          "solution": "n = int(input())\na = list(map(int, input().split()))\nans = [-1] * n\nst = []\nfor i, x in enumerate(a):\n    while st and a[st[-1]] < x:\n        ans[st.pop()] = x\n    st.append(i)\nprint(\" \".join(map(str, ans)))",
+          "explain": "단조 스택(monotonic stack): 각 원소가 한 번씩만 들어가고 나와서 O(n)."
+        },
+        {
+          "id": "18-4-02",
+          "prompt": "N개의 수와 M개의 질문이 주어집니다. 각 질문 `l r`에 대해 l번째부터 r번째까지(1부터 셈) 수의 합을 출력하세요.\n\n**입력 예**\n```\n5 3\n5 4 3 2 1\n1 3\n2 4\n5 5\n```\n**출력 예**\n```\n12\n9\n1\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "5 3\n5 4 3 2 1\n1 3\n2 4\n5 5\n",
+              "expected": "12\n9\n1"
+            },
+            {
+              "stdin": "1 1\n-7\n1 1\n",
+              "expected": "-7"
+            }
+          ],
+          "hints": [
+            "질문마다 sum()을 하면 느려질 수 있어요.",
+            "누적합 pre[i] = 앞 i개의 합.",
+            "답 = pre[r] - pre[l - 1]"
+          ],
+          "solution": "import sys\ninput = sys.stdin.readline\nn, m = map(int, input().split())\npre = [0]\nfor x in map(int, input().split()):\n    pre.append(pre[-1] + x)\nout = []\nfor _ in range(m):\n    l, r = map(int, input().split())\n    out.append(pre[r] - pre[l - 1])\nprint(\"\\n\".join(map(str, out)))",
+          "explain": "입력이 많을 땐 `sys.stdin.readline`과 한 번에 출력하기가 속도를 크게 올린다."
+        },
+        {
+          "id": "18-4-03",
+          "prompt": "아스트라 서고의 마지막 시련! 문자열 하나가 주어집니다. 대소문자와 공백·문장부호를 무시했을 때 **회문**(앞뒤가 같음)이면 `YES`, 아니면 `NO`를 출력하세요. 영문자와 숫자만 비교합니다.\n\n**입력 예**\n```\nNever odd or even!\n```\n**출력 예**\n```\nYES\n```",
+          "starter": "",
+          "tests": [
+            {
+              "stdin": "Never odd or even!\n",
+              "expected": "YES"
+            },
+            {
+              "stdin": "Astra\n",
+              "expected": "NO"
+            },
+            {
+              "stdin": "12 3 21\n",
+              "expected": "YES"
+            },
+            {
+              "stdin": "!!\n",
+              "expected": "YES"
+            }
+          ],
+          "hints": [
+            "`ch.isalnum()`으로 영문자·숫자만 남기세요.",
+            "모두 소문자로 바꾸세요.",
+            "s == s[::-1]"
+          ],
+          "solution": "s = input()\nt = [ch.lower() for ch in s if ch.isalnum()]\nprint(\"YES\" if t == t[::-1] else \"NO\")",
+          "explain": "전처리(정규화) → 비교. 실전 문제의 절반은 입력을 깔끔하게 만드는 일이다."
+        }
+      ]
+    },
+    {
+      "id": "18-5",
+      "type": "debug",
+      "timeLimitSec": 140,
+      "problems": [
+        {
+          "id": "18-5-01",
+          "prompt": "가변 기본값 함정을 피하려고 None을 썼는데 오류가 납니다. 저주받은 줄을 고치세요.",
+          "code": "def collect(x, box=None):\n    if box is not None:\n        box = []\n    box.append(x)\n    return box\ncollect(1)\nprint(collect(2))",
+          "bugLines": [
+            2
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "[2]"
+            }
+          ],
+          "hints": [
+            "box가 None일 때 새 리스트를 만들어야 해요.",
+            "조건이 거꾸로예요.",
+            "`if box is None:`"
+          ],
+          "solution": "def collect(x, box=None):\n    if box is None:\n        box = []\n    box.append(x)\n    return box\ncollect(1)\nprint(collect(2))",
+          "explain": "None 기본값 + 함수 안에서 새로 만들기가 가변 기본값의 정석 해법."
+        },
+        {
+          "id": "18-5-02",
+          "prompt": "슬라이딩 윈도우 최댓값이 틀립니다. 저주받은 줄을 고치세요.",
+          "code": "a = [1, 4, -2, 5, 3]\nk = 2\ncur = sum(a[:k])\nbest = cur\nfor i in range(k, len(a)):\n    cur += a[i] - a[i - k + 1]\n    best = max(best, cur)\nprint(best)",
+          "bugLines": [
+            6
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "8"
+            }
+          ],
+          "hints": [
+            "창에서 빠지는 원소의 인덱스를 확인하세요.",
+            "i가 들어오면 i-k가 빠져요.",
+            "`cur += a[i] - a[i - k]`"
+          ],
+          "solution": "a = [1, 4, -2, 5, 3]\nk = 2\ncur = sum(a[:k])\nbest = cur\nfor i in range(k, len(a)):\n    cur += a[i] - a[i - k]\n    best = max(best, cur)\nprint(best)",
+          "explain": "윈도우 문제는 경계 인덱스 하나 차이로 틀리기 쉽다. 작은 예로 손 계산해 보자."
+        },
+        {
+          "id": "18-5-03",
+          "prompt": "구간 합 질문에 대한 답이 모자랍니다. 저주받은 줄을 고치세요.",
+          "code": "a = [5, 4, 3, 2, 1]\npre = [0]\nfor x in a:\n    pre.append(pre[-1] + x)\nl, r = 1, 3\nprint(pre[r] - pre[l])",
+          "bugLines": [
+            6
+          ],
+          "tests": [
+            {
+              "stdin": "",
+              "expected": "12"
+            }
+          ],
+          "hints": [
+            "pre[i]는 앞 i개의 합이에요.",
+            "l번째를 포함하려면 l-1개까지의 합을 빼야 해요.",
+            "`print(pre[r] - pre[l - 1])`"
+          ],
+          "solution": "a = [5, 4, 3, 2, 1]\npre = [0]\nfor x in a:\n    pre.append(pre[-1] + x)\nl, r = 1, 3\nprint(pre[r] - pre[l - 1])",
+          "explain": "1부터 세는 문제를 0부터 세는 리스트로 옮길 때 -1을 잊지 말자."
+        }
+      ]
+    }
+  ]
+}

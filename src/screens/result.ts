@@ -9,6 +9,7 @@ import { showMap } from './map';
 import { startStage } from './stage';
 import { sfx } from '../audio';
 import { checkAchievements, recordOutcomeStats } from '../achievements';
+import { isGameComplete, showEnding } from './ending';
 
 export interface StageOutcome {
   chapter: Chapter;
@@ -32,6 +33,8 @@ export function showResult(o: StageOutcome) {
   const solved = o.stage.problems.length - o.wrongIds.length;
   const next = o.cleared ? nextStageOf(o.stage) : undefined;
   const nextIsNewFloor = next && next.chapter !== o.chapter;
+  const floorDone = firstClear && o.chapter.stages.every((s) => (progress.stars[s.id] ?? 0) > 0);
+  const endingNow = firstClear && isGameComplete() && !(progress.seen ?? []).includes('ending');
 
   const cards = o.stage.problems
     .map(
@@ -54,6 +57,7 @@ export function showResult(o: StageOutcome) {
         <div class="floor">${o.stage.id} · ${TYPE_LABEL[o.stage.type]}</div>
         <h2>${o.cleared ? '의뢰 완수' : '그림자에 잠식당했어요'}</h2>
         ${firstClear ? '<div class="first-clear">✦ 새로운 별이 깨어났어요 ✦</div>' : ''}
+        ${floorDone ? `<div class="floor-clear">🏛 ${escapeHtml(o.chapter.floorName.split(':')[0])} 정복!</div>` : ''}
         ${!o.cleared ? '<p class="tiny">해설 카드를 읽고 다시 도전해 보세요. 연습 모드에서는 타이머 없이 풀 수 있어요.</p>' : ''}
         <div class="result-emblem">
           <div class="result-circle ${o.cleared ? '' : 'dim'}">${magicCircle()}</div>
@@ -68,7 +72,8 @@ export function showResult(o: StageOutcome) {
         <div class="actions center">
           <button class="btn btn-ghost" id="map">별자리로</button>
           <button class="btn btn-ghost" id="retry">다시 도전</button>
-          ${next ? `<button class="btn btn-primary" id="next">${nextIsNewFloor ? '다음 층으로 ✦' : '다음 의뢰 ✦'}</button>` : ''}
+          ${endingNow ? '<button class="btn btn-primary" id="ending">✦ 엔딩 보기 ✦</button>' : ''}
+          ${next && !endingNow ? `<button class="btn btn-primary" id="next">${nextIsNewFloor ? '다음 층으로 ✦' : '다음 의뢰 ✦'}</button>` : ''}
         </div>
       </div>
       <div class="panel cards-panel">
@@ -79,7 +84,8 @@ export function showResult(o: StageOutcome) {
 
   $(el, '#map').addEventListener('click', () => showMap(chapters.indexOf(o.chapter)));
   $(el, '#retry').addEventListener('click', () => startStage(o.chapter, o.stage));
-  if (next) $(el, '#next').addEventListener('click', () => startStage(next.chapter, next.stage));
+  if (endingNow) $(el, '#ending').addEventListener('click', () => showEnding(() => showMap(chapters.indexOf(o.chapter))));
+  if (next && !endingNow) $(el, '#next').addEventListener('click', () => startStage(next.chapter, next.stage));
   checkAchievements();
 
   // 점수 올라가는 연출

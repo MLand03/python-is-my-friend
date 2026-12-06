@@ -961,3 +961,15 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 @keyframes fb-sink { from { transform: translateY(-14px); opacity: 0; filter: blur(5px); } 60% { opacity: 1; } to { transform: none; } }
 .reduce-motion .fb-band, .reduce-motion .fb-title i, .reduce-motion .fb-band small { animation: none; }
 .finale-banner.out { transition: opacity 0.45s ease-in, filter 0.45s; opacity: 0; filter: blur(4px); }
+
+/* ---------- 힌트: 속삭이듯 번져 나옴 ---------- */
+.hint.new { position: relative; overflow: hidden; animation: hint-whisper 0.9s ease-out both; }
+@keyframes hint-whisper { from { opacity: 0; letter-spacing: 0.35em; filter: blur(5px); transform: translateX(-8px); } 60% { filter: blur(0.5px); } to { opacity: 1; letter-spacing: normal; filter: none; transform: none; } }
+.hint.new::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(185, 162, 255, 0.35) 50%, transparent 70%); background-size: 250% 100%;
+  animation: hint-sheen 1.2s ease-out 0.3s both; }
+@keyframes hint-sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.penalty-pop { position: absolute; transform: translateX(-50%); color: #ff8fb5; font-weight: 800; font-size: 16px; text-shadow: 0 0 8px rgba(255, 111, 181, 0.6);
+  animation: penalty-drift 1.1s ease-out forwards; pointer-events: none; }
+@keyframes penalty-drift { from { opacity: 0; transform: translate(-50%, -6px); } 20% { opacity: 1; } to { opacity: 0; transform: translate(-50%, 16px); } }
+.reduce-motion .hint.new, .reduce-motion .hint.new::after, .reduce-motion .penalty-pop { animation: none; }

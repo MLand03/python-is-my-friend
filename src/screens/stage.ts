@@ -186,8 +186,23 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     sfx.hint();
     hintsEl.innerHTML = p.hints
       .slice(0, hintLevel)
-      .map((h, i) => `<div class="hint"><b>힌트 ${i + 1}</b> ${md(h)}</div>`)
+      .map((h, i) => `<div class="hint ${i === hintLevel - 1 ? 'new' : ''}"><b>힌트 ${i + 1}</b> ${md(h)}</div>`)
       .join('');
+    // 속삭이듯 번지는 힌트 + 깎인 점수가 점수판 옆에 잠깐 떠오른다
+    const br = hintBtn.getBoundingClientRect();
+    for (let k = 0; k < 4; k++) sparkle(br.left + Math.random() * br.width, br.top + br.height / 2);
+    const pen = HINT_PENALTY[hintLevel];
+    if (pen && !practice) {
+      const sc = $(el, '#score').getBoundingClientRect();
+      const host = el.getBoundingClientRect();
+      const d = document.createElement('div');
+      d.className = 'penalty-pop';
+      d.textContent = `-${pen}`;
+      d.style.left = `${sc.left - host.left + sc.width / 2}px`;
+      d.style.top = `${sc.top - host.top + sc.height}px`;
+      fxEl.appendChild(d);
+      setTimeout(() => d.remove(), 1200);
+    }
     hintBtn.textContent = hintLevel < p.hints.length ? `힌트 ${hintLevel + 1} 보기 (-${HINT_PENALTY[hintLevel + 1]}점)` : '힌트 없음';
     hintBtn.disabled = hintLevel >= p.hints.length;
   }

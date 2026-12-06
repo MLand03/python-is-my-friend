@@ -850,3 +850,9 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
   to { clip-path: inset(0 0 0 0 round 16px); filter: none; }
 }
 .reduce-motion .prompt.unfurl, .reduce-motion .work-panel.unfurl { animation: none; -webkit-mask-image: none; mask-image: none; }
+
+/* ---------- 커서 별가루 + 누른 자리 빛 고리 ---------- */
+.sparkle-layer .dust { position: absolute; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 5px 1px var(--c); opacity: 0.8; animation: dust-fall 0.9s ease-out forwards; }
+@keyframes dust-fall { to { transform: translate(var(--dx), 18px) scale(0.3); opacity: 0; } }
+.sparkle-layer .tap-ring { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 1.5px solid rgba(243, 210, 122, 0.8); box-shadow: 0 0 10px rgba(243, 210, 122, 0.5), inset 0 0 8px rgba(127, 233, 239, 0.35); animation: tap-ring 0.55s ease-out forwards; }
+@keyframes tap-ring { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }

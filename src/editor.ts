@@ -1,6 +1,6 @@
 import { EditorView, basicSetup } from 'codemirror';
-import { EditorState, Prec } from '@codemirror/state';
-import { keymap } from '@codemirror/view';
+import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
+import { keymap, Decoration, type DecorationSet } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
 import { python } from '@codemirror/lang-python';
 import { oneDark } from '@codemirror/theme-one-dark';
@@ -18,6 +18,31 @@ const astraTheme = EditorView.theme(
   { dark: true },
 );
 
+// 오류가 난 줄을 붉게 표시한다. 내용을 고치면 표시가 사라진다.
+const setErrorLine = StateEffect.define<number | null>();
+const errorLineField = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(deco, tr) {
+    if (tr.docChanged) return Decoration.none;
+    for (const e of tr.effects) {
+      if (!e.is(setErrorLine)) continue;
+      if (e.value === null || e.value < 1 || e.value > tr.state.doc.lines) return Decoration.none;
+      const line = tr.state.doc.line(e.value);
+      return Decoration.set([Decoration.line({ class: 'cm-error-line' }).range(line.from)]);
+    }
+    return deco;
+  },
+  provide: (f) => EditorView.decorations.from(f),
+});
+
+export function markErrorLine(view: EditorView, line: number | null) {
+  view.dispatch({ effects: setErrorLine.of(line) });
+  if (line && line <= view.state.doc.lines) {
+    const pos = view.state.doc.line(line).from;
+    view.dispatch({ effects: EditorView.scrollIntoView(pos, { y: 'nearest' }) });
+  }
+}
+
 export interface EditorOptions {
   doc: string;
   readOnly?: boolean;
@@ -31,6 +56,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
     oneDark,
     astraTheme,
     keymap.of([indentWithTab]),
+    errorLineField,
     EditorState.tabSize.of(4),
     EditorView.contentAttributes.of({ autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }),
   ];

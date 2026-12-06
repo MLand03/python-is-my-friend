@@ -3,6 +3,7 @@ import { chapters, type StageType } from './content';
 import { progress, saveProgress, chapterStars } from './progress';
 import { sfx } from './audio';
 import { escapeHtml } from './md';
+import { sparkle } from './stars';
 
 export interface Stats {
   clears: number;
@@ -130,7 +131,12 @@ function toast(a: Achievement) {
   el.className = 'ach-toast';
   el.innerHTML = `<span class="ach-icon">${a.icon}</span><div><small>업적 달성</small><b>${escapeHtml(a.name)}</b><em>${escapeHtml(a.desc)}</em></div>`;
   host.appendChild(el);
-  sfx.star(2);
+  sfx.achieve();
+  // 아이콘 자리에서 반짝이가 흩어진다
+  requestAnimationFrame(() => {
+    const r = el.querySelector('.ach-icon')?.getBoundingClientRect();
+    if (r) setTimeout(() => { for (let k = 0; k < 8; k++) sparkle(r.left + r.width / 2 + (Math.random() - 0.5) * 30, r.top + r.height / 2 + (Math.random() - 0.5) * 30); }, 250);
+  });
   setTimeout(() => el.classList.add('out'), 3600);
   setTimeout(() => el.remove(), 4200);
 }

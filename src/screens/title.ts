@@ -7,10 +7,13 @@ import { chapters } from '../content';
 import { progress, chapterStars, defaultChapterIndex } from '../progress';
 import { showEnding } from './ending';
 import { setSkyHue } from '../stars';
+import { setBgmFloor, setBgmTension } from '../audio';
 import { startRush } from './result';
 
 export function showTitle() {
   setSkyHue(0);
+  setBgmFloor(-1);
+  setBgmTension(0);
   const total = chapters.reduce((s, c) => s + chapterStars(c), 0);
   const returning = total > 0;
   const ch = chapters[defaultChapterIndex()];

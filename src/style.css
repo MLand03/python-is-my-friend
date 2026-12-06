@@ -1419,3 +1419,14 @@ input.blank:focus { border-bottom-color: #ffe6a0; }
   padding: 0 3px; border-radius: 3px; cursor: pointer; transition: background 0.2s, color 0.2s;
 }
 .line-ref:hover, .line-ref:focus-visible { background: rgba(255, 111, 181, 0.3); color: #fff; outline: none; }
+
+/* ---------- 자리 비움 뒤 다시 흐르는 모래시계 ---------- */
+.resume-note {
+  position: absolute; left: 50%; top: 16%; transform: translateX(-50%); white-space: nowrap;
+  padding: 10px 18px; border-radius: 999px; font-size: 14px; color: var(--text);
+  background: rgba(20, 16, 48, 0.9); border: 1px solid rgba(232, 196, 106, 0.4); box-shadow: 0 0 24px rgba(124, 92, 230, 0.35);
+  animation: resume-note 2.6s ease forwards;
+}
+.resume-note span { display: inline-block; animation: qa-sand 1.2s ease-in-out 1; }
+@keyframes resume-note { 0% { opacity: 0; transform: translate(-50%, -8px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+@media (max-width: 760px) { .resume-note { position: fixed; font-size: 12px; top: 12%; } }

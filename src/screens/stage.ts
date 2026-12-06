@@ -371,6 +371,27 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     }, 200);
   }
 
+  // 다른 탭으로 가면 모래시계가 멈추고, 돌아오면 반짝이며 다시 흐른다
+  let pausedByHide = false;
+  const onVisibility = () => {
+    if (ended || !el.isConnected) return document.removeEventListener('visibilitychange', onVisibility);
+    if (document.hidden && timer !== undefined) {
+      clearInterval(timer);
+      timer = undefined;
+      pausedByHide = true;
+    } else if (!document.hidden && pausedByHide) {
+      pausedByHide = false;
+      if (document.querySelector('.quit-ask')) return;
+      startTimer();
+      const note = document.createElement('div');
+      note.className = 'resume-note';
+      note.innerHTML = '<span>⏳</span> 자리를 비운 동안 모래시계를 멈춰 두었어요';
+      fxEl.appendChild(note);
+      setTimeout(() => note.remove(), 2600);
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibility);
+
   function stopTimer() {
     if (timer !== undefined) clearInterval(timer);
     timer = undefined;

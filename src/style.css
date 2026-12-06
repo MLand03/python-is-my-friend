@@ -1827,3 +1827,23 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 @keyframes ph-breathe { 50% { color: rgba(220, 210, 255, 0.62); } }
 @keyframes quill { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg) translateY(-1px); } }
 .reduce-motion .scroll-ph, .reduce-motion .scroll-ph i { animation: none; }
+
+/* 결과 화면: 다음 별 예고 카드 */
+.next-teaser {
+  display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 14px; padding: 14px 16px; text-align: left;
+  border-radius: 12px; border: 1px dashed rgba(232, 196, 106, 0.35); color: var(--text, #e8e4ff); font: inherit; cursor: pointer;
+  background: linear-gradient(120deg, rgba(232, 196, 106, 0.07), rgba(124, 92, 230, 0.1));
+  animation: nt-in 0.6s 1.4s ease-out both; transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.next-teaser:hover { border-color: rgba(232, 196, 106, 0.7); transform: translateY(-2px); box-shadow: 0 10px 26px -14px rgba(232, 196, 106, 0.6); }
+.nt-head { font-size: 12px; color: var(--teal, #5ce1e6); letter-spacing: 0.04em; }
+.nt-head b { color: var(--gold, #e8c46a); font-weight: 600; margin-left: 4px; }
+.nt-body { display: flex; gap: 10px; align-items: flex-start; }
+.nt-icon { font-size: 26px; line-height: 1; animation: nt-bob 2.6s ease-in-out infinite; }
+.nt-line { font-size: 14px; line-height: 1.5; color: #d8d2f5; font-style: italic; }
+.nt-who { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+.nt-who i { font-style: normal; opacity: 0.85; }
+.nt-who small { margin-left: auto; color: var(--gold, #e8c46a); font-size: 12px; }
+@keyframes nt-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes nt-bob { 50% { transform: translateY(-3px) rotate(-4deg); } }
+.reduce-motion .next-teaser, .reduce-motion .nt-icon { animation: none; }

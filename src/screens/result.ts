@@ -2,7 +2,7 @@ import type { Chapter, Stage } from '../content';
 import { TYPE_LABEL, nextStageOf, chapters, buildRush } from '../content';
 import { md, escapeHtml } from '../md';
 import { highlightPython } from '../highlight';
-import { requesterFor } from '../lore';
+import { requesterFor, requesterLine } from '../lore';
 import { recordStage, progress, saveProgress } from '../progress';
 import { burst, gloom, sparkle } from '../stars';
 import { mount, $ } from './ui';
@@ -97,13 +97,17 @@ export function showResult(o: StageOutcome) {
       <div class="panel cards-panel">
         <div class="orb-title">해설 카드</div>
         ${cards}
+        ${next && !endingNow ? nextTeaser(next.stage, !!nextIsNewFloor) : ''}
       </div>
     </div>`);
 
   $(el, '#map').addEventListener('click', () => showMap(chapters.indexOf(o.chapter)));
   $(el, '#retry').addEventListener('click', () => startStage(o.chapter, o.stage));
   if (endingNow) $(el, '#ending').addEventListener('click', () => showEnding(() => showMap(chapters.indexOf(o.chapter))));
-  if (next && !endingNow) $(el, '#next').addEventListener('click', () => startStage(next.chapter, next.stage));
+  if (next && !endingNow) {
+    $(el, '#next').addEventListener('click', () => startStage(next.chapter, next.stage));
+    el.querySelector('.next-teaser')?.addEventListener('click', () => startStage(next.chapter, next.stage));
+  }
   checkAchievements();
 
   // 키보드로 바로 이어 가기: Enter 다음(또는 엔딩), R 다시 도전, Esc 별자리로
@@ -272,4 +276,18 @@ function mySpell(mine: string | undefined, solution: string) {
   const norm = (c: string) => c.replace(/#.*$/gm, '').replace(/\s+/g, ' ').trim();
   if (norm(mine) === norm(solution)) return '<div class="my-spell same">✦ 내 주문이 모범 주문과 똑같아요!</div>';
   return `<div class="work-title my-spell-title">내 주문 <small>통과 ✦ 다른 길도 정답이에요</small></div><pre class="code-view my-spell">${highlightPython(mine.replace(/\s+$/, ''))}</pre>`;
+}
+
+// ---------- 다음 별 예고: 다음 의뢰의 첫 의뢰인이 먼저 말을 건다 ----------
+function nextTeaser(st: Stage, newFloor: boolean): string {
+  const first = st.problems[0];
+  const who = requesterFor(first.id);
+  const icons = [...new Set(st.problems.map((q) => requesterFor(q.id).icon))];
+  const raw = requesterLine(first.id);
+  const line = /^"[^"]*"$/.test(raw) ? raw.slice(1, -1) : raw;
+  return `<button class="next-teaser" type="button" aria-label="다음 의뢰 ${st.id} 시작">
+      <span class="nt-head">✦ ${newFloor ? '다음 층에서' : '다음 별에서'} 기다리는 의뢰 <b>${st.id} · ${TYPE_LABEL[st.type]}</b></span>
+      <span class="nt-body"><span class="nt-icon">${who.icon}</span><span class="nt-line">${escapeHtml(line)}</span></span>
+      <span class="nt-who">${icons.map((ic) => `<i>${ic}</i>`).join('')}<small>${st.problems.length}개의 의뢰 →</small></span>
+    </button>`;
 }

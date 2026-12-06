@@ -1768,3 +1768,11 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 }
 @keyframes bookmark-sway { 0%, 100% { rotate: -4deg; } 50% { rotate: 5deg; } }
 .reduce-motion .star-node .bookmark { animation: none; }
+
+/* 타이틀: 실제 시각의 지평선 빛 */
+.horizon { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 2s; }
+.horizon.sky-dawn { opacity: 1; background: radial-gradient(120% 90% at 50% 120%, rgba(255, 150, 120, .5), rgba(255, 190, 140, .18) 45%, transparent 75%); animation: horizon-breathe 9s ease-in-out infinite; }
+.horizon.sky-day { opacity: 1; background: radial-gradient(130% 90% at 50% 125%, rgba(140, 200, 255, .22), rgba(160, 210, 255, .08) 50%, transparent 78%); }
+.horizon.sky-dusk { opacity: 1; background: radial-gradient(120% 90% at 50% 120%, rgba(255, 120, 90, .48), rgba(200, 90, 160, .22) 45%, transparent 75%); animation: horizon-breathe 9s ease-in-out infinite; }
+@keyframes horizon-breathe { 50% { filter: brightness(1.25); } }
+.reduce-motion .horizon { animation: none; }

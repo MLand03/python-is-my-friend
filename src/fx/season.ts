@@ -37,3 +37,12 @@ export function snowfall(host: HTMLElement, d = new Date()) {
   }
   host.prepend(layer);
 }
+
+/** 실제 시각에 따라 지평선에 번지는 빛 (밤이면 없음) */
+export function horizonClass(d = new Date()): string {
+  const h = d.getHours();
+  if (h >= 5 && h < 8) return 'sky-dawn';
+  if (h >= 8 && h < 17) return 'sky-day';
+  if (h >= 17 && h < 20) return 'sky-dusk';
+  return '';
+}

@@ -11,7 +11,7 @@ import { setBgmFloor, setBgmTension, sfx } from '../audio';
 import { settings } from '../settings';
 import { startRush } from './result';
 import { driftRunes } from '../fx/runeDrift';
-import { snowfall, seasonLine } from '../fx/season';
+import { snowfall, seasonLine, horizonClass } from '../fx/season';
 import { moonBadge, moonPhase, moonName, daysToFull } from '../fx/moon';
 
 let firstShow = true;
@@ -29,6 +29,7 @@ export function showTitle() {
     <div class="title-screen ${intro ? 'intro' : ''}">
       <div class="light-beams" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="beam-motes" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
+      <div class="horizon ${horizonClass()}" aria-hidden="true"></div>
       <div class="title-circle">${magicCircle()}</div>
       ${moonBadge()}
       <div class="title-content">

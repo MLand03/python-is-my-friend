@@ -1292,3 +1292,36 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 }
 .greeting b { color: var(--teal); font-weight: 500; }
 .title-screen.intro .greeting { animation: ending-rise 0.8s ease-out 1.6s both; }
+
+/* ---------- 콤보가 깨질 때 ---------- */
+.combo-break {
+  position: absolute; right: 6%; top: 18%; display: flex; flex-direction: column; align-items: center; line-height: 1;
+  color: #a9a4d6; pointer-events: none;
+}
+.combo-break b {
+  font-family: var(--font-title); font-size: 64px; text-shadow: 0 0 14px rgba(155, 123, 255, 0.6);
+  animation: combo-crack 1.4s ease-out forwards;
+}
+.combo-break span { font-size: 13px; letter-spacing: 0.15em; margin-top: 6px; animation: combo-crack-text 1.4s ease-out forwards; }
+.combo-break i {
+  position: absolute; left: 50%; top: 32px; width: 9px; height: 13px; margin: -6px 0 0 -4px;
+  background: linear-gradient(135deg, rgba(220, 240, 255, 0.95), rgba(155, 123, 255, 0.6));
+  clip-path: polygon(50% 0, 100% 40%, 70% 100%, 0 70%);
+  filter: drop-shadow(0 0 4px rgba(155, 123, 255, 0.8));
+  animation: combo-shard 0.9s cubic-bezier(.2,.7,.4,1) 0.18s forwards; opacity: 0;
+}
+@keyframes combo-crack {
+  0% { opacity: 1; transform: scale(1.1); filter: none; }
+  12% { transform: scale(1) translateX(-3px); }
+  20% { transform: translateX(3px); clip-path: inset(0); }
+  30% { opacity: 1; filter: brightness(1.8); }
+  100% { opacity: 0; transform: translateY(26px) scale(0.85); filter: blur(4px) grayscale(1); }
+}
+@keyframes combo-crack-text { 0%, 30% { opacity: 0; } 45%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes combo-shard {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.6); }
+}
+@media (max-width: 760px) { .combo-break { position: fixed; top: 14%; right: 4%; } .combo-break b { font-size: 48px; } }
+.reduce-motion .combo-break b, .reduce-motion .combo-break span { animation: fade-out 1.2s ease-in forwards; }
+.reduce-motion .combo-break i { display: none; }

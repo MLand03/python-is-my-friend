@@ -271,6 +271,12 @@ export const sfx = {
     tone({ freq: 196, slideTo: full ? 523.25 : 392, dur: 0.45, gain: full ? 0.05 : 0.035, type: 'triangle', attack: 0.12 });
     noise(0.4, full ? 0.04 : 0.025, 2600);
   },
+  /** 콤보가 깨질 때: 유리 조각이 흩어지며 음이 내려간다 */
+  comboBreak() {
+    [19, 14, 10, 5, 0].forEach((st, i) => tone({ freq: hz(st, 1046.5), dur: 0.12, gain: 0.035, type: 'triangle', delay: i * 0.045 }));
+    noise(0.25, 0.05, 6000);
+    tone({ freq: 330, slideTo: 165, dur: 0.4, gain: 0.05, type: 'sine', delay: 0.05 });
+  },
   /** 주문서가 펼쳐지는 소리: 종이 스치는 소리 + 작은 종 */
   unfurl() {
     noise(0.28, 0.05, 3200);

@@ -4,7 +4,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { openSettings } from './settings';
 import { showIntro, hasSeen } from './guide';
 import { chapters } from '../content';
-import { progress, chapterStars, defaultChapterIndex } from '../progress';
+import { progress, chapterStars, defaultChapterIndex, starsToday } from '../progress';
 import { showEnding } from './ending';
 import { setSkyHue } from '../stars';
 import { setBgmFloor, setBgmTension, sfx } from '../audio';
@@ -39,7 +39,7 @@ export function showTitle() {
         <button class="btn btn-primary btn-large" id="start">
           <span>${returning ? '이어하기' : '서고에 들어가기'}</span>
         </button>
-        ${returning ? `<div class="continue-info">${ch.chapter}층 · ${ch.title} &nbsp;★ ${total}${progress.wrong.length ? ` &nbsp;📜 ${progress.wrong.length}` : ''}</div>` : ''}
+        ${returning ? `<div class="continue-info">${ch.chapter}층 · ${ch.title} &nbsp;★ ${total}${progress.wrong.length ? ` &nbsp;📜 ${progress.wrong.length}` : ''}${starsToday() ? `<span class="today-stars">오늘 +${starsToday()}★</span>` : ''}</div>` : ''}
         <div class="title-sub">
           ${returning ? `<button class="btn btn-ghost" id="rush" title="깨운 층의 빈칸·예측 문제가 무작위로 쏟아져요">🌠 별똥별 러시${progress.rushBest ? ` <small>${progress.rushBest}</small>` : ''}</button>` : ''}
           <button class="btn btn-ghost" id="guide">📖 안내</button>

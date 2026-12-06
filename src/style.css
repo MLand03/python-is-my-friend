@@ -1412,3 +1412,10 @@ input.blank:focus { border-bottom-color: #ffe6a0; }
 @keyframes rank-in { 0% { opacity: 0; transform: scale(0.4); filter: blur(6px) brightness(3); } 60% { opacity: 1; transform: scale(1.12); filter: none; } 100% { transform: none; } }
 @keyframes rank-wing { 50% { opacity: 0.4; transform: translateY(-50%) scale(0.7); } 0%, 100% { transform: translateY(-50%); } }
 .reduce-motion .rank-up, .reduce-motion .rank-up::before, .reduce-motion .rank-up::after { animation: none; }
+
+/* ---------- 수정구슬 속 줄 번호 링크 ---------- */
+.line-ref {
+  font: inherit; color: #ffd1e8; background: rgba(255, 111, 181, 0.14); border: none; border-bottom: 1px dashed rgba(255, 111, 181, 0.7);
+  padding: 0 3px; border-radius: 3px; cursor: pointer; transition: background 0.2s, color 0.2s;
+}
+.line-ref:hover, .line-ref:focus-visible { background: rgba(255, 111, 181, 0.3); color: #fff; outline: none; }

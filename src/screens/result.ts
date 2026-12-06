@@ -7,6 +7,7 @@ import { mount, $ } from './ui';
 import { magicCircle } from '../fx/magicCircle';
 import { showMap } from './map';
 import { startStage } from './stage';
+import { sfx } from '../audio';
 
 export interface StageOutcome {
   chapter: Chapter;
@@ -69,6 +70,8 @@ export function showResult(o: StageOutcome) {
   $(el, '#retry').addEventListener('click', () => startStage(o.chapter, o.stage));
   if (next) $(el, '#next').addEventListener('click', () => startStage(next.chapter, next.stage));
   if (o.cleared) {
+    sfx.clear();
+    for (let i = 0; i < o.stars; i++) setTimeout(() => sfx.star(i), 500 + i * 350);
     const r = $(el, '.big-stars').getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2, 140);
   }

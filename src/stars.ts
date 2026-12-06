@@ -1,3 +1,4 @@
+import { settings } from './settings';
 // 배경 밤하늘: 성운, 3겹 별(시차), 십자 광채 별, 희미한 별자리 선, 떠오르는 빛먼지, 유성, 마우스 별가루.
 // 외부 그림 없이 캔버스만으로 그린다.
 
@@ -286,6 +287,7 @@ function frame() {
 
 /** (x, y) 위치에서 별가루와 빛의 고리를 터뜨린다. */
 export function burst(x: number, y: number, count = 60) {
+  if (settings.reduceMotion) count = Math.ceil(count / 5);
   rings.push({ x, y, life: 0, max: 50, hue: 45 }, { x, y, life: -8, max: 55, hue: 183 });
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
@@ -307,6 +309,7 @@ export function burst(x: number, y: number, count = 60) {
 
 /** 그림자 기운: 어두운 자주색 입자가 가라앉는다. */
 export function gloom(x: number, y: number, count = 24) {
+  if (settings.reduceMotion) count = Math.ceil(count / 5);
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = Math.random() * 2 + 0.5;

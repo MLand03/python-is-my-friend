@@ -7,7 +7,7 @@ import { oneDark } from '@codemirror/theme-one-dark';
 
 const astraTheme = EditorView.theme(
   {
-    '&': { backgroundColor: 'transparent', fontSize: '16px', height: '100%' },
+    '&': { backgroundColor: 'transparent', fontSize: 'calc(16px * var(--font-scale, 1))', height: '100%' },
     '.cm-scroller': { fontFamily: "'D2Coding', 'JetBrains Mono', Consolas, monospace", lineHeight: '1.6' },
     '.cm-gutters': { backgroundColor: 'transparent', borderRight: '1px solid rgba(232,196,106,0.18)', color: '#6f6a9a' },
     '.cm-activeLine': { backgroundColor: 'rgba(92,225,230,0.06)' },

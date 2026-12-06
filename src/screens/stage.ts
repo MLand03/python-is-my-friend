@@ -8,6 +8,7 @@ import { escapeHtml, md } from '../md';
 import { burst, gloom } from '../stars';
 import { magicCircle } from '../fx/magicCircle';
 import { progress } from '../progress';
+import { sfx } from '../audio';
 import { mount, $ } from './ui';
 import { showMap } from './map';
 import { showResult, type StageOutcome } from './result';
@@ -147,6 +148,7 @@ export function startStage(chapter: Chapter, stage: Stage) {
     if (hintLevel >= p.hints.length) return;
     hintLevel++;
     usedHints = true;
+    sfx.hint();
     hintsEl.innerHTML = p.hints
       .slice(0, hintLevel)
       .map((h, i) => `<div class="hint"><b>힌트 ${i + 1}</b> ${md(h)}</div>`)
@@ -162,7 +164,10 @@ export function startStage(chapter: Chapter, stage: Stage) {
     const startedAt = performance.now();
     const startRemaining = remaining;
     timer = window.setInterval(() => {
+      const before = Math.ceil(remaining);
       remaining = Math.max(0, startRemaining - (performance.now() - startedAt) / 1000);
+      const now = Math.ceil(remaining);
+      if (now !== before && now <= 10 && now > 0) sfx.tick(now <= 5);
       renderRail();
       if (remaining <= 0) onTimeout();
     }, 200);
@@ -188,6 +193,7 @@ export function startStage(chapter: Chapter, stage: Stage) {
   function addShadow(n: number) {
     shadow = Math.min(MAX_SHADOW, shadow + n);
     renderHud();
+    sfx.crystal();
     workEl.classList.remove('shake');
     void workEl.offsetWidth;
     workEl.classList.add('shake');
@@ -226,6 +232,7 @@ export function startStage(chapter: Chapter, stage: Stage) {
       const gained = Math.max(10, Math.round((100 + bonus - HINT_PENALTY[hintLevel]) * mult));
       score += gained;
       statuses[idx] = 'done';
+      sfx.success(combo);
       renderHud();
       renderRail();
       log(`${stage.type === 'predict' ? '✦ 정답!' : reportText(rep)}\n\n주문 성공! +${gained}점${mult > 1 ? ` (콤보 ×${mult})` : ''}`, 'good');
@@ -240,6 +247,7 @@ export function startStage(chapter: Chapter, stage: Stage) {
     } else {
       combo = 0;
       wrongIds.add(p.id);
+      sfx.fail();
       log(stage.type === 'predict' ? '✗ 아쉬워요. 코드를 한 줄씩 다시 따라가 보세요.' : reportText(rep), 'bad');
       addShadow(1);
     }
@@ -360,6 +368,7 @@ export function startStage(chapter: Chapter, stage: Stage) {
         if (picked.has(n)) picked.delete(n);
         else picked.add(n);
         b.classList.toggle('picked', picked.has(n));
+        sfx.pick();
       }),
     );
     const area: WorkArea = { answer: () => '' };
@@ -367,6 +376,7 @@ export function startStage(chapter: Chapter, stage: Stage) {
       if (ended) return;
       const want = new Set(p.bugLines ?? []);
       const right = picked.size === want.size && [...picked].every((n) => want.has(n));
+      sfx.accuse(right);
       if (!right) {
         combo = 0;
         wrongIds.add(p.id);
@@ -436,6 +446,7 @@ export function startStage(chapter: Chapter, stage: Stage) {
       if (shadow === 0 && !usedHints) stars = 3;
       if (practice) stars = Math.min(stars, 1);
     }
+    if (!cleared) sfx.defeat();
     const outcome: StageOutcome = { chapter, stage, cleared, stars, score, maxCombo, shadow, wrongIds: [...wrongIds] };
     setTimeout(() => showResult(outcome), cleared ? 400 : 1200);
   }

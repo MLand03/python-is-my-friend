@@ -409,3 +409,26 @@ export function hueForChapter(n: number): number {
   const table = [0, 24, -22, 48, -46, 70, 14, -60, 36, -34, 60, -12, 82, -70, 28, -50, 52, -28];
   return table[n % table.length];
 }
+
+/** 글자를 칠 때 커서에서 피어나는 작은 별가루 (화면 맨 위 DOM 층에 그려 편집기 위에서도 보인다) */
+let sparkleLayer: HTMLDivElement | null = null;
+export function sparkle(x: number, y: number) {
+  if (settings.reduceMotion) return;
+  if (!sparkleLayer || !sparkleLayer.isConnected) {
+    sparkleLayer = document.createElement('div');
+    sparkleLayer.className = 'sparkle-layer';
+    document.body.appendChild(sparkleLayer);
+  }
+  for (let i = 0; i < 3; i++) {
+    const d = document.createElement('i');
+    const gold = Math.random() < 0.6;
+    d.className = Math.random() < 0.35 ? 'sp star' : 'sp';
+    d.style.left = `${x}px`;
+    d.style.top = `${y}px`;
+    d.style.setProperty('--dx', `${(Math.random() - 0.5) * 34}px`);
+    d.style.setProperty('--dy', `${-10 - Math.random() * 26}px`);
+    d.style.setProperty('--c', gold ? '#f3d27a' : '#7fe9ef');
+    sparkleLayer.appendChild(d);
+    setTimeout(() => d.remove(), 700);
+  }
+}

@@ -113,6 +113,18 @@ function noise(dur: number, gain: number, filterFreq: number, delay = 0) {
   src.start(t);
 }
 
+/** 휴대폰 진동 (지원 기기 + 설정이 켜져 있을 때만) */
+function buzz(pattern: number | number[]) {
+  if (!settings.vibrate || typeof navigator === 'undefined' || !('vibrate' in navigator)) return;
+  try {
+    navigator.vibrate(pattern);
+  } catch {
+    /* 일부 브라우저는 사용자 동작 전 진동을 막는다 */
+  }
+}
+
+let lastType = 0;
+
 export const sfx = {
   click() {
     tone({ freq: 1400, dur: 0.06, gain: 0.08, type: 'triangle' });
@@ -126,14 +138,17 @@ export const sfx = {
     bell(hz(PENTA[step]), 0, 0.22);
     bell(hz(PENTA[step + 2]), 0.09, 0.18);
     noise(0.5, 0.05, 6000, 0.05); // 별가루 반짝임
+    buzz(combo >= 4 ? [12, 30, 12, 30, 20] : [14]);
   },
   fail() {
     tone({ freq: 196, dur: 0.45, gain: 0.25, type: 'sawtooth', slideTo: 140 });
     tone({ freq: 207.65, dur: 0.45, gain: 0.18, type: 'sawtooth', slideTo: 146 });
+    buzz([40, 50, 40]);
   },
   crystal() {
     tone({ freq: 880, dur: 0.18, gain: 0.12, type: 'triangle', slideTo: 330 });
     noise(0.25, 0.12, 900, 0.02);
+    buzz(70);
   },
   tick(urgent: boolean) {
     tone({ freq: urgent ? 1760 : 1320, dur: 0.05, gain: urgent ? 0.1 : 0.05, type: 'square' });
@@ -152,6 +167,7 @@ export const sfx = {
   clear() {
     [0, 4, 7, 12, 16].forEach((s, i) => bell(hz(s), i * 0.12, 0.18));
     tone({ freq: hz(-12), dur: 2.4, gain: 0.12, type: 'triangle', delay: 0.5 });
+    buzz([20, 60, 20, 60, 90]);
   },
   star(i: number) {
     bell(hz(PENTA[4 + i * 2]), 0, 0.2);
@@ -161,6 +177,14 @@ export const sfx = {
   },
   countdown(final: boolean) {
     bell(final ? hz(12) : hz(0), 0, 0.15);
+    buzz(final ? 35 : 10);
+  },
+  /** 타자 소리: 아주 작은 유리 구슬 소리, 음높이가 조금씩 다르다 */
+  type() {
+    const now = performance.now();
+    if (now - lastType < 35) return;
+    lastType = now;
+    tone({ freq: 2400 + Math.random() * 900, dur: 0.035, gain: 0.018, type: 'sine' });
   },
   /** 층 이동: 바람 소리와 함께 음이 올라가거나 내려간다 */
   warp(up: boolean) {

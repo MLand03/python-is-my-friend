@@ -6,6 +6,8 @@ export interface Settings {
   bgm: number; // 0~1
   fontScale: number; // 0.9 | 1 | 1.15 | 1.3
   reduceMotion: boolean;
+  /** 휴대폰 진동 피드백 */
+  vibrate: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -13,6 +15,7 @@ const DEFAULTS: Settings = {
   bgm: 0.35,
   fontScale: 1,
   reduceMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+  vibrate: true,
 };
 
 function load(): Settings {

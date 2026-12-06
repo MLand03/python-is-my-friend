@@ -71,7 +71,10 @@ export function openSettings(onClose?: () => void) {
 
   for (const key of ['sfx', 'bgm'] as const) {
     const input = q<HTMLInputElement>(`#${key}`);
+    const fill = () => input.style.setProperty('--v', `${input.value}%`);
+    fill();
     input.addEventListener('input', () => {
+      fill();
       q(`#${key}-v`).textContent = input.value;
       updateSettings({ [key]: Number(input.value) / 100 });
     });

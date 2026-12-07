@@ -190,6 +190,21 @@ const inkDrier = ViewPlugin.fromClass(
   },
 );
 
+// 몰입의 결: 쉬지 않고(2초 넘게 멈추지 않고) 8초 넘게 써 내려가면 주문서 테두리에 잔잔한 빛이 감돈다
+const zone = new WeakMap<EditorView, { start: number; last: number; timer: number }>();
+function typingZone(view: EditorView) {
+  const host = view.dom.parentElement;
+  if (!host) return;
+  const now = performance.now();
+  const z = zone.get(view) ?? { start: now, last: now, timer: 0 };
+  if (now - z.last > 2000) z.start = now;
+  z.last = now;
+  clearTimeout(z.timer);
+  if (now - z.start > 8000 && !host.classList.contains('in-zone')) host.classList.add('in-zone');
+  z.timer = window.setTimeout(() => host.classList.remove('in-zone'), 2500);
+  zone.set(view, z);
+}
+
 export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorView {
   const extensions = [
     basicSetup,
@@ -235,6 +250,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         // 커서가 있는 쪽 귀에서 펜 소리가 난다
         soundAt(c ? c.left : innerWidth / 2, () => sfx.type(kind));
         manaPulse();
+        typingZone(u.view);
         if (c && /^[ :(]$/.test(inserted)) {
           const head = u.state.selection.main.head;
           const line = u.state.doc.lineAt(head);

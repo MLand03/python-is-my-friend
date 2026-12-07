@@ -2,7 +2,7 @@ import type { Chapter, Stage } from '../content';
 import { TYPE_LABEL, nextStageOf, chapters, buildRush } from '../content';
 import { md, escapeHtml } from '../md';
 import { highlightPython } from '../highlight';
-import { requesterFor, requesterLine } from '../lore';
+import { requesterFor, requesterLine, starName, hasBatchim } from '../lore';
 import { recordStage, progress, saveProgress, takeStreakNews } from '../progress';
 import { burst, gloom, sparkle } from '../stars';
 import { mount, $, setTitleSoon } from './ui';
@@ -70,7 +70,7 @@ export function showResult(o: StageOutcome) {
           .map((st) => `<i class="${st.id === o.stage.id ? 'here' : ''} ${(progress.stars[st.id] ?? 0) >= 3 ? 'perfect' : (progress.stars[st.id] ?? 0) > 0 ? 'lit' : ''}"></i>`)
           .join('<b></b>')}</div>
         <h2>${o.cleared ? '의뢰 완수' : '그림자에 잠식당했어요'}</h2>
-        ${firstClear ? '<div class="first-clear">✦ 새로운 별이 깨어났어요 ✦</div>' : ''}
+        ${firstClear ? `<div class="first-clear">✦ 새로운 별 <b>${starName(o.stage.id)}</b>${hasBatchim(starName(o.stage.id)) ? '이' : '가'} 깨어났어요 ✦</div>` : o.cleared ? `<div class="star-named">✧ ${starName(o.stage.id)}</div>` : ''}
         ${rankUp ? `<div class="rank-up"><small>새 칭호</small><b>${escapeHtml(rankUp)}</b></div>` : ''}
         ${floorDone ? `<div class="floor-clear">🏛 ${escapeHtml(o.chapter.floorName.split(':')[0])} 정복!</div>` : ''}
         ${!o.cleared ? `<p class="lost-cheer">${(() => { const w = requesterFor(o.wrongIds[0] ?? o.stage.problems[0].id); return `${w.icon} ${escapeHtml(w.cheer)}`; })()}</p><p class="tiny">해설 카드를 읽고 다시 도전해 보세요. 연습 모드에서는 타이머 없이 풀 수 있어요.</p>` : ''}

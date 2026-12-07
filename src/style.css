@@ -2386,3 +2386,8 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
   .owl-eyes i { width: 5px; height: 5px; }
 }
 .reduce-motion .owl-eyes.awake i { animation: none; }
+
+/* 별의 이름 */
+.star-peek .pk-name { float: right; margin-left: 10px; font-size: 12px; color: #cfe3ff; letter-spacing: 0.06em; text-shadow: 0 0 8px rgba(160, 200, 255, 0.6); }
+.first-clear b { color: #fff3cf; text-shadow: 0 0 10px rgba(255, 220, 140, 0.8); }
+.star-named { margin: -4px 0 6px; font-size: 13px; color: #cfe3ff; letter-spacing: 0.12em; opacity: 0.8; }

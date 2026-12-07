@@ -1,5 +1,6 @@
 // 층마다 처음 들어설 때 보여 주는 짧은 한 줄 이야기 (아스트라 서고 세계관).
 import { settings } from './settings';
+import { chapters } from './content';
 export const FLOOR_LORE: Record<number, string> = {
   0: '꺼진 등불 사이로 희미한 빛 하나. 첫 주문은 언제나 "안녕"이라는 인사로 시작된다.',
   1: '이름 없는 것은 부를 수 없다. 이 방의 상자들은 이름표를 기다리고 있다.',
@@ -212,4 +213,18 @@ export function personalize(text: string): string {
   const n = settings.name.trim();
   if (!n) return text;
   return text.replace(/^(젊은 )?견습생(님께|에게)/, (_, young: string | undefined, tail: string) => `${young ?? ''}${n}${tail === '님께' ? '님께' : '에게'}`);
+}
+
+/**
+ * 별의 이름: 서고 지도의 별 하나하나에 실제 밤하늘 별 이름을 붙인다.
+ * 탑 아래층부터 차례대로 이어지므로, 처음 만나는 별은 베가·알타이르·데네브(여름의 대삼각형).
+ */
+const STAR_NAMES = ['베가', '알타이르', '데네브', '시리우스', '카노푸스', '아르크투루스', '카펠라', '리겔', '프로키온', '베텔게우스', '아케르나르', '하다르', '알데바란', '안타레스', '스피카', '폴룩스', '포말하우트', '레굴루스', '아다라', '카스토르', '가크룩스', '벨라트릭스', '엘나트', '미아플라키두스', '알닐람', '알니탁', '알나이르', '알리오트', '두베', '미르팍', '웨젠', '사르가스', '아비오르', '알카이드', '메칼리낙', '아트리아', '알헤나', '피콕', '폴라리스', '미라', '알페라츠', '하말', '데네볼라', '사이프', '알골', '미자르', '알코르', '메락', '페크다', '메그레즈', '코카브', '투반', '라스알하게', '엘타닌', '알비레오', '사달멜릭', '사달수드', '에니프', '마르카브', '셰아트', '알게니브', '아크룩스', '미모사', '무르짐', '알키바', '그라피아스', '샤울라', '레사트', '아르네브', '알루드라', '주벤엘게누비', '주벤에스카마리', '우누칼하이', '알페카', '이자르', '무프리드', '세긴', '네카르', '알라마크', '아키르', '카프', '루크바', '시라', '테자트', '프로푸스', '와사트', '메부타', '사빅', '켈브알라이', '민타카', '알시온', '엘렉트라', '마이아', '메로페', '타이게타', '아틀라스', '플레이오네'];
+const starOrder = new Map<string, number>();
+export function starName(stageId: string): string {
+  if (!starOrder.size) chapters.flatMap((c) => c.stages).forEach((st, k) => starOrder.set(st.id, k));
+  const i = starOrder.get(stageId);
+  if (i === undefined) return '';
+  const n = STAR_NAMES[i % STAR_NAMES.length];
+  return i < STAR_NAMES.length ? n : `${n} Ⅱ`;
 }

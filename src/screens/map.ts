@@ -1,3 +1,4 @@
+import { driftLayers } from '../fx/tilt';
 import { requesterFor, starName, apprentice } from '../lore';
 import { setSkyHue, hueForChapter, warp, burst, sparkle } from '../stars';
 import { sfx, setBgmFloor } from '../audio';
@@ -312,42 +313,11 @@ function floorCard(host: HTMLElement, chapter: Chapter, withLore: boolean) {
 }
 
 // ---------- 시차 효과: 마우스(또는 휴대폰 기울기)를 따라 별자리와 마법진이 서로 다른 깊이로 움직인다 ----------
-const tilt = { x: 0, y: 0 };
-let tiltHooked = false;
-function hookTilt() {
-  if (tiltHooked) return;
-  tiltHooked = true;
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    tilt.x = (e.clientX / window.innerWidth) * 2 - 1;
-    tilt.y = (e.clientY / window.innerHeight) * 2 - 1;
-  }, { passive: true });
-  window.addEventListener('deviceorientation', (e) => {
-    if (e.gamma == null || e.beta == null) return;
-    // 휴대폰을 편하게 든 자세(약 40도 기울임)를 중심으로 삼는다
-    tilt.x = Math.max(-1, Math.min(1, e.gamma / 25));
-    tilt.y = Math.max(-1, Math.min(1, (e.beta - 40) / 25));
-  });
-}
-
 function parallax(el: HTMLElement) {
-  if (settings.reduceMotion || settings.lite) return;
-  hookTilt();
-  const layers: [HTMLElement | null, number][] = [
+  driftLayers(el, [
     [el.querySelector<HTMLElement>('.map-circle'), -10],
     [el.querySelector<HTMLElement>('.constellation'), 7],
-  ];
-  const cur = { x: 0, y: 0 };
-  const step = () => {
-    if (!el.isConnected || el.classList.contains('leaving')) return;
-    cur.x += (tilt.x - cur.x) * 0.06;
-    cur.y += (tilt.y - cur.y) * 0.06;
-    for (const [node, depth] of layers) {
-      if (node) node.style.translate = `${(cur.x * depth).toFixed(2)}px ${(cur.y * depth).toFixed(2)}px`;
-    }
-    requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  ]);
 }
 
 // ---------- 별 미리보기: 마우스를 올리거나 키보드로 고르면 의뢰 정보를 작은 카드로 보여 준다 ----------

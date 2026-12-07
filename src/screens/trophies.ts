@@ -1,6 +1,6 @@
 import { ACHIEVEMENTS, unlocked, currentTitle, stats } from '../achievements';
 import { mount, $, setTitleSoon, attachTilt } from './ui';
-import { REQUESTERS } from '../lore';
+import { REQUESTERS, LETTERS, LETTER_AT } from '../lore';
 import { escapeHtml } from '../md';
 import { showMap } from './map';
 import { progress, saveProgress } from '../progress';
@@ -65,6 +65,7 @@ function friends(helped: Record<string, number>) {
       <span class="f-hearts" aria-label="친밀도 ${hearts}">${[0, 1, 2].map((k) => `<i class="${k < hearts ? 'on' : ''}">♥</i>`).join('')}</span>
       <small>${n ? `도운 의뢰 ${n}번${nextAt ? ` · ${nextAt - n}번 더 도우면 ♥` : ' · 단짝'}` : '의뢰를 풀다 보면 만날 수 있어요'}</small>
       ${n ? `<q>${escapeHtml(hearts >= 2 ? r.thanks : r.line)}</q>` : ''}
+      ${letters(r.icon, n)}
     </div>`;
   }).join('');
   return `<h3 class="friends-title">서고의 친구들 <small>${met} / ${REQUESTERS.length}</small></h3><div class="friend-grid">${cards}</div>`;
@@ -75,4 +76,11 @@ function progBar([have, goal]: [number, number]): string {
   if (have <= 0 || goal <= 0) return '';
   const n = Math.min(have, goal - 1);
   return `<div class="t-prog" aria-label="진행 ${n} / ${goal}"><i style="width:${(n / goal) * 100}%"></i><span>${n} / ${goal}</span></div>`;
+}
+
+// 의뢰인이 남긴 편지: 접힌 두루마리를 누르면 펼쳐진다
+function letters(icon: string, n: number): string {
+  const got = (LETTERS[icon] ?? []).filter((_, k) => n >= LETTER_AT[k]);
+  if (!got.length) return '';
+  return `<details class="f-letters"><summary>📮 편지 ${got.length}통</summary>${got.map((t) => `<p>${escapeHtml(t)}</p>`).join('')}</details>`;
 }

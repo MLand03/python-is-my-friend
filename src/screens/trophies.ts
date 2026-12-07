@@ -1,6 +1,7 @@
 import { ACHIEVEMENTS, unlocked, currentTitle, stats } from '../achievements';
 import { mount, $, setTitleSoon, attachTilt } from './ui';
-import { REQUESTERS, LETTERS, LETTER_AT } from '../lore';
+import { sfx } from '../audio';
+import { REQUESTERS, LETTERS, LETTER_AT, GIFTS, GIFT_AT } from '../lore';
 import { escapeHtml } from '../md';
 import { showMap } from './map';
 import { progress, saveProgress } from '../progress';
@@ -49,6 +50,18 @@ export function showTrophies() {
   $(el, '#back').addEventListener('click', () => showMap());
   progress.seenTrophies = [...have];
   saveProgress();
+  // 선물을 누르면 (휴대폰에서도) 설명이 말풍선처럼 뜬다
+  el.querySelectorAll<HTMLButtonElement>('.gift.on').forEach((g) =>
+    g.addEventListener('click', () => {
+      el.querySelector('.gift-say')?.remove();
+      const say = document.createElement('div');
+      say.className = 'gift-say';
+      say.textContent = g.title;
+      g.closest('.gift-shelf')?.appendChild(say);
+      sfx.chime(Number(g.style.getPropertyValue('--i')) + 1);
+      setTimeout(() => say.remove(), 4200);
+    }),
+  );
   el.querySelectorAll<HTMLElement>('.trophy, .title-card, .friend.on').forEach((c) => attachTilt(c, c.classList.contains('title-card') ? 4 : 12));
 }
 
@@ -65,10 +78,25 @@ function friends(helped: Record<string, number>) {
       <span class="f-hearts" aria-label="친밀도 ${hearts}">${[0, 1, 2].map((k) => `<i class="${k < hearts ? 'on' : ''}">♥</i>`).join('')}</span>
       <small>${n ? `도운 의뢰 ${n}번${nextAt ? ` · ${nextAt - n}번 더 도우면 ♥` : ' · 단짝'}` : '의뢰를 풀다 보면 만날 수 있어요'}</small>
       ${n ? `<q>${escapeHtml(hearts >= 2 ? r.thanks : r.line)}</q>` : ''}
+      ${n >= GIFT_AT && GIFTS[r.icon] ? `<span class="f-gift" title="${escapeHtml(GIFTS[r.icon][2])}">${GIFTS[r.icon][0]} ${escapeHtml(GIFTS[r.icon][1])}</span>` : ''}
       ${letters(r.icon, n)}
     </div>`;
   }).join('');
-  return `<h3 class="friends-title">서고의 친구들 <small>${met} / ${REQUESTERS.length}</small></h3><div class="friend-grid">${cards}</div>`;
+  return `<h3 class="friends-title">서고의 친구들 <small>${met} / ${REQUESTERS.length}</small></h3>${shelf(helped)}<div class="friend-grid">${cards}</div>`;
+}
+
+// 선물 선반: 친구들이 남긴 선물이 한 줄로 놓이고, 아직 못 받은 자리는 빈 받침만
+function shelf(helped: Record<string, number>): string {
+  const got = REQUESTERS.filter((r) => (helped[r.name] ?? 0) >= GIFT_AT).length;
+  if (!got) return '';
+  const slots = REQUESTERS.map((r, i) => {
+    const g = GIFTS[r.icon];
+    const on = (helped[r.name] ?? 0) >= GIFT_AT && g;
+    return on
+      ? `<button class="gift on" type="button" style="--i:${i}" title="${escapeHtml(`${g[1]} — ${g[2]}`)}" aria-label="${escapeHtml(`${r.name}의 선물 ${g[1]}: ${g[2]}`)}">${g[0]}</button>`
+      : `<span class="gift" aria-hidden="true"></span>`;
+  }).join('');
+  return `<div class="gift-shelf" aria-label="선물 선반 ${got} / ${REQUESTERS.length}">${slots}<small>선물 ${got} / ${REQUESTERS.length} · 의뢰인을 ${GIFT_AT}번 도우면 선물을 남겨요</small></div>`;
 }
 
 // 아직 못 얻은 업적: 얼마나 왔는지 가는 빛줄기로 (시작도 안 했으면 숨김)

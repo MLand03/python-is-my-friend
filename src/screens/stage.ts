@@ -225,6 +225,16 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       ic.classList.add('startled');
       setTimeout(() => ic.classList.remove('startled'), 500);
     }
+    // 주문서에 처음 손대는 순간 의뢰서의 밀랍 봉인이 깨진다
+    if (workEl.contains(e.target as Node)) {
+      const seal = promptEl.querySelector<HTMLElement>('.wax-seal:not(.broken)');
+      if (seal) {
+        seal.classList.add('broken');
+        sfx.sealBreak();
+        const r = seal.getBoundingClientRect();
+        for (let k = 0; k < 5; k++) sparkle(r.left + r.width / 2 + (Math.random() - 0.5) * 16, r.top + r.height / 2 + (Math.random() - 0.5) * 16);
+      }
+    }
     if (e.type === 'keydown' && workEl.contains(e.target as Node)) {
       ic.classList.add('watching');
       clearTimeout(watchTimer);
@@ -1043,7 +1053,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       }
     }
     setSparkPalette(AURA[who.icon] ?? null);
-    promptEl.innerHTML = `<div class="requester"><button class="rq-icon" type="button" data-silent="1" title="${escapeHtml(who.name)}" aria-label="${escapeHtml(who.name)} 친밀도 보기">${who.icon}</button><span class="rq-name">${escapeHtml(who.name)}의 의뢰</span></div>${md(p.prompt)}`;
+    promptEl.innerHTML = `<div class="requester"><button class="rq-icon" type="button" data-silent="1" title="${escapeHtml(who.name)}" aria-label="${escapeHtml(who.name)} 친밀도 보기">${who.icon}</button><span class="rq-name">${escapeHtml(who.name)}의 의뢰</span><i class="wax-seal" aria-hidden="true"><b>✦</b></i></div>${md(p.prompt)}`;
     log(`${requesterLine(p.id)}\n준비되면 시전하세요.`);
     // 처음 만나는 의뢰인이면 소개 말풍선
     if (!(stats().helped?.[who.name]) && !introduced.has(who.name)) {

@@ -2117,3 +2117,16 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 @keyframes bulb-pop { 30% { transform: scale(1.6); box-shadow: 0 0 14px #fff, 0 0 34px var(--c); } }
 .reduce-motion .garland .bulb, .lite .garland .bulb { animation: none; }
 @media (max-width: 640px) { .garland .bulb:nth-child(odd) { display: none; } }
+
+/* 의뢰서의 밀랍 봉인: 주문서에 처음 손대면 둘로 갈라져 떨어짐 */
+.requester .wax-seal { order: 2; position: relative; width: 22px; height: 22px; flex: none; font-style: normal; }
+.requester .wax-seal::before, .requester .wax-seal::after { content: ''; position: absolute; inset: 0; border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
+  background: radial-gradient(circle at 35% 30%, #e0697a, #a3243a 55%, #6d1325); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .08), 0 1px 3px rgba(0, 0, 0, .5);
+  transition: transform .7s cubic-bezier(.3, .6, .4, 1), opacity .7s ease-in; }
+.requester .wax-seal::before { clip-path: polygon(0 0, 55% 0, 42% 45%, 58% 60%, 45% 100%, 0 100%); }
+.requester .wax-seal::after { clip-path: polygon(55% 0, 100% 0, 100% 100%, 45% 100%, 58% 60%, 42% 45%); }
+.requester .wax-seal b { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; font-size: 11px; color: rgba(255, 214, 160, .8); font-weight: 400; transition: opacity .3s; }
+.requester .wax-seal.broken b { opacity: 0; }
+.requester .wax-seal.broken::before { transform: translate(-7px, 16px) rotate(-38deg); opacity: 0; }
+.requester .wax-seal.broken::after { transform: translate(8px, 18px) rotate(42deg); opacity: 0; }
+.reduce-motion .requester .wax-seal::before, .reduce-motion .requester .wax-seal::after { transition: opacity .3s; transform: none !important; }

@@ -329,6 +329,12 @@ export const sfx = {
     bell(hz(PENTA[step], 523.25), 0, 0.09);
     bell(hz(PENTA[step + 2], 523.25), 0.05, 0.05);
   },
+  /** 밀랍 봉인이 깨질 때: 툭 하는 짧은 파열음과 작은 종 */
+  sealBreak() {
+    noise(0.06, 0.08, 900);
+    noise(0.05, 0.05, 2400, 0.04);
+    bell(hz(PENTA[5], 523.25), 0.06, 0.04);
+  },
   /** 정각마다 멀리 탑의 종: 낮고 긴 종소리를 n번 (최대 4번까지만 울리고 나머지는 생략) */
   tower(n: number) {
     for (let i = 0; i < Math.min(n, 4); i++) {

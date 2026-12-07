@@ -78,6 +78,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   const el = mount(`
     <div class="stage-screen">
       <div class="stage-circle" aria-hidden="true">${magicCircle({ code: true })}</div>
+      <div class="light-shaft" aria-hidden="true"><b></b>${'<i></i>'.repeat(14)}</div>
       <header class="hud">
         <button class="btn btn-ghost" id="quit">${review ? '← 오답 노트' : '← 별자리로'}</button>
         <div class="hud-title">

@@ -16,7 +16,7 @@ import { bookshelves } from '../fx/shelves';
 import { mySky } from '../fx/mySky';
 import { snowfall, seasonLine, horizonClass, garland, lowMist, festiveSky } from '../fx/season';
 import { moonBadge, moonPhase, moonName, daysToFull } from '../fx/moon';
-import { apprentice } from '../lore';
+import { apprentice, starName } from '../lore';
 import { escapeHtml } from '../md';
 
 let firstShow = true;
@@ -45,7 +45,7 @@ export function showTitle() {
         <button class="btn btn-primary btn-large" id="start">
           <span>${returning ? '이어하기' : '서고에 들어가기'}</span>
         </button>
-        ${returning ? `<div class="continue-info">${ch.chapter}층 · ${ch.title} &nbsp;★ ${total}${progress.wrong.length ? ` &nbsp;📜 ${progress.wrong.length}` : ''}${starsToday() ? `<span class="today-stars">오늘 +${starsToday()}★</span>` : ''}</div>${candle()}` : ''}
+        ${returning ? `<div class="continue-info">${ch.chapter}층 · ${ch.title} &nbsp;★ ${total}${progress.wrong.length ? ` &nbsp;📜 ${progress.wrong.length}` : ''}${starsToday() ? `<span class="today-stars">오늘 +${starsToday()}★</span>` : ''}${nextStarLine()}</div>${candle()}` : ''}
         <div class="title-sub">
           ${returning ? `<button class="btn btn-ghost" id="rush" title="깨운 층의 빈칸·예측 문제가 무작위로 쏟아져요">🌠 별똥별 러시${progress.rushBest ? ` <small>${progress.rushBest}</small>` : ''}</button>` : ''}
           <button class="btn btn-ghost" id="guide">📖 안내</button>
@@ -203,4 +203,13 @@ function candle(): string {
   if (days < 2) return '';
   return `<div class="candle-streak ${today ? 'lit' : 'waiting'}" title="며칠 연속으로 의뢰를 완수했는지">
     <span class="flame" aria-hidden="true"></span>${days}일째 촛불${today ? '이 타오르는 중' : ' · 오늘도 이어 주세요'}</div>`;
+}
+
+/** 이어하기 아래: 다음에 밝힐 별의 이름 (아직 별이 없는 첫 열린 별) */
+function nextStarLine(): string {
+  for (const c of chapters) {
+    const st = c.stages.find((s) => !(progress.stars[s.id] ?? 0));
+    if (st) return `<span class="next-star-name">다음 별 ✧ ${escapeHtml(starName(st.id))}</span>`;
+  }
+  return '';
 }

@@ -7,7 +7,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { burst } from '../stars';
 import { sfx } from '../audio';
 import { escapeHtml } from '../md';
-import { REQUESTERS, hasBatchim } from '../lore';
+import { REQUESTERS, hasBatchim, starName } from '../lore';
 import { settings } from '../settings';
 
 /** 이름을 알려 줬다면 별자리가 기억하는 이름이 바로 그 이름이 된다 */
@@ -55,6 +55,7 @@ export function showEnding(onDone: () => void) {
             <div><small>서고의 의뢰</small><b>${problems}</b></div>
             <div><small>최고 콤보</small><b>${st.bestCombo}</b></div>
           </div>
+          ${starRiver(1.0 + STORY.length * 1.1)}
           ${friendsLine(st.helped ?? {}, 1.2 + STORY.length * 1.1)}
           <p class="ending-rank" style="animation-delay:${1.6 + STORY.length * 1.1}s">${settings.name.trim() ? `${escapeHtml(settings.name.trim())}님의` : '당신의'} 칭호: <b>${escapeHtml(currentTitle().name)}</b></p>
           <p class="tiny ending-tip" style="animation-delay:${2.2 + STORY.length * 1.1}s">별 3개를 모두 모으면 더 높은 칭호와 업적이 기다리고 있어요.</p>
@@ -90,5 +91,19 @@ function friendsLine(helped: Record<string, number>, delay: number) {
     <small>서고의 친구들이 배웅합니다</small>
     <div class="ef-row">${met.map((r) => `<span title="${escapeHtml(r.name)} · ${helped[r.name]}번">${r.icon}<i>${helped[r.name]}</i></span>`).join('')}</div>
     <p>${best.icon} ${escapeHtml(best.thanks)}</p>
+  </div>`;
+}
+
+/** 밝힌 별들의 이름이 은하수처럼 천천히 흘러간다. 별 3개로 밝힌 별은 금빛으로. */
+function starRiver(delay: number) {
+  const items = chapters
+    .flatMap((c) => c.stages)
+    .filter((st) => (progress.stars[st.id] ?? 0) > 0)
+    .map((st) => `<span class="${(progress.stars[st.id] ?? 0) >= 3 ? 'gold' : ''}">✦ ${escapeHtml(starName(st.id))}</span>`)
+    .join('');
+  if (!items) return '';
+  return `<div class="star-river" style="animation-delay:${delay}s" aria-label="밝힌 별들">
+    <small>당신이 밝힌 별들</small>
+    <div class="sr-track"><div class="sr-flow">${items}<span class="sr-dup" aria-hidden="true">${items}</span></div></div>
   </div>`;
 }

@@ -6,6 +6,8 @@ import { magicCircle } from '../fx/magicCircle';
 import { closeModal } from './ui';
 import { REQUESTERS } from '../lore';
 import { sfx } from '../audio';
+import { settings, updateSettings } from '../settings';
+import { escapeHtml } from '../md';
 
 export function hasSeen(key: string): boolean {
   return (progress.seen ?? []).includes(key);
@@ -20,6 +22,8 @@ interface Slide {
   art: string;
   title: string;
   body: string;
+  /** 본문 아래에 덧붙는 내용 (마지막 안내 장의 이름 칸 등) */
+  extra?: () => string;
 }
 
 const CRYSTAL_ART = `<svg viewBox="0 0 40 48" class="g-crystal"><polygon points="20,1 37,14 31,46 9,46 3,14" fill="#4a1240" stroke="#ff6fb5"/><polygon points="20,1 37,14 20,20 3,14" fill="#a8327e"/><polygon points="20,20 31,46 9,46" fill="#2a0824"/></svg>`;
@@ -54,6 +58,9 @@ const INTRO: Slide[] = [
     art: `<div class="g-stars">★★★</div>`,
     title: '별을 모아 탑을 오르세요',
     body: '별 1개면 다음 의뢰가 열려요. 그림자 결정 없이, 힌트 없이 풀면 별 3개! 처음이라면 <b>0층</b>부터, 파이썬을 조금 안다면 <b>1층</b>부터 시작해도 좋아요.',
+    extra: () => `<label class="intro-name"><span>서고 친구들이 뭐라고 부를까요?</span>
+      <input id="intro-name" class="name-input" maxlength="10" placeholder="견습생" autocomplete="off" spellcheck="false" value="${escapeHtml(settings.name)}" /></label>
+      <small class="intro-name-tip">비워 두면 "견습생"이라고 불러요. 설정에서 언제든 바꿀 수 있어요.</small>`,
   },
 ];
 
@@ -98,6 +105,8 @@ function showSlides(slides: Slide[], finalLabel: string): Promise<void> {
       resolve();
     };
     const onKey = (e: KeyboardEvent) => {
+      // 이름 칸에서 글자를 고칠 땐 ←/→로 책장이 넘어가지 않게
+      if ((e.target as HTMLElement).tagName === 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
       if (e.key === 'Escape') close();
       else if (e.key === 'ArrowRight' || e.key === 'Enter') {
         e.preventDefault();
@@ -106,6 +115,10 @@ function showSlides(slides: Slide[], finalLabel: string): Promise<void> {
       } else if (e.key === 'ArrowLeft' && i > 0) go(i - 1, -1);
     };
     document.addEventListener('keydown', onKey);
+    back.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.id === 'intro-name') updateSettings({ name: t.value.replace(/[<>&"]/g, '').slice(0, 10) });
+    });
     // 휴대폰: 좌우로 밀어 책장을 넘긴다
     let sx = 0;
     let sy = 0;
@@ -126,6 +139,7 @@ function showSlides(slides: Slide[], finalLabel: string): Promise<void> {
           <div class="guide-art" aria-hidden="true">${s.art}</div>
           <h2 id="guide-title">${s.title}</h2>
           <p class="guide-body">${s.body}</p>
+          ${s.extra ? s.extra() : ''}
           ${slides.length > 1 ? `<div class="guide-dots" aria-hidden="true">${slides.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>` : ''}
           <div class="actions center">
             ${slides.length > 1 && !last ? '<button class="btn btn-ghost" data-g="skip">건너뛰기</button>' : ''}

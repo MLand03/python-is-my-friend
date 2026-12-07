@@ -29,6 +29,25 @@ export function meteorShower(d = new Date()): string | null {
   return null;
 }
 
+/** 음력 명절의 양력 날짜 (설날, 추석) — 한국천문연구원 역법 기준 */
+const LUNAR: Record<number, [string, string]> = {
+  2026: ['02-17', '09-25'],
+  2027: ['02-06', '09-15'],
+  2028: ['01-26', '10-03'],
+  2029: ['02-13', '09-22'],
+  2030: ['02-03', '09-12'],
+};
+/** 오늘이 명절·기념일이면 그날의 인사 한 줄 */
+export function holiday(d = new Date()): string {
+  const md = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const lunar = LUNAR[d.getFullYear()];
+  if (lunar?.[0] === md) return ' 설날이에요! 떡국 한 그릇 먹고 새해 첫 주문을 시전해 볼까요? 🌕';
+  if (lunar?.[1] === md) return ' 한가위 보름달이 서고 창에 걸렸어요. 넉넉한 추석 보내세요. 🌕';
+  if (md === '10-09') return ' 오늘은 한글날! 주문서 주석(#)을 한글로 예쁘게 달아 보는 건 어때요?';
+  if (md === '05-05') return ' 오늘은 어린이날. 처음 주문을 배우던 설레는 마음으로 한 주문 더!';
+  return '';
+}
+
 /** 오늘이 견습생 생일인가 */
 export function isBirthday(d = new Date()): boolean {
   return !!settings.birthday && settings.birthday === `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -38,6 +57,8 @@ export function seasonLine(d = new Date()): string {
   const m = d.getMonth() + 1;
   const day = d.getDate();
   if (isBirthday(d)) return ' 오늘은 생일이네요! 서고의 모든 별이 축하하고 있어요. 🎂';
+  const hol = holiday(d);
+  if (hol) return hol;
   if (m === 12 && (day === 24 || day === 25)) return ' 오늘은 별이 가장 반짝이는 성탄의 밤이에요. 🎄';
   if (m === 12 && day === 31) return ' 한 해의 마지막 밤, 서고의 등불이 늦게까지 켜져 있어요.';
   if (m === 1 && day === 1) return ' 새해 첫 별이 떴어요! 올해의 첫 주문을 시전해 볼까요?';

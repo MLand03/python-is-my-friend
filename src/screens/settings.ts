@@ -22,6 +22,11 @@ export function openSettings(onClose?: () => void) {
         <span>견습생 이름 <small>(서고 사람들이 불러 줄 이름)</small></span>
         <input type="text" id="apprentice" class="name-input" maxlength="10" placeholder="견습생" autocomplete="off" spellcheck="false" />
       </label>
+      <div class="setting-row">
+        <span>생일 <small>(그날 서고가 축하해 줘요)</small></span>
+        <select id="bday-m" aria-label="생일 월"><option value="">월</option>${Array.from({ length: 12 }, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${i + 1}월</option>`).join('')}</select>
+        <select id="bday-d" aria-label="생일 일"><option value="">일</option>${Array.from({ length: 31 }, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${i + 1}일</option>`).join('')}</select>
+      </div>
       <label class="setting-row">
         <span>효과음</span>
         <input type="range" min="0" max="100" step="5" id="sfx" value="${Math.round(settings.sfx * 100)}" />
@@ -98,6 +103,13 @@ export function openSettings(onClose?: () => void) {
     }),
   );
   back.querySelector<HTMLInputElement>('#vibrate')?.addEventListener('change', (e) => updateSettings({ vibrate: (e.target as HTMLInputElement).checked }));
+  const bm = q<HTMLSelectElement>('#bday-m');
+  const bd = q<HTMLSelectElement>('#bday-d');
+  bm.value = settings.birthday.slice(0, 2);
+  bd.value = settings.birthday.slice(3, 5);
+  const saveBday = () => updateSettings({ birthday: bm.value && bd.value ? `${bm.value}-${bd.value}` : '' });
+  bm.addEventListener('change', saveBday);
+  bd.addEventListener('change', saveBday);
   const nameIn = q<HTMLInputElement>('#apprentice');
   nameIn.value = settings.name;
   nameIn.addEventListener('input', () => updateSettings({ name: nameIn.value.replace(/[<>&"]/g, '').slice(0, 10) }));

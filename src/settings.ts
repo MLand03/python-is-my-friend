@@ -14,6 +14,8 @@ export interface Settings {
   rain: boolean;
   /** 견습생 이름 (비우면 '견습생') */
   name: string;
+  /** 견습생 생일 'MM-DD' (비우면 없음). 그날 서고가 축하해 준다 */
+  birthday: string;
 }
 
 const DEFAULTS: Settings = {
@@ -25,6 +27,7 @@ const DEFAULTS: Settings = {
   lite: false,
   rain: false,
   name: '',
+  birthday: '',
 };
 
 function load(): Settings {

@@ -29,9 +29,15 @@ export function meteorShower(d = new Date()): string | null {
   return null;
 }
 
+/** 오늘이 견습생 생일인가 */
+export function isBirthday(d = new Date()): boolean {
+  return !!settings.birthday && settings.birthday === `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function seasonLine(d = new Date()): string {
   const m = d.getMonth() + 1;
   const day = d.getDate();
+  if (isBirthday(d)) return ' 오늘은 생일이네요! 서고의 모든 별이 축하하고 있어요. 🎂';
   if (m === 12 && (day === 24 || day === 25)) return ' 오늘은 별이 가장 반짝이는 성탄의 밤이에요. 🎄';
   if (m === 12 && day === 31) return ' 한 해의 마지막 밤, 서고의 등불이 늦게까지 켜져 있어요.';
   if (m === 1 && day === 1) return ' 새해 첫 별이 떴어요! 올해의 첫 주문을 시전해 볼까요?';
@@ -165,7 +171,7 @@ export function festiveSky(host: HTMLElement, force?: 'newyear' | 'xmas' | 'show
     star.innerHTML = '<svg viewBox="-20 -20 40 40"><path d="M0,-18 L4.5,-5.5 L18,-5.5 L7,2.5 L11,16 L0,8 L-11,16 L-7,2.5 L-18,-5.5 L-4.5,-5.5Z" /></svg>';
     host.querySelector('.title-content')?.prepend(star);
   }
-  if (newYear && !settings.reduceMotion) {
+  if ((newYear || isBirthday(d)) && !settings.reduceMotion) {
     let n = 0;
     const fire = () => {
       if (!host.isConnected || n++ >= 7) return;

@@ -14,7 +14,7 @@ import { driftRunes } from '../fx/runeDrift';
 import { wanderer } from '../fx/wanderer';
 import { bookshelves } from '../fx/shelves';
 import { mySky } from '../fx/mySky';
-import { snowfall, seasonLine, horizonClass, garland, lowMist, festiveSky } from '../fx/season';
+import { snowfall, seasonLine, horizonClass, garland, lowMist, festiveSky, isBirthday } from '../fx/season';
 import { moonBadge, moonPhase, moonName, daysToFull } from '../fx/moon';
 import { apprentice, starName } from '../lore';
 import { escapeHtml } from '../md';
@@ -145,7 +145,7 @@ function greeting(returning: boolean): string {
     : '밤이 깊었어요. 별이 가장 잘 보이는 시간이지요.';
   const moon = moonName(moonPhase());
   const extra = moon === '보름달' ? ' 오늘은 보름달, 주문이 유난히 잘 듣는 밤이에요.' : moon === '삭' ? ' 달이 숨은 밤이라 별빛이 더 진하네요.' : '';
-  return `<b>${who}</b> ${line}${extra || seasonLine()}`;
+  return `<b>${who}</b> ${line}${isBirthday() ? seasonLine() : extra || seasonLine()}`;
 }
 
 // ---------- 마우스가 제목 가까이 오면 그 자리 글자가 등불처럼 밝아진다 ----------

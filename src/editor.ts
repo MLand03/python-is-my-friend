@@ -15,6 +15,8 @@ const runeGlow = HighlightStyle.define([
   { tag: [tags.function(tags.variableName), tags.function(tags.definition(tags.variableName))], textShadow: '0 0 6px rgba(97, 175, 239, 0.45)' },
   { tag: [tags.string], textShadow: '0 0 5px rgba(152, 195, 121, 0.35)' },
   { tag: [tags.bool, tags.null, tags.number], textShadow: '0 0 5px rgba(209, 154, 102, 0.45)' },
+  // 주석은 주문서 여백에 깃펜으로 적은 메모처럼: 기울인 빛바랜 잉크색
+  { tag: [tags.comment, tags.lineComment], color: '#a99c84', fontStyle: 'italic', textShadow: '0 0 4px rgba(232, 196, 106, 0.12)' },
 ]);
 
 const astraTheme = EditorView.theme(

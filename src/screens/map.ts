@@ -205,6 +205,24 @@ export function showMap(chapterIndex?: number) {
         : showMap(Number(btn.dataset.c)),
     ),
   );
+  // 다른 층 버튼에 머물면 하늘이 그 층의 빛깔로 살짝 물들어 미리 보여 줌
+  let hueTimer = 0;
+  const homeHue = hueForChapter(chapter.chapter);
+  const peekHue = (btn: HTMLElement | null) => {
+    clearTimeout(hueTimer);
+    hueTimer = window.setTimeout(() => {
+      if (!el.isConnected) return;
+      const c = btn && !btn.classList.contains('locked') ? chapters[Number(btn.dataset.c)] : null;
+      setSkyHue(c ? hueForChapter(c.chapter) : homeHue);
+      el.classList.toggle('hue-peek', !!c && c !== chapter);
+    }, btn ? 220 : 120);
+  };
+  el.querySelectorAll<HTMLButtonElement>('.floor-btn').forEach((btn) => {
+    btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') peekHue(btn); });
+    btn.addEventListener('pointerleave', () => peekHue(null));
+    btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) peekHue(btn); });
+    btn.addEventListener('blur', () => peekHue(null));
+  });
   $(el, '#rush').addEventListener('click', () => {
     if (!startRush(chapter)) {
       const b = $(el, '#rush');

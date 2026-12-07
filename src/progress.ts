@@ -32,6 +32,8 @@ export interface Progress {
   notesFound?: number[];
   /** 서고에 처음 온 날 (YYYY-MM-DD, 로컬). 기념일 인사용 */
   firstDay?: string;
+  /** 마지막으로 서고를 연 때 (ms) */
+  lastVisit?: number;
 }
 
 function load(): Progress {
@@ -45,9 +47,12 @@ function load(): Progress {
 }
 
 export const progress: Progress = load();
-if (!progress.firstDay) {
+/** 이번에 열기 전, 지난번에 서고를 연 때 (처음이면 undefined) */
+export const previousVisit = progress.lastVisit;
+progress.lastVisit = Date.now();
+{
   const d = new Date();
-  progress.firstDay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  progress.firstDay ??= `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   try {
     localStorage.setItem(KEY, JSON.stringify(progress));
   } catch {

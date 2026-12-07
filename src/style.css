@@ -2466,3 +2466,12 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 @keyframes sand-fall { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(-2px, 12px); opacity: 0; } }
 @keyframes sand-fall2 { 0%, 40% { transform: translate(0, 0); opacity: 0; } 45% { opacity: 1; } 100% { transform: translate(-4px, 10px); opacity: 0; } }
 .nt-star { font-style: normal; font-size: 12px; color: #cfe3ff; margin-left: 6px; letter-spacing: .06em; text-shadow: 0 0 8px rgba(160, 200, 255, .6); }
+
+/* 연습 모드: 모래시계 대신 고요히 타는 촛불 */
+.calm-candle { display: inline-flex; align-items: flex-end; gap: 6px; color: #ffe3a8; opacity: .85; margin-top: 4px; }
+.calm-candle b { position: relative; width: 5px; height: 11px; border-radius: 1px; background: linear-gradient(#f4e8d0, #cbb999); }
+.calm-candle b::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 6px; height: 9px; margin-left: -3px;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%; background: radial-gradient(ellipse at 50% 75%, #fff8d8 0 25%, #ffcf5a 55%, rgba(255, 140, 40, 0) 75%);
+  box-shadow: 0 -2px 8px 1px rgba(255, 200, 90, .55); transform-origin: 50% 100%; animation: calm-flame 3.2s ease-in-out infinite; }
+@keyframes calm-flame { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(.95, 1.06) rotate(-2deg); } 60% { transform: scale(1.03, .97) rotate(2deg); } }
+.reduce-motion .calm-candle b::before { animation: none; }

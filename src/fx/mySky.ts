@@ -2,6 +2,8 @@
 // 층마다 자리와 모양이 정해져 있어, 돌아올 때마다 같은 하늘을 다시 만난다.
 import { chapters } from '../content';
 import { progress } from '../progress';
+import { sfx } from '../audio';
+import { escapeHtml } from '../md';
 
 function rng(n: number) {
   let s = (n * 7919 + 17) % 2147483647;
@@ -36,15 +38,30 @@ export function mySky(host: HTMLElement) {
   sky.setAttribute('aria-hidden', 'true');
   // 화면 위쪽 가장자리 띠(제목·버튼을 피함)에 층 번호 순서대로 자리를 잡는다
   const SLOTS = [
-    [8, 12], [90, 10], [16, 30], [84, 28], [5, 50], [94, 48], [26, 8], [72, 7], [10, 70],
+    [8, 12], [77, 9], [16, 30], [84, 28], [5, 50], [94, 48], [26, 8], [72, 7], [10, 70],
     [91, 68], [36, 18], [62, 20], [3, 88], [96, 86], [20, 84], [80, 84], [44, 4], [56, 5], [30, 62],
+  ];
+  // 세로 화면: 제목과 버튼이 가운데를 차지하므로 위쪽 띠와 아래쪽 책장 사이에만 둔다
+  const SLOTS_TALL = [
+    [12, 6], [72, 9], [40, 4], [10, 17], [88, 19], [58, 13], [26, 12], [90, 30], [8, 28],
+    [30, 76], [70, 78], [50, 81], [12, 79], [88, 76], [40, 70], [62, 72], [22, 20], [78, 22], [50, 21],
   ];
   sky.innerHTML = lit
     .map(({ c, i, perfect }) => {
-      const [x, y] = SLOTS[i % SLOTS.length];
+      const pool = innerHeight > innerWidth * 1.2 ? SLOTS_TALL : SLOTS;
+      const [x, y] = pool[i % pool.length];
       const rot = Math.round(rng(i + 11)() * 360);
-      return `<div class="my-con ${perfect ? 'perfect' : ''}" style="left:${x}%;top:${y}%;--rot:${rot}deg;animation-delay:${(i * 0.25).toFixed(2)}s" title="${c.chapter}층">${shape(i, perfect)}</div>`;
+      return `<div class="my-con ${perfect ? 'perfect' : ''}" data-c="${i}" style="left:${x}%;top:${y}%;--rot:${rot}deg;animation-delay:${(i * 0.25).toFixed(2)}s">${shape(i, perfect)}<span class="my-con-name">${c.chapter}층 · ${escapeHtml(c.title)}${perfect ? ' ✦' : ''}</span></div>`;
     })
     .join('');
   host.prepend(sky);
+  // 별자리를 건드리면 별들이 차례로 울리고, 어느 층의 별자리인지 잠깐 이름이 떠오른다
+  sky.querySelectorAll<HTMLElement>('.my-con').forEach((con) =>
+    con.addEventListener('pointerdown', () => {
+      if (con.classList.contains('ring')) return;
+      con.classList.add('ring');
+      con.querySelectorAll('circle').forEach((_, k) => setTimeout(() => sfx.starNote(k, true), k * 110));
+      setTimeout(() => con.classList.remove('ring'), 2400);
+    }),
+  );
 }

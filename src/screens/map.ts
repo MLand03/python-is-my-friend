@@ -20,7 +20,7 @@ import { maybeAurora } from '../fx/aurora';
 import { placeNote } from '../fx/hiddenNotes';
 import { wanderer } from '../fx/wanderer';
 import { bookshelves } from '../fx/shelves';
-import { lowMist } from '../fx/season';
+import { lowMist, driftClouds } from '../fx/season';
 
 // 별자리 모양: 챕터마다 다른 모양을 돌려 쓴다 (화면 비율 %). 스테이지가 5개보다 많으면 자동 배치.
 const LAYOUTS_WIDE = [
@@ -257,6 +257,7 @@ export function showMap(chapterIndex?: number) {
   maybeAurora(el.querySelector<HTMLElement>('.map-screen') ?? el);
   bookshelves(el.querySelector<HTMLElement>('.map-screen') ?? el);
   lowMist(el.querySelector<HTMLElement>('.map-screen') ?? el);
+  driftClouds(el.querySelector<HTMLElement>('.constellation') ?? el);
   const field = el.querySelector<HTMLElement>('.constellation');
   if (field) placeNote(field, chapter.chapter);
 

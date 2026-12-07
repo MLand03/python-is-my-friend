@@ -1,7 +1,7 @@
 import { ACHIEVEMENTS, unlocked, currentTitle, stats } from '../achievements';
 import { mount, $, setTitleSoon, attachTilt } from './ui';
 import { sfx } from '../audio';
-import { REQUESTERS, LETTERS, LETTER_AT, GIFTS, GIFT_AT } from '../lore';
+import { REQUESTERS, LETTERS, LETTER_AT, GIFTS, GIFT_AT, personalize } from '../lore';
 import { escapeHtml } from '../md';
 import { showMap } from './map';
 import { progress, saveProgress } from '../progress';
@@ -110,5 +110,5 @@ function progBar([have, goal]: [number, number]): string {
 function letters(icon: string, n: number): string {
   const got = (LETTERS[icon] ?? []).filter((_, k) => n >= LETTER_AT[k]);
   if (!got.length) return '';
-  return `<details class="f-letters"><summary>📮 편지 ${got.length}통</summary>${got.map((t) => `<p>${escapeHtml(t)}</p>`).join('')}</details>`;
+  return `<details class="f-letters"><summary>📮 편지 ${got.length}통</summary>${got.map((t) => `<p>${escapeHtml(personalize(t))}</p>`).join('')}</details>`;
 }

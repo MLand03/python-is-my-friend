@@ -12,6 +12,8 @@ export interface Settings {
   lite: boolean;
   /** 창밖 빗소리 (배경음 크기를 따름) */
   rain: boolean;
+  /** 견습생 이름 (비우면 '견습생') */
+  name: string;
 }
 
 const DEFAULTS: Settings = {
@@ -22,6 +24,7 @@ const DEFAULTS: Settings = {
   vibrate: true,
   lite: false,
   rain: false,
+  name: '',
 };
 
 function load(): Settings {

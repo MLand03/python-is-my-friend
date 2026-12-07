@@ -186,3 +186,16 @@ export const GIFTS: Record<string, [string, string, string]> = {
   '🐉': ['🔥', '식지 않는 불씨', '키키가 퐁 하고 건넨 불씨. 손바닥이 따뜻해져요.'],
   '🔭': ['🗺️', '별자리 지도 조각', '아르노가 손수 그린 지도 한 귀퉁이. 당신의 별도 그려져 있어요.'],
 };
+
+/** 부르는 이름: 설정에 이름을 적었으면 "○○님", 아니면 "견습생님" */
+export function apprentice(): string {
+  const n = settings.name.trim();
+  return n ? `${n}님` : '견습생님';
+}
+
+/** 편지 첫머리의 "견습생에게"를 이름으로 바꿔 부른다 */
+export function personalize(text: string): string {
+  const n = settings.name.trim();
+  if (!n) return text;
+  return text.replace(/^(젊은 )?견습생(님께|에게)/, (_, young: string | undefined, tail: string) => `${young ?? ''}${n}${tail === '님께' ? '님께' : '에게'}`);
+}

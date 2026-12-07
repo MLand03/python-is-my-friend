@@ -19,6 +19,10 @@ export function openSettings(onClose?: () => void) {
     <div class="panel modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <h2 id="settings-title">서고 설정</h2>
       <label class="setting-row">
+        <span>견습생 이름 <small>(서고 사람들이 불러 줄 이름)</small></span>
+        <input type="text" id="apprentice" class="name-input" maxlength="10" placeholder="견습생" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="setting-row">
         <span>효과음</span>
         <input type="range" min="0" max="100" step="5" id="sfx" value="${Math.round(settings.sfx * 100)}" />
         <output id="sfx-v">${Math.round(settings.sfx * 100)}</output>
@@ -94,6 +98,9 @@ export function openSettings(onClose?: () => void) {
     }),
   );
   back.querySelector<HTMLInputElement>('#vibrate')?.addEventListener('change', (e) => updateSettings({ vibrate: (e.target as HTMLInputElement).checked }));
+  const nameIn = q<HTMLInputElement>('#apprentice');
+  nameIn.value = settings.name;
+  nameIn.addEventListener('input', () => updateSettings({ name: nameIn.value.replace(/[<>&"]/g, '').slice(0, 10) }));
   q<HTMLInputElement>('#rain').addEventListener('change', (e) => updateSettings({ rain: (e.target as HTMLInputElement).checked }));
   q<HTMLInputElement>('#lite').addEventListener('change', (e) => updateSettings({ lite: (e.target as HTMLInputElement).checked }));
   q<HTMLInputElement>('#motion').addEventListener('change', (e) => updateSettings({ reduceMotion: (e.target as HTMLInputElement).checked }));

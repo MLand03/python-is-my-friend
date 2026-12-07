@@ -18,7 +18,7 @@ import { recordConquered, checkAchievements, recordHelped, stats } from '../achi
 import { settings } from '../settings';
 import { sfx, soundAt, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
 import { mount, $, setTitle } from './ui';
-import { showMap } from './map';
+import { showMap, notePlayed } from './map';
 import { LIBRARY_TIPS, requesterFor, requesterLine, requesterThanks, starName } from '../lore';
 import { showResult, showRushResult, type StageOutcome } from './result';
 
@@ -53,6 +53,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   const review = !!opts.review;
   const rush = !!opts.rush;
   const typeOf = (p: Problem): StageType => p.type ?? stage.type;
+  if (!rush) notePlayed(stage.id);
   setSkyHue(hueForChapter(chapter.chapter));
   setBgmFloor(chapter.chapter);
   const practice = (progress.practice && !rush) || review;

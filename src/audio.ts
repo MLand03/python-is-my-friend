@@ -569,7 +569,8 @@ export const sfx = {
 
 // ---------- 배경음: 느린 화음이 바뀌며 가끔 반짝이는 음이 떠오르는 앰비언트 ----------
 // 층마다 조성과 분위기가 조금씩 달라진다 (밝음 → 신비 → 깊음 → 마지막 층은 어둡고 장엄하게).
-type Mood = { chords: number[][]; root: number; sparkle: number; bar: number };
+/** glow: 0 보통, 1 층의 별을 모두 밝힘(오르골 선율이 더해짐), 2 모두 별 3개(높은 종까지) */
+type Mood = { chords: number[][]; root: number; sparkle: number; bar: number; glow?: number };
 const MOODS: Record<'bright' | 'mystic' | 'deep' | 'final' | 'title', number[][]> = {
   title: [[0, 7, 12, 16], [-3, 4, 9, 12], [-7, 0, 5, 9], [-5, 2, 7, 11]],
   bright: [[0, 7, 12, 16], [-5, 2, 7, 11], [-3, 4, 9, 12], [-7, 0, 5, 9]],
@@ -588,7 +589,7 @@ export function setBgmFlow(level: 0 | 1 | 2) {
 }
 
 /** 층(챕터)에 맞춰 배경음 분위기를 바꾼다. -1은 타이틀. 다음 마디부터 적용된다. */
-export function setBgmFloor(chapter: number) {
+export function setBgmFloor(chapter: number, glow = 0) {
   if (chapter < 0) {
     mood = { chords: MOODS.title, root: 0, sparkle: 2, bar: 7000 };
     return;
@@ -599,6 +600,7 @@ export function setBgmFloor(chapter: number) {
     root: chapter >= 18 ? -2 : ROOTS[chapter % ROOTS.length],
     sparkle: kind === 'bright' ? 3 : kind === 'final' ? 1 : 2,
     bar: kind === 'final' ? 8000 : kind === 'deep' ? 7500 : 7000,
+    glow,
   };
 }
 
@@ -629,6 +631,17 @@ function startBgm() {
       for (let k = 0; k < n; k++) {
         const s = chord[Math.floor(Math.random() * chord.length)] + 24 + m.root;
         tone({ freq: hz(s, 130.81), dur: 2.5, gain: 0.035, type: 'sine', delay: 1 + Math.random() * (len - 2), attack: 0.02, bus: 'bgm' });
+      }
+      // 다 밝힌 층에선 두 마디마다 오르골이 화음을 한 번 위로 굴린다 (완벽한 층은 끝에 높은 종까지)
+      if (m.glow && bar % 2 === 0) {
+        const up = [...chord].sort((a, b) => a - b);
+        up.forEach((s, k) => tone({ freq: hz(s + 36 + m.root, 130.81), dur: 1.4, gain: 0.018, type: 'sine', delay: len * 0.45 + k * 0.17, attack: 0.01, bus: 'bgm' }));
+        if (m.glow >= 2) {
+          const f = hz(up[0] + 48 + m.root, 130.81);
+          const d = len * 0.45 + up.length * 0.17 + 0.1;
+          tone({ freq: f, dur: 1.6, gain: 0.014, delay: d, bus: 'bgm' });
+          tone({ freq: f * 2.76, dur: 0.6, gain: 0.005, delay: d, bus: 'bgm' });
+        }
       }
     }
     bar++;

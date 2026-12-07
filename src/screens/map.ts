@@ -71,7 +71,10 @@ export function showMap(chapterIndex?: number) {
   const moved = shownChapter >= 0 && shownChapter !== current ? (current > shownChapter ? 1 : -1) : 0;
   shownChapter = current;
   setSkyHue(hueForChapter(chapter.chapter));
-  setBgmFloor(chapter.chapter);
+  // 다 밝힌 층은 배경음에 오르골 선율이 더해진다
+  const litAll = chapter.stages.every((st) => (progress.stars[st.id] ?? 0) > 0);
+  const perfectAll = litAll && chapter.stages.every((st) => (progress.stars[st.id] ?? 0) >= 3);
+  setBgmFloor(chapter.chapter, perfectAll ? 2 : litAll ? 1 : 0);
   if (moved) {
     warp(moved as 1 | -1);
     sfx.warp(moved > 0);

@@ -49,7 +49,7 @@ export function showResult(o: StageOutcome) {
     .map(
       (p, i) => `
       <details class="explain-card ${o.wrongIds.includes(p.id) ? 'missed' : ''}">
-        <summary>의뢰 ${i + 1} ${o.wrongIds.includes(p.id) ? '· 다시 볼 것' : ''}</summary>
+        <summary><span class="ec-who" aria-hidden="true">${requesterFor(p.id).icon}</span><span class="ec-n">의뢰 ${i + 1}</span><span class="ec-gist">${escapeHtml(gist(p.prompt))}</span>${o.wrongIds.includes(p.id) ? '<em class="ec-miss">다시 볼 것</em>' : ''}</summary>
         <div class="explain-body">
           ${md(p.prompt)}
           ${mySpell(o.mySpells?.[p.id], p.solution)}
@@ -294,4 +294,10 @@ function nextTeaser(st: Stage, newFloor: boolean): string {
       <span class="nt-body"><span class="nt-icon">${who.icon}</span><span class="nt-line">${escapeHtml(line)}</span></span>
       <span class="nt-who">${icons.map((ic) => `<i>${ic}</i>`).join('')}<small>${st.problems.length}개의 의뢰 →</small></span>
     </button>`;
+}
+
+/** 해설 카드 제목 옆에 붙는 의뢰문 첫머리 (마크다운 기호를 걷어 낸 짧은 요약) */
+function gist(prompt: string): string {
+  const plain = prompt.replace(/```[\s\S]*?```/g, ' ').replace(/[`*_#>]/g, '').replace(/\s+/g, ' ').trim();
+  return plain.length > 34 ? `${plain.slice(0, 33)}…` : plain;
 }

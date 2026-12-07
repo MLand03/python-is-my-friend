@@ -2345,6 +2345,16 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
   animation: my-con-in 2.4s ease-out forwards;
 }
 .my-con svg { width: 100%; height: 100%; overflow: visible; }
+.my-con { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.my-con-name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(calc(-1 * var(--rot))) translateY(clamp(34px, 4.6vw, 50px)); white-space: nowrap;
+  font-size: 11px; color: #fff0c8; letter-spacing: .08em; text-shadow: 0 0 8px rgba(232, 196, 106, .9); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.my-con.ring .my-con-name { opacity: 1; }
+.my-con.ring circle { animation: my-ring .5s ease-out both; }
+.my-con.ring circle:nth-of-type(2) { animation-delay: .11s; } .my-con.ring circle:nth-of-type(3) { animation-delay: .22s; }
+.my-con.ring circle:nth-of-type(4) { animation-delay: .33s; } .my-con.ring circle:nth-of-type(5) { animation-delay: .44s; }
+.my-con.ring circle:nth-of-type(6) { animation-delay: .55s; }
+.my-con.ring path { stroke: rgba(255, 240, 200, .7); transition: stroke .3s; }
+@keyframes my-ring { 40% { r: 3.4; fill: #fff; } }
 .my-con path { fill: none; stroke: rgba(255, 224, 160, 0.28); stroke-width: 0.7; stroke-dasharray: 2 1.6; }
 .my-con circle { fill: #fff3d0; filter: drop-shadow(0 0 2px #ffd98a); animation: my-twinkle 4.5s ease-in-out infinite; }
 .my-con.perfect path { stroke: rgba(255, 246, 220, 0.45); stroke-dasharray: none; }

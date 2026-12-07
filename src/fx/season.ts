@@ -1,5 +1,7 @@
 // 실제 계절에 따라 서고의 하늘이 조금씩 달라진다. 겨울(12~2월)엔 별가루 눈이 내린다.
 import { settings } from '../settings';
+import { burst } from '../stars';
+import { sfx } from '../audio';
 
 export function isWinter(d = new Date()) {
   const m = d.getMonth() + 1;
@@ -117,4 +119,34 @@ export function lowMist(host: HTMLElement, force = false) {
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<i></i><i></i><i></i>';
   host.appendChild(el);
+}
+
+/**
+ * 특별한 밤의 하늘: 새해 첫날과 섣달그믐 밤 11시 이후엔 타이틀 하늘에 축포가 오르고,
+ * 성탄(12/24~25)엔 마법진 꼭대기에 금빛 별이 걸린다. force: 테스트용 ('newyear' | 'xmas').
+ */
+export function festiveSky(host: HTMLElement, force?: 'newyear' | 'xmas', d = new Date()) {
+  const m = d.getMonth() + 1;
+  const day = d.getDate();
+  const newYear = force === 'newyear' || (!force && ((m === 1 && day === 1) || (m === 12 && day === 31 && d.getHours() >= 23)));
+  const xmas = force === 'xmas' || (!force && m === 12 && (day === 24 || day === 25));
+  if (xmas) {
+    const star = document.createElement('div');
+    star.className = 'xmas-star';
+    star.setAttribute('aria-hidden', 'true');
+    star.innerHTML = '<svg viewBox="-20 -20 40 40"><path d="M0,-18 L4.5,-5.5 L18,-5.5 L7,2.5 L11,16 L0,8 L-11,16 L-7,2.5 L-18,-5.5 L-4.5,-5.5Z" /></svg>';
+    host.querySelector('.title-content')?.prepend(star);
+  }
+  if (newYear && !settings.reduceMotion) {
+    let n = 0;
+    const fire = () => {
+      if (!host.isConnected || n++ >= 7) return;
+      const x = innerWidth * (0.15 + Math.random() * 0.7);
+      const y = innerHeight * (0.12 + Math.random() * 0.3);
+      burst(x, y, 50);
+      sfx.star(n % 3);
+      setTimeout(fire, 900 + Math.random() * 900);
+    };
+    setTimeout(fire, 1600);
+  }
 }

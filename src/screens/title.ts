@@ -4,7 +4,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { openSettings } from './settings';
 import { showIntro, hasSeen } from './guide';
 import { chapters } from '../content';
-import { progress, chapterStars, defaultChapterIndex, starsToday, streakDays, daysInLibrary } from '../progress';
+import { progress, chapterStars, defaultChapterIndex, starsToday, streakDays, daysInLibrary, previousVisit } from '../progress';
 import { showEnding } from './ending';
 import { setSkyHue, sparkle } from '../stars';
 import { setBgmFloor, setBgmTension, sfx } from '../audio';
@@ -155,7 +155,10 @@ function greeting(returning: boolean): string {
   const anniv = [7, 30, 50, 100, 200].includes(n) || (n > 1 && (n - 1) % 365 === 0)
     ? (n - 1) % 365 === 0 ? ` 서고에 온 지 꼭 ${(n - 1) / 365}년이 되는 날이에요! 그동안 밝힌 별 ${totalStars()}개가 함께 반짝여요.` : ` 서고에 온 지 ${n}일째예요. 그동안 밝힌 별이 ${totalStars()}개나 돼요!`
     : '';
-  return `<b>${who}</b> ${line}${isBirthday() || holiday() ? seasonLine() : anniv || extra || seasonLine()}`;
+  // 오랜만에 돌아오면 며칠 만인지 알아본다
+  const away = previousVisit ? Math.floor((Date.now() - previousVisit) / 86400000) : 0;
+  const missed = !returning || away < 3 ? '' : away >= 30 ? ` ${Math.floor(away / 30)}달 넘게 비어 있던 서고에 다시 등불이 켜졌어요. 정말 반가워요!` : ` ${away}일 만이네요! 서고 먼지를 털어 두었어요.`;
+  return `<b>${who}</b> ${line}${isBirthday() || holiday() ? seasonLine() : anniv || missed || extra || seasonLine()}`;
 }
 
 // ---------- 마우스가 제목 가까이 오면 그 자리 글자가 등불처럼 밝아진다 ----------

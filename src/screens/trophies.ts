@@ -1,6 +1,7 @@
 import { ACHIEVEMENTS, unlocked, currentTitle, stats } from '../achievements';
 import { mount, $, setTitleSoon, attachTilt } from './ui';
 import { sfx } from '../audio';
+import { NOTES } from '../fx/hiddenNotes';
 import { REQUESTERS, LETTERS, LETTER_AT, GIFTS, GIFT_AT, personalize } from '../lore';
 import { escapeHtml } from '../md';
 import { showMap } from './map';
@@ -45,7 +46,7 @@ export function showTrophies() {
           <span>극복한 오답 <b>${s.conquered}</b></span>
         </div>
       </section>
-      <div class="notes-body"><div class="trophy-grid">${cards}</div>${friends(s.helped ?? {})}</div>
+      <div class="notes-body"><div class="trophy-grid">${cards}</div>${friends(s.helped ?? {})}${foundNotes()}</div>
     </div>`);
   $(el, '#back').addEventListener('click', () => showMap());
   progress.seenTrophies = [...have];
@@ -111,4 +112,12 @@ function letters(icon: string, n: number): string {
   const got = (LETTERS[icon] ?? []).filter((_, k) => n >= LETTER_AT[k]);
   if (!got.length) return '';
   return `<details class="f-letters"><summary>📮 편지 ${got.length}통</summary>${got.map((t) => `<p>${escapeHtml(personalize(t))}</p>`).join('')}</details>`;
+}
+
+// 찾은 숨은 쪽지 (지도 구석에 층마다 하나)
+function foundNotes(): string {
+  const got = [...(progress.notesFound ?? [])].sort((a, b) => a - b);
+  const head = `<h3 class="friends-title">숨은 쪽지 <small>${got.length} / ${NOTES.length}</small></h3>`;
+  if (!got.length) return `${head}<p class="tiny notes-hint">별자리 지도 어딘가에 층마다 접힌 쪽지가 하나씩 숨어 있대요.</p>`;
+  return `${head}<details class="f-letters found-notes"><summary>📜 펼쳐 읽기</summary>${got.map((c) => `<p><b>${c}층</b> ${escapeHtml(NOTES[c] ?? '')}</p>`).join('')}</details>`;
 }

@@ -26,6 +26,8 @@ export interface Progress {
   seenTrophies?: string[];
   /** 며칠 연속으로 의뢰를 완수했는지 (서고의 촛불) */
   streak?: { last: string; days: number };
+  /** 층마다 숨겨진 쪽지 중 찾은 층 번호 */
+  notesFound?: number[];
 }
 
 function load(): Progress {

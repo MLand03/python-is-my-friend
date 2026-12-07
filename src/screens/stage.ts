@@ -16,7 +16,7 @@ import { showNotes } from './notes';
 import { introduceType } from './guide';
 import { recordConquered, checkAchievements, recordHelped, stats } from '../achievements';
 import { settings } from '../settings';
-import { sfx, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
+import { sfx, soundAt, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
 import { mount, $, setTitle } from './ui';
 import { showMap } from './map';
 import { LIBRARY_TIPS, requesterFor, requesterLine, requesterThanks, starName } from '../lore';
@@ -693,7 +693,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         freshClean = idx;
       }
       if (['block', 'full', 'debug'].includes(typeOf(p))) mySpells[p.id] = submitted;
-      sfx.success(combo);
+      // 성공음은 주문서가 있는 자리에서 울린다
+      { const wr = workEl.getBoundingClientRect(); soundAt(wr.left + wr.width / 2, () => sfx.success(combo)); }
       if (review && progress.wrong.includes(p.id)) {
         progress.wrong = progress.wrong.filter((id) => id !== p.id);
         saveProgress();
@@ -747,7 +748,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     } else {
       breakCombo();
       wrongIds.add(p.id);
-      sfx.fail();
+      { const wr = workEl.getBoundingClientRect(); soundAt(wr.left + wr.width / 2, () => sfx.fail()); }
       const first = !cheered.has(p.id);
       cheered.add(p.id);
       reactRequester('sad');
@@ -817,7 +818,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         const r = inp.getBoundingClientRect();
         sparkle(r.right - 6, r.top + r.height / 2);
         const ie = e as InputEvent;
-        sfx.type(ie.inputType?.startsWith('delete') ? 'delete' : ie.data && /^[^\w\s가-힣]+$/.test(ie.data) ? 'symbol' : 'char');
+        soundAt(r.right, () => sfx.type(ie.inputType?.startsWith('delete') ? 'delete' : ie.data && /^[^\w\s가-힣]+$/.test(ie.data) ? 'symbol' : 'char'));
         manaPulse();
         checkReady();
       });
@@ -871,8 +872,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     // 예측을 적을 때도 펜 끝에서 별가루가 튀고 타자 소리가 난다
     ta.addEventListener('input', (e) => {
       const ie = e as InputEvent;
-      sfx.type(ie.inputType === 'insertLineBreak' ? 'enter' : ie.inputType?.startsWith('delete') ? 'delete' : ie.data && /^[^\w\s가-힣]+$/.test(ie.data) ? 'symbol' : 'char');
       const r = ta.getBoundingClientRect();
+      soundAt(r.left + r.width / 2, () => sfx.type(ie.inputType === 'insertLineBreak' ? 'enter' : ie.inputType?.startsWith('delete') ? 'delete' : ie.data && /^[^\w\s가-힣]+$/.test(ie.data) ? 'symbol' : 'char'));
       const lines = ta.value.slice(0, ta.selectionStart).split('\n');
       const lh = parseFloat(getComputedStyle(ta).lineHeight) || 22;
       const y = Math.min(r.bottom - 8, r.top + 10 + (lines.length - 0.5) * lh - ta.scrollTop);

@@ -2,7 +2,7 @@ import type { EditorView } from 'codemirror';
 import type { Chapter, Problem, Stage, StageType } from '../content';
 import { TYPE_GUIDE, TYPE_LABEL, chapters } from '../content';
 import { grader } from '../grader/instance';
-import { judge, type JudgeReport } from '../grader/grader';
+import { judge, normalize, sameValue, type JudgeReport } from '../grader/grader';
 import { createEditor, markErrorLine } from '../editor';
 import { explainError, friendlyText } from '../grader/explain';
 import { escapeHtml, md } from '../md';
@@ -744,8 +744,18 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     if (r.stdout) text += `\n${r.stdout}`;
     if (typeOf(p) === 'block' && !r.error) text += `\n반환값: ${JSON.stringify(r.result)}`;
     if (r.error) text += `\n${friendlyText(r.error)}`;
+    // 첫 예제의 기대 결과와 같은지 살짝 알려 준다 (정답을 드러내진 않음)
+    const match = !r.error && (typeOf(p) === 'block' ? sameValue(r.result, t.expected) : normalize(r.stdout ?? '') === normalize(String(t.expected)));
+    if (!r.error) text += match ? '\n\n✦ 첫 예제와 같은 결과예요! 다른 예제도 맞는지 시전해 보세요.' : '\n\n· 첫 예제의 기대 결과와는 아직 달라요.';
     work.markError?.(r.error && !r.timeout ? explainError(r.error).line ?? null : null);
-    log(text.trim(), r.error ? 'bad' : '');
+    log(text.trim(), r.error ? 'bad' : match ? 'trial-ok' : '');
+    if (match) {
+      sfx.ready();
+      const cast = workEl.querySelector<HTMLElement>('[data-act="cast"]');
+      cast?.classList.remove('ready');
+      void cast?.offsetWidth;
+      cast?.classList.add('ready');
+    }
   }
 
   // ---------- 유형별 작업 화면 ----------
@@ -845,7 +855,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     workEl.innerHTML = `<div class="work-title">${title}</div><div class="editor-host" id="ed"></div>
       <div class="keybar">${keys.map((k) => `<button class="key" data-k="${escapeHtml(k)}">${escapeHtml(k)}</button>`).join('')}</div>
       ${castButtons(true)}`;
-    const view: EditorView = createEditor($(workEl, '#ed'), { doc, placeholder: doc.trim() ? undefined : '첫 줄부터 주문을 적어 보세요', onChange: () => requestAnimationFrame(() => { resonate(); pythonEggs(view.state.doc.toString()); }) });
+    const view: EditorView = createEditor($(workEl, '#ed'), { doc, placeholder: doc.trim() ? undefined : '첫 줄부터 주문을 적어 보세요', onChange: () => requestAnimationFrame(() => { resonate(); pythonEggs(view.state.doc.toString()); workEl.querySelector('[data-act="cast"]')?.classList.remove('ready'); }) });
     // 휴대폰 키보드에서 찾기 힘든 기호를 한 번에 입력하는 막대
     workEl.querySelectorAll<HTMLButtonElement>('.key').forEach((b) => {
       b.addEventListener('pointerdown', (e) => e.preventDefault());

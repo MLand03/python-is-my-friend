@@ -2258,3 +2258,4 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 .note-say b { display: block; color: #6b3d0e; font-size: 12px; margin-bottom: 3px; }
 .note-say p { margin: 0; }
 .reduce-motion .hidden-note i { animation: none; }
+.orb pre.trial-ok { color: #c9f2c4; text-shadow: 0 0 8px rgba(140, 255, 170, .25); }

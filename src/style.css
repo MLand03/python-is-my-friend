@@ -2259,3 +2259,14 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 .note-say p { margin: 0; }
 .reduce-motion .hidden-note i { animation: none; }
 .orb pre.trial-ok { color: #c9f2c4; text-shadow: 0 0 8px rgba(140, 255, 170, .25); }
+
+/* 해설 카드 제목: 의뢰인 + 번호 + 의뢰문 첫머리 */
+.explain-card summary { display: flex; align-items: center; gap: 8px; list-style: none; }
+.explain-card summary::-webkit-details-marker { display: none; }
+.explain-card summary::before { content: '▸'; color: var(--gold); font-size: 15px; line-height: 1; transition: transform .2s; flex: none; }
+.explain-card[open] summary::before { transform: rotate(90deg); }
+.explain-card .ec-who { font-size: 16px; flex: none; }
+.explain-card .ec-n { flex: none; }
+.explain-card .ec-gist { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.explain-card[open] .ec-gist { visibility: hidden; }
+.explain-card .ec-miss { flex: none; font-style: normal; font-size: 11px; color: #ff9ccf; border: 1px solid rgba(255, 111, 181, .5); border-radius: 999px; padding: 1px 8px; }

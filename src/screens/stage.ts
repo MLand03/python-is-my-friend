@@ -243,6 +243,22 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   };
   el.addEventListener('keydown', wake);
   el.addEventListener('pointerdown', wake);
+  // 손이 빨라지면(2.4초 안에 글자 14개) 주문서 테두리에 깃펜의 기운이 흐른다
+  const strokes: number[] = [];
+  let quillTimer = 0;
+  workEl.addEventListener('keydown', (e) => {
+    // 휴대폰 가상 키보드는 글자 대신 'Unidentified'·'Process'를 보내기도 함
+    if (!(e.key.length === 1 || e.key === 'Unidentified' || e.key === 'Process') || e.ctrlKey || e.metaKey) return;
+    const now = performance.now();
+    strokes.push(now);
+    while (strokes.length && now - strokes[0] > 2400) strokes.shift();
+    const host = workEl.querySelector<HTMLElement>('.editor-host');
+    if (!host || strokes.length < 14) return;
+    if (!host.classList.contains('quick-quill')) sfx.charge(false);
+    host.classList.add('quick-quill');
+    clearTimeout(quillTimer);
+    quillTimer = window.setTimeout(() => host.classList.remove('quick-quill'), 1300);
+  });
   let nextFidget = performance.now() + 18000 + Math.random() * 12000;
   const nudgeTimer = window.setInterval(() => {
     if (!el.isConnected || ended) {

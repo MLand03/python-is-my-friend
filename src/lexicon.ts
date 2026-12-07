@@ -65,3 +65,15 @@ export const RUNES: Record<string, [string, string]> = {
   with: ['⟡ 결계', '#9fe39a'],
   yield: ['✧ 흘려보냄', '#f3d27a'],
 };
+
+/** 코드 조각들에 나온 내장 함수·키워드 가운데 사전에 있는 것을 처음 나온 순서대로 (최대 max개) */
+export function spellsIn(sources: string[], max = 12): string[] {
+  const seen = new Set<string>();
+  for (const src of sources) {
+    for (const m of src.matchAll(/\b[a-zA-Z_]\w*\b/g)) {
+      if (seen.size >= max) return [...seen];
+      if (LEXICON[m[0]] || RUNES[m[0]]) seen.add(m[0]);
+    }
+  }
+  return [...seen];
+}

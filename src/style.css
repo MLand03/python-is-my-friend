@@ -2475,3 +2475,10 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
   box-shadow: 0 -2px 8px 1px rgba(255, 200, 90, .55); transform-origin: 50% 100%; animation: calm-flame 3.2s ease-in-out infinite; }
 @keyframes calm-flame { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(.95, 1.06) rotate(-2deg); } 60% { transform: scale(1.03, .97) rotate(2deg); } }
 .reduce-motion .calm-candle b::before { animation: none; }
+
+/* 성탄의 금빛 별: 제목 위에 걸린다 */
+.xmas-star { width: 42px; height: 42px; margin-bottom: -6px; animation: xmas-star 3.6s ease-in-out infinite; }
+.xmas-star svg { width: 100%; height: 100%; overflow: visible; }
+.xmas-star path { fill: #ffe7a8; stroke: #fff6dc; stroke-width: 1; filter: drop-shadow(0 0 6px #ffd98a) drop-shadow(0 0 16px rgba(255, 200, 100, .7)); }
+@keyframes xmas-star { 0%, 100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.08); } }
+.reduce-motion .xmas-star { animation: none; }

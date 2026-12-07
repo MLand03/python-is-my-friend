@@ -7,7 +7,15 @@ import { magicCircle } from '../fx/magicCircle';
 import { burst } from '../stars';
 import { sfx } from '../audio';
 import { escapeHtml } from '../md';
-import { REQUESTERS } from '../lore';
+import { REQUESTERS, hasBatchim } from '../lore';
+import { settings } from '../settings';
+
+/** 이름을 알려 줬다면 별자리가 기억하는 이름이 바로 그 이름이 된다 */
+function story(): string[] {
+  const n = settings.name.trim();
+  if (!n) return STORY;
+  return STORY.map((l) => (l.startsWith('이제 서고의 별자리는') ? `이제 서고의 별자리는 "${n}"${hasBatchim(n) ? '이라는' : '라는'} 이름을 기억합니다.` : l));
+}
 
 const STORY = [
   '그림자 결정이 마지막으로 부서지던 밤,',
@@ -40,7 +48,7 @@ export function showEnding(onDone: () => void) {
         <div class="ending-roll">
           <div class="floor">아스트라 서고 · 모든 층 정복</div>
           <h1 class="ending-title">별의 정상에 서다</h1>
-          ${STORY.map((l, i) => `<p class="ending-line" style="animation-delay:${0.8 + i * 1.1}s">${escapeHtml(l)}</p>`).join('')}
+          ${story().map((l, i) => `<p class="ending-line" style="animation-delay:${0.8 + i * 1.1}s">${escapeHtml(l)}</p>`).join('')}
           <div class="ending-stats" style="animation-delay:${0.8 + STORY.length * 1.1}s">
             <div><small>정복한 층</small><b>${chapters.length}</b></div>
             <div><small>모은 별</small><b>${total} / ${max}</b></div>
@@ -48,7 +56,7 @@ export function showEnding(onDone: () => void) {
             <div><small>최고 콤보</small><b>${st.bestCombo}</b></div>
           </div>
           ${friendsLine(st.helped ?? {}, 1.2 + STORY.length * 1.1)}
-          <p class="ending-rank" style="animation-delay:${1.6 + STORY.length * 1.1}s">당신의 칭호: <b>${escapeHtml(currentTitle().name)}</b></p>
+          <p class="ending-rank" style="animation-delay:${1.6 + STORY.length * 1.1}s">${settings.name.trim() ? `${escapeHtml(settings.name.trim())}님의` : '당신의'} 칭호: <b>${escapeHtml(currentTitle().name)}</b></p>
           <p class="tiny ending-tip" style="animation-delay:${2.2 + STORY.length * 1.1}s">별 3개를 모두 모으면 더 높은 칭호와 업적이 기다리고 있어요.</p>
           <div class="actions center ending-actions" style="animation-delay:${2.4 + STORY.length * 1.1}s">
             <button class="btn btn-primary btn-large" id="done">서고로 돌아가기 ✦</button>

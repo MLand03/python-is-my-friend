@@ -134,7 +134,21 @@ export function requesterThanks(id: string): string {
   const all = [who.thanks, ...(MORE_THANKS[who.icon] ?? [])];
   let h = 374761393;
   for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 2246822519) >>> 0;
-  return all[(h >>> 9) % all.length];
+  const pick = all[(h >>> 9) % all.length];
+  // 이름을 알려 줬다면 몇몇 의뢰인은 이름을 불러 준다
+  const n = settings.name.trim();
+  if (n && pick === who.thanks) {
+    if (who.icon === '🌙') return `세레나가 은빛 잉크로 "${n}"${hasBatchim(n) ? '이라는' : '라는'} 이름을 기록합니다.`;
+    if (who.icon === '📚') return `"우와, 역시 ${n}! 고마워!"`;
+    if (who.icon === '🧙') return `"훌륭하군, ${n}. 자네, 소질이 있어."`;
+  }
+  return pick;
+}
+
+/** 마지막 글자에 받침이 있는지 (한글이 아니면 false) */
+export function hasBatchim(word: string): boolean {
+  const c = word.charCodeAt(word.length - 1) - 0xac00;
+  return c >= 0 && c < 11172 && c % 28 !== 0;
 }
 
 /** 의뢰인이 남기는 편지 (5번, 20번 도왔을 때) */

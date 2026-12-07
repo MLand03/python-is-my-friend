@@ -1,5 +1,5 @@
 import { sparkle, manaPulse, runeWord } from './stars';
-import { sfx } from './audio';
+import { sfx, soundAt } from './audio';
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
 import { keymap, Decoration, placeholder, hoverTooltip, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
@@ -231,7 +231,9 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         if (c) sparkle(c.left, (c.top + c.bottom) / 2);
         let inserted = '';
         u.changes.iterChanges((_a, _b, _c, _d, text) => (inserted += text.toString()));
-        sfx.type(!inserted ? 'delete' : inserted.includes('\n') ? 'enter' : /^[^\w\s가-힣]+$/.test(inserted) ? 'symbol' : inkKind(u.state));
+        const kind = !inserted ? 'delete' : inserted.includes('\n') ? 'enter' : /^[^\w\s가-힣]+$/.test(inserted) ? 'symbol' : inkKind(u.state);
+        // 커서가 있는 쪽 귀에서 펜 소리가 난다
+        soundAt(c ? c.left : innerWidth / 2, () => sfx.type(kind));
         manaPulse();
         if (c && /^[ :(]$/.test(inserted)) {
           const head = u.state.selection.main.head;
@@ -240,7 +242,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
           const r = m && RUNES[m[1]];
           if (r) {
             runeWord(c.left, c.top, r[0], r[1]);
-            sfx.rune(Object.keys(RUNES).indexOf(m[1]));
+            soundAt(c.left, () => sfx.rune(Object.keys(RUNES).indexOf(m[1])));
           }
         }
       }),

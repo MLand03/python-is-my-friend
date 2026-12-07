@@ -9,7 +9,7 @@ import './grader/instance';
 import { showTitle } from './screens/title';
 import { initShortcutCard } from './screens/keys';
 import { applyDocumentSettings } from './settings';
-import { unlockAudioOnGesture, sfx } from './audio';
+import { unlockAudioOnGesture, sfx, soundAt } from './audio';
 
 // 인앱 브라우저(카카오톡 등)는 툴바 때문에 100vh가 실제 보이는 높이보다 크다.
 // 실제로 보이는 높이를 --app-h 로 넘겨 화면을 그 안에 맞춘다.
@@ -41,7 +41,7 @@ initRestNote();
 // 모든 버튼에 가벼운 클릭음
 document.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button');
-  if (b && !b.disabled && !b.dataset.silent && !b.classList.contains('locked')) sfx.click();
+  if (b && !b.disabled && !b.dataset.silent && !b.classList.contains('locked')) soundAt(e.clientX || innerWidth / 2, () => sfx.click());
 });
 
 // 마우스를 버튼·별 위에 올리면 아주 작은 맑은 소리 (같은 버튼에선 한 번, 연달아 울리지 않게)
@@ -57,13 +57,13 @@ document.addEventListener('pointerover', (e) => {
   lastHover = now;
   if (b.classList.contains('star-node')) {
     // 별마다 제 음: 밝힌 별은 맑은 종소리, 아직 어두운 별은 희미한 숨소리
-    sfx.starNote(Number((b as HTMLElement).dataset.i ?? 0), b.classList.contains('cleared'));
+    soundAt(e.clientX, () => sfx.starNote(Number((b as HTMLElement).dataset.i ?? 0), b.classList.contains('cleared')));
     b.classList.remove('hum');
     void (b as HTMLElement).offsetWidth;
     b.classList.add('hum');
     return;
   }
-  sfx.hover();
+  soundAt(e.clientX, () => sfx.hover());
 });
 
 // 타이틀·별자리 화면에서 지나가는 별똥별을 누르면 소원을 빈다

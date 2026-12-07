@@ -2227,3 +2227,8 @@ html.raining body::after { content: ''; position: fixed; inset: 0; pointer-event
 html.raining body::after { opacity: 1; }
 @keyframes rain-fall { from { background-position: 0 0, 0 0; } to { background-position: -40px 220px, -30px 300px; } }
 html.raining.lite body::after, html.raining.reduce-motion body::after { display: none; }
+/* 먼 번개: 하늘이 두 번 희미하게 번쩍 */
+.lightning-flash { position: fixed; inset: 0; pointer-events: none; z-index: 1; mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 30% 0%, rgba(220, 230, 255, .5), rgba(180, 190, 255, .12) 60%, transparent);
+  animation: lightning 1.2s ease-out forwards; opacity: 0; }
+@keyframes lightning { 0% { opacity: 0; } 5% { opacity: .9; } 11% { opacity: .15; } 18% { opacity: .7; } 40% { opacity: .1; } 100% { opacity: 0; } }

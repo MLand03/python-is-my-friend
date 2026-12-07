@@ -184,6 +184,24 @@ interface ToneOpts {
 
 /** 잠깐 모든 효과음을 작게 (의뢰인의 작은 기척 등) */
 let gScale = 1;
+/** 소리가 나는 자리: -1(왼쪽) ~ 1(오른쪽). 화면에서 일어난 자리 쪽 귀에서 조금 더 크게 들린다 */
+let gPan = 0;
+/** 화면 x 좌표에서 난 소리로 fn 안의 효과음을 재생한다 (가운데에서 멀수록 그쪽으로 최대 60%) */
+export function soundAt(x: number, fn: () => void) {
+  const w = typeof window === 'undefined' ? 0 : window.innerWidth;
+  gPan = w ? Math.max(-1, Math.min(1, (x / w) * 2 - 1)) * 0.6 : 0;
+  try {
+    fn();
+  } finally {
+    gPan = 0;
+  }
+}
+function out(c: AudioContext, node: AudioNode, dest: AudioNode) {
+  if (!gPan || typeof c.createStereoPanner !== 'function') return node.connect(dest);
+  const p = c.createStereoPanner();
+  p.pan.value = gPan;
+  return node.connect(p).connect(dest);
+}
 
 function tone({ freq, dur, type = 'sine', gain: g0 = 0.3, delay = 0, attack = 0.005, slideTo, bus = 'sfx' }: ToneOpts) {
   const gain = g0 * gScale;
@@ -198,7 +216,7 @@ function tone({ freq, dur, type = 'sine', gain: g0 = 0.3, delay = 0, attack = 0.
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(gain, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(g).connect(bus === 'sfx' ? sfxBus : bgmBus);
+  out(c, osc.connect(g), bus === 'sfx' ? sfxBus : bgmBus);
   osc.start(t);
   osc.stop(t + dur + 0.05);
 }
@@ -226,7 +244,7 @@ function noise(dur: number, g0: number, filterFreq: number, delay = 0) {
   f.frequency.value = filterFreq;
   const g = c.createGain();
   g.gain.value = gain;
-  src.connect(f).connect(g).connect(sfxBus);
+  out(c, src.connect(f).connect(g), sfxBus);
   src.start(t);
 }
 

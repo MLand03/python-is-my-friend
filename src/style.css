@@ -2644,3 +2644,7 @@ pre.bad .orb-nib { background: linear-gradient(180deg, #ffd6ea, #ff6fb5); box-sh
   padding: 1px 7px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
   background: rgba(20, 16, 48, 0.5); text-shadow: 0 0 5px color-mix(in srgb, var(--c) 55%, transparent);
 }
+.star-node { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.star-node.peeking .core { transform: scale(1.15); filter: brightness(1.4); transition: transform 0.2s, filter 0.2s; }
+.map-hint .touch-hint { display: none; }
+@media (hover: none) { .map-hint .touch-hint { display: inline; } }

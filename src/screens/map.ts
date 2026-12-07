@@ -190,7 +190,7 @@ export function showMap(chapterIndex?: number) {
         <button class="floor-arrow next" id="next" ${nextOpen ? '' : 'disabled'} aria-label="위 층">›</button>
       </div>
       ${floorState ? `<div class="floor-seal" aria-hidden="true"><span>${allPerfect ? '✦ 완벽히 밝힌 층 ✦' : '✦ 모두 밝힌 층 ✦'}</span></div>` : ''}
-      <p class="map-hint">밝게 빛나는 별을 눌러 의뢰를 시작하세요. 별을 하나 이상 얻으면 다음 별이 깨어납니다.<span class="key-hint"> · 키보드: <kbd>←</kbd><kbd>→</kbd> 층 이동, <kbd>1</kbd>~<kbd>${Math.min(9, stages.length)}</kbd> 별 고르기, <kbd>?</kbd> 단축키</span></p>
+      <p class="map-hint">밝게 빛나는 별을 눌러 의뢰를 시작하세요. 별을 하나 이상 얻으면 다음 별이 깨어납니다.<span class="touch-hint"> 길게 누르면 미리 볼 수 있어요.</span><span class="key-hint"> · 키보드: <kbd>←</kbd><kbd>→</kbd> 층 이동, <kbd>1</kbd>~<kbd>${Math.min(9, stages.length)}</kbd> 별 고르기, <kbd>?</kbd> 단축키</span></p>
     </div>`);
 
   $(el, '#back').addEventListener('click', showTitle);
@@ -368,12 +368,56 @@ function starPeek(el: HTMLElement, chapter: Chapter) {
     if (node) show(node);
     else hide();
   });
-  field.addEventListener('pointerleave', hide);
+  field.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && hide());
   field.addEventListener('focusin', (e) => {
     const node = (e.target as HTMLElement).closest<HTMLElement>('.star-node');
     if (node && node.matches(':focus-visible')) show(node);
   });
   field.addEventListener('focusout', hide);
+  // 휴대폰: 별을 길게 누르면(0.45초) 들어가지 않고 미리보기만 펼친다. 손을 떼면 그 누름은 클릭으로 치지 않는다
+  let press = 0;
+  let pressed: HTMLElement | null = null;
+  let start = { x: 0, y: 0 };
+  let swallow = false;
+  field.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    const node = (e.target as HTMLElement).closest<HTMLElement>('.star-node');
+    clearTimeout(press);
+    if (!node) return hide();
+    pressed = node;
+    start = { x: e.clientX, y: e.clientY };
+    press = window.setTimeout(() => {
+      if (!pressed?.isConnected) return;
+      swallow = true;
+      show(pressed);
+      node.classList.add('peeking');
+      sfx.hover();
+      if (settings.vibrate) navigator.vibrate?.(8);
+    }, 450);
+  });
+  const cancel = () => {
+    clearTimeout(press);
+    pressed?.classList.remove('peeking');
+    pressed = null;
+  };
+  field.addEventListener('pointermove', (e) => {
+    if (pressed && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) cancel();
+  });
+  field.addEventListener('pointerup', cancel);
+  field.addEventListener('pointercancel', cancel);
+  field.addEventListener('contextmenu', (e) => {
+    if ((e.target as HTMLElement).closest('.star-node')) e.preventDefault();
+  });
+  field.addEventListener(
+    'click',
+    (e) => {
+      if (!swallow) return;
+      swallow = false;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },
+    true,
+  );
 }
 
 /** 미리보기 카드: 이 별에서 다루게 될 주문 (최대 5개, 룬 빛깔) */

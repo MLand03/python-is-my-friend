@@ -205,6 +205,18 @@ function typingZone(view: EditorView) {
   zone.set(view, z);
 }
 
+// 길 잃은 잉크: 따옴표·주석 밖에서 한글이나 전각 기호를 쓰면 (처음 배우는 사람이 흔히 막히는 곳) 커서 위에 살짝 귀띔한다
+let strayAt = -Infinity;
+function strayInk(inserted: string, state: EditorState, x: number, y: number) {
+  const now = performance.now();
+  if (now - strayAt < 15000 || inkKind(state) !== 'char') return;
+  const hangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(inserted);
+  const wide = /[（）：，．＂＇［］｛｝＝＋]/.test(inserted);
+  if (!hangul && !wide) return;
+  strayAt = now;
+  runeWord(Math.max(150, Math.min(innerWidth - 150, x)), y - 6, hangul ? '한글은 "따옴표" 안이나 # 뒤에만 ✎' : '전각 기호예요. 영문 자판으로 바꿔 볼까요?', '#ff9fc8', 'stray', 2600);
+}
+
 export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorView {
   const extensions = [
     basicSetup,
@@ -251,6 +263,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         soundAt(c ? c.left : innerWidth / 2, () => sfx.type(kind));
         manaPulse();
         typingZone(u.view);
+        if (c && inserted) strayInk(inserted, u.state, c.left, c.top);
         if (c && /^[ :(]$/.test(inserted)) {
           const head = u.state.selection.main.head;
           const line = u.state.doc.lineAt(head);

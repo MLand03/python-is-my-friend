@@ -61,7 +61,7 @@ const TYPE_SLIDE: Record<StageType, Slide> = {
   blank: {
     art: `<pre class="g-code">mana = <span class="g-blank">10</span>\nprint(mana + 1)</pre>`,
     title: `새 의뢰 유형: ${TYPE_LABEL.blank}`,
-    body: '주문서의 <b>빈칸</b>을 눌러 알맞은 코드를 적으세요. 빈칸 안에서 <kbd>Enter</kbd>를 누르면 바로 시전돼요.',
+    body: '주문서의 <b>빈칸</b>을 눌러 알맞은 코드를 적으세요. 빈칸 안에서 <kbd>Enter</kbd>를 누르면 다음 빈칸으로 넘어가고, 다 채웠으면 바로 시전돼요.',
   },
   predict: {
     art: `<pre class="g-code">a = 3\nprint(a * 2)</pre><div class="g-arrow">→ <b>6</b></div>`,

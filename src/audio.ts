@@ -277,6 +277,28 @@ export const sfx = {
   click() {
     tone({ freq: 1400, dur: 0.06, gain: 0.08, type: 'triangle' });
   },
+  /** 지나가는 별똥별: 아주 작은 바람 소리가 높은 데서 낮게 스쳐 간다 */
+  meteor() {
+    const c = ensure();
+    if (!c || settings.sfx <= 0) return;
+    const t = c.currentTime;
+    const len = Math.floor(c.sampleRate * 0.9);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / len);
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 6;
+    f.frequency.setValueAtTime(5200, t);
+    f.frequency.exponentialRampToValueAtTime(1400, t + 0.85);
+    const g = c.createGain();
+    g.gain.value = 0.02 * gScale;
+    out(c, src.connect(f).connect(g), sfxBus);
+    src.start(t);
+    tone({ freq: 2600, slideTo: 1900, dur: 0.6, gain: 0.004, attack: 0.1 });
+  },
   hover() {
     tone({ freq: 2200, dur: 0.04, gain: 0.03, type: 'sine' });
   },

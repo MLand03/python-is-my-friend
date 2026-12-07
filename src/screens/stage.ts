@@ -9,6 +9,7 @@ import { escapeHtml, md } from '../md';
 import { highlightLines, highlightPython } from '../highlight';
 import { burst, gloom, setSkyHue, hueForChapter, sparkle, flyOrbs, manaPulse, manaLevel, setSparkPalette } from '../stars';
 import { magicCircle } from '../fx/magicCircle';
+import { pythonEggs, resetEggs } from '../fx/eggs';
 import { progress, saveProgress } from '../progress';
 import { showNotes } from './notes';
 import { introduceType } from './guide';
@@ -806,11 +807,12 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   }
 
   function buildEditor(doc: string, title: string): WorkArea {
+    resetEggs();
     const keys = ['⇥', '(', ')', ':', '"', "'", '[', ']', '=', '+', '-', '*', '_', ',', '.', '{', '}'];
     workEl.innerHTML = `<div class="work-title">${title}</div><div class="editor-host" id="ed"></div>
       <div class="keybar">${keys.map((k) => `<button class="key" data-k="${escapeHtml(k)}">${escapeHtml(k)}</button>`).join('')}</div>
       ${castButtons(true)}`;
-    const view: EditorView = createEditor($(workEl, '#ed'), { doc, placeholder: doc.trim() ? undefined : '첫 줄부터 주문을 적어 보세요', onChange: () => requestAnimationFrame(() => resonate()) });
+    const view: EditorView = createEditor($(workEl, '#ed'), { doc, placeholder: doc.trim() ? undefined : '첫 줄부터 주문을 적어 보세요', onChange: () => requestAnimationFrame(() => { resonate(); pythonEggs(view.state.doc.toString()); }) });
     // 휴대폰 키보드에서 찾기 힘든 기호를 한 번에 입력하는 막대
     workEl.querySelectorAll<HTMLButtonElement>('.key').forEach((b) => {
       b.addEventListener('pointerdown', (e) => e.preventDefault());

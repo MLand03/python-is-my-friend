@@ -2557,3 +2557,20 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
   filter: blur(10px); animation: cloud-cross 80s linear infinite; }
 @keyframes cloud-cross { from { transform: translateX(-110%) scale(var(--s)); } to { transform: translateX(240%) scale(var(--s)); } }
 html.raining .drift-clouds i { background: radial-gradient(ellipse at 35% 55%, rgba(150, 165, 210, .16), transparent 60%), radial-gradient(ellipse at 65% 45%, rgba(140, 150, 200, .12), transparent 55%); }
+
+/* 자동완성: 서고의 주문 목록처럼 */
+.cm-tooltip.cm-tooltip-autocomplete { background: linear-gradient(180deg, rgba(36, 26, 74, .97), rgba(22, 16, 50, .97)); border: 1px solid rgba(232, 196, 106, .45);
+  border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 18px rgba(124, 92, 230, .3); padding: 4px 0; overflow: hidden; animation: ac-open .16s ease-out; }
+@keyframes ac-open { from { opacity: 0; transform: translateY(-4px); } }
+.cm-tooltip-autocomplete > ul { font-family: var(--font-code); max-height: 13em; }
+.cm-tooltip-autocomplete > ul > li { padding: 3px 14px 3px 8px !important; color: #d9d2f5; line-height: 1.5; }
+.cm-tooltip-autocomplete > ul > li[aria-selected] { background: linear-gradient(90deg, rgba(232, 196, 106, .28), rgba(232, 196, 106, .06)) !important; color: #fff3cf !important;
+  box-shadow: inset 2px 0 0 #e8c46a; }
+.cm-completionMatchedText { text-decoration: none !important; color: #ffd98a; text-shadow: 0 0 6px rgba(232, 196, 106, .7); }
+.cm-completionIcon { opacity: .9 !important; width: 1.2em !important; padding-right: .5em !important; color: #8fe3e8; font-style: normal !important; }
+.cm-completionIcon-function::after, .cm-completionIcon-method::after { content: '✦' !important; color: #ffd98a; }
+.cm-completionIcon-class::after, .cm-completionIcon-type::after { content: '◆' !important; color: #c9a2ff; }
+.cm-completionIcon-keyword::after { content: '❖' !important; color: #ff9ccf; }
+.cm-completionIcon-variable::after { content: '•' !important; color: #8fe3e8; }
+.cm-completionIcon-constant::after { content: '◇' !important; color: #9fe6b0; }
+.reduce-motion .cm-tooltip-autocomplete { animation: none; }

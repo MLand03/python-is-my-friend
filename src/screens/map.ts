@@ -254,6 +254,7 @@ export function showMap(chapterIndex?: number) {
   ambience(el);
   questCall(el);
   lineTouch(el);
+  starPull(el);
   wanderer(el.querySelector<HTMLElement>('.map-screen') ?? el, 40000);
   maybeAurora(el.querySelector<HTMLElement>('.map-screen') ?? el);
   bookshelves(el.querySelector<HTMLElement>('.map-screen') ?? el);
@@ -448,6 +449,56 @@ function lineTouch(el: HTMLElement) {
   field.addEventListener('focusin', pick);
   field.addEventListener('pointerleave', () => set(-1));
   field.addEventListener('focusout', () => set(-1));
+}
+
+/** 별의 인력: 마우스가 다가가면 근처의 열린 별이 그쪽으로 살짝 기울며 밝아진다 (마우스가 있는 PC만) */
+const PULL_R = 150;
+function starPull(el: HTMLElement) {
+  if (settings.reduceMotion || settings.lite || !matchMedia('(pointer: fine)').matches) return;
+  const field = el.querySelector<HTMLElement>('.constellation');
+  if (!field) return;
+  const cores = [...field.querySelectorAll<HTMLElement>('.star-node:not(.locked) .core')];
+  let mx = -1e4;
+  let my = -1e4;
+  let queued = false;
+  const apply = () => {
+    queued = false;
+    for (const c of cores) {
+      const r = c.getBoundingClientRect();
+      const dx = mx - (r.left + r.width / 2);
+      const dy = my - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy);
+      if (d >= PULL_R || d < 1) {
+        if (c.dataset.pull) {
+          delete c.dataset.pull;
+          c.style.translate = '';
+          c.style.filter = '';
+        }
+        continue;
+      }
+      const k = 1 - d / PULL_R;
+      const move = k * 4;
+      c.dataset.pull = '1';
+      c.style.translate = `${((dx / d) * move).toFixed(2)}px ${((dy / d) * move).toFixed(2)}px`;
+      c.style.filter = `brightness(${(1 + k * 0.45).toFixed(3)})`;
+    }
+  };
+  const queue = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(apply);
+    }
+  };
+  field.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    mx = e.clientX;
+    my = e.clientY;
+    queue();
+  }, { passive: true });
+  field.addEventListener('pointerleave', () => {
+    mx = my = -1e4;
+    queue();
+  });
 }
 
 /** 지도에서 한참(16초) 머뭇거리면, 첫 열린 별 위의 의뢰인이 폴짝 뛰며 말을 건다 (지도 한 번에 한 번) */

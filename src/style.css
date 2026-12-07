@@ -2238,3 +2238,7 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
   color: var(--gold); font: inherit; font-size: 14px; text-align: center; outline: none; transition: border-color .2s, box-shadow .2s; }
 .name-input:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(232, 196, 106, .35); }
 .name-input::placeholder { color: rgba(232, 196, 106, .35); }
+/* 첫 안내 마지막 장: 이름 묻기 */
+.intro-name { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 14px auto 2px; color: var(--gold); font-size: 14px; }
+.intro-name .name-input { width: 12em; font-size: 16px; }
+.intro-name-tip { display: block; text-align: center; color: var(--muted); font-size: 11.5px; margin-bottom: 6px; }

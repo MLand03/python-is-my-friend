@@ -2482,3 +2482,14 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 .xmas-star path { fill: #ffe7a8; stroke: #fff6dc; stroke-width: 1; filter: drop-shadow(0 0 6px #ffd98a) drop-shadow(0 0 16px rgba(255, 200, 100, .7)); }
 @keyframes xmas-star { 0%, 100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.08); } }
 .reduce-motion .xmas-star { animation: none; }
+
+/* 완벽한 의뢰 뒤 마법진 곁에 앉은 루나 */
+.lucky-cat { position: absolute; right: calc(50% - 150px); bottom: 4px; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer;
+  font-size: 30px; line-height: 1; filter: drop-shadow(0 0 8px rgba(160, 140, 255, .5)); animation: lucky-in .7s ease-out both; }
+.lucky-cat span { display: inline-block; transform-origin: 50% 100%; animation: lucky-sway 3.4s ease-in-out infinite; }
+.lucky-cat:active span { transform: scale(.92); }
+@keyframes lucky-in { from { opacity: 0; transform: translateX(40px); } }
+@keyframes lucky-sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+@media (max-width: 640px) { .lucky-cat { right: 8px; font-size: 26px; } }
+.reduce-motion .lucky-cat, .reduce-motion .lucky-cat span { animation: none; }
+.lucky-cat .wander-say { left: auto; right: 0; transform: none; }

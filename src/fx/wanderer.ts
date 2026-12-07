@@ -44,3 +44,29 @@ function walk(host: HTMLElement) {
   });
   setTimeout(() => cat.remove(), dur * 1000 + 200);
 }
+
+/**
+ * 완벽한 의뢰 뒤엔 가끔(35%) 루나가 마법진 곁에 와서 앉아 꼬리를 살랑인다.
+ * 누르면 골골. force: 테스트용.
+ */
+export function luckyCat(emblem: HTMLElement, force = false) {
+  if (!force && (settings.lite || Math.random() > 0.35)) return;
+  const cat = document.createElement('button');
+  cat.type = 'button';
+  cat.className = 'lucky-cat';
+  cat.setAttribute('aria-label', '곁에 와서 앉은 고양이 루나');
+  cat.innerHTML = '<span>🐈‍⬛</span>';
+  emblem.appendChild(cat);
+  let n = 0;
+  cat.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sfx.voice('🐈‍⬛');
+    const r = cat.getBoundingClientRect();
+    for (let i = 0; i < 4; i++) sparkle(r.left + r.width / 2 + (Math.random() - 0.5) * 26, r.top + (Math.random() - 0.5) * 16);
+    cat.querySelector('.wander-say')?.remove();
+    const say = document.createElement('i');
+    say.className = 'wander-say';
+    say.textContent = ['골골골…', '(루나가 별빛에 눈을 가늘게 뜹니다)', '야옹!', '(루나가 당신 손에 머리를 비빕니다)'][n++ % 4];
+    cat.appendChild(say);
+  });
+}

@@ -2,6 +2,7 @@ import type { Chapter, Stage } from '../content';
 import { TYPE_LABEL, nextStageOf, chapters, buildRush } from '../content';
 import { md, escapeHtml } from '../md';
 import { highlightPython } from '../highlight';
+import { luckyCat } from '../fx/wanderer';
 import { requesterFor, requesterLine, starName, hasBatchim } from '../lore';
 import { recordStage, progress, saveProgress, takeStreakNews } from '../progress';
 import { burst, gloom, sparkle } from '../stars';
@@ -101,6 +102,7 @@ export function showResult(o: StageOutcome) {
         ${next && !endingNow ? nextTeaser(next.stage, !!nextIsNewFloor) : ''}
       </div>
     </div>`);
+  if (o.stars === 3) { const em = el.querySelector<HTMLElement>('.result-emblem'); if (em) setTimeout(() => em.isConnected && luckyCat(em), 2600); }
 
   $(el, '#map').addEventListener('click', () => showMap(chapters.indexOf(o.chapter)));
   $(el, '#retry').addEventListener('click', () => startStage(o.chapter, o.stage));

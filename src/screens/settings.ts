@@ -35,6 +35,10 @@ export function openSettings(onClose?: () => void) {
         </div>
       </div>
       <label class="setting-row check">
+        <span>창밖 빗소리 <small>(공부할 때 잔잔한 비, 배경음 크기를 따라요)</small></span>
+        <input type="checkbox" id="rain" ${settings.rain ? 'checked' : ''} />
+      </label>
+      <label class="setting-row check">
         <span>움직임 줄이기 <small>(회전·흔들림·입자 효과 최소화)</small></span>
         <input type="checkbox" id="motion" ${settings.reduceMotion ? 'checked' : ''} />
       </label>
@@ -90,6 +94,7 @@ export function openSettings(onClose?: () => void) {
     }),
   );
   back.querySelector<HTMLInputElement>('#vibrate')?.addEventListener('change', (e) => updateSettings({ vibrate: (e.target as HTMLInputElement).checked }));
+  q<HTMLInputElement>('#rain').addEventListener('change', (e) => updateSettings({ rain: (e.target as HTMLInputElement).checked }));
   q<HTMLInputElement>('#lite').addEventListener('change', (e) => updateSettings({ lite: (e.target as HTMLInputElement).checked }));
   q<HTMLInputElement>('#motion').addEventListener('change', (e) => updateSettings({ reduceMotion: (e.target as HTMLInputElement).checked }));
 

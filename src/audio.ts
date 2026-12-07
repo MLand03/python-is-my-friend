@@ -307,6 +307,11 @@ export const sfx = {
     noise(0.25, 0.05, 6000);
     tone({ freq: 330, slideTo: 165, dur: 0.4, gain: 0.05, type: 'sine', delay: 0.05 });
   },
+  /** 빈칸을 모두 채웠을 때: 맑은 두 음 */
+  ready() {
+    bell(hz(7, 783.99), 0, 0.05);
+    bell(hz(12, 783.99), 0.08, 0.04);
+  },
   /** 안내 책장을 넘길 때: 사락 */
   page() {
     noise(0.18, 0.05, 3200);

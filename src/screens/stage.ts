@@ -740,11 +740,25 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         const ie = e as InputEvent;
         sfx.type(ie.inputType?.startsWith('delete') ? 'delete' : ie.data && /^[^\w\s가-힣]+$/.test(ie.data) ? 'symbol' : 'char');
         manaPulse();
+        checkReady();
       });
       inp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') cast();
+        if (e.key !== 'Enter' || e.ctrlKey || e.metaKey) return;
+        e.preventDefault();
+        // 빈칸이 남아 있으면 다음 빈칸으로, 다 채웠으면 시전
+        const empty = inputs.find((x, k) => k > inputs.indexOf(inp) && !x.value.trim()) ?? inputs.find((x) => !x.value.trim());
+        if (empty && empty !== inp) empty.focus();
+        else cast();
       });
     });
+    // 모든 빈칸이 채워지면 시전 버튼이 준비되었다고 빛난다
+    let wasReady = false;
+    const checkReady = () => {
+      const ready = inputs.every((x) => x.value.trim());
+      workEl.querySelector('[data-act="cast"]')?.classList.toggle('ready', ready);
+      if (ready && !wasReady) sfx.ready();
+      wasReady = ready;
+    };
     bindButtons();
     return {
       answer: () => pieces.map((piece, i) => piece + (i < inputs.length ? inputs[i].value : '')).join(''),

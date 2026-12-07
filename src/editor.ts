@@ -3,7 +3,7 @@ import { sfx, soundAt } from './audio';
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
 import { keymap, Decoration, placeholder, hoverTooltip, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
-import { LEXICON } from './lexicon';
+import { LEXICON, RUNES } from './lexicon';
 import { autocompletion } from '@codemirror/autocomplete';
 import { indentWithTab } from '@codemirror/commands';
 import { python } from '@codemirror/lang-python';
@@ -265,21 +265,3 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
   }
   return new EditorView({ state: EditorState.create({ doc: opts.doc, extensions }), parent });
 }
-
-/** 키워드 → [룬 이름표, 빛깔]. 다 쓰고 띄어쓰기·콜론·괄호를 치면 떠오른다. */
-const RUNES: Record<string, [string, string]> = {
-  def: ['✦ 주문 정의', '#f3d27a'],
-  return: ['⤴ 되돌림', '#f3d27a'],
-  for: ['↻ 순환', '#7fe9ef'],
-  while: ['∞ 지속', '#7fe9ef'],
-  if: ['◇ 갈림길', '#c9a7ff'],
-  elif: ['◇ 또 다른 길', '#c9a7ff'],
-  else: ['◆ 남은 길', '#c9a7ff'],
-  import: ['📜 소환', '#9fe39a'],
-  class: ['⌂ 설계도', '#ffb38a'],
-  lambda: ['λ 순간 주문', '#f3d27a'],
-  try: ['🛡 보호막', '#ff9fb8'],
-  except: ['🛡 받아내기', '#ff9fb8'],
-  with: ['⟡ 결계', '#9fe39a'],
-  yield: ['✧ 흘려보냄', '#f3d27a'],
-};

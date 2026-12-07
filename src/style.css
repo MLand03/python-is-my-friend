@@ -1241,7 +1241,7 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
 .code-view .tok-number, .line code .tok-number,
 .code-view .tok-bool, .line code .tok-bool,
 .code-view .tok-atom, .line code .tok-atom { color: #d19a66; text-shadow: 0 0 5px rgba(209, 154, 102, 0.4); }
-.code-view .tok-comment, .line code .tok-comment { color: #7f848e; font-style: italic; }
+.code-view .tok-comment, .line code .tok-comment { color: #a99c84; font-style: italic; } /* 주문서 여백 메모와 같은 잉크색 */
 .code-view .tok-variableName.tok-definition, .line code .tok-variableName.tok-definition { color: #e5c07b; }
 .code-view .tok-operator, .line code .tok-operator { color: #56b6c2; }
 .code-view .tok-className, .line code .tok-className { color: #e5c07b; }

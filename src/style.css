@@ -2574,3 +2574,6 @@ html.raining .drift-clouds i { background: radial-gradient(ellipse at 35% 55%, r
 .cm-completionIcon-variable::after { content: '•' !important; color: #8fe3e8; }
 .cm-completionIcon-constant::after { content: '◇' !important; color: #9fe6b0; }
 .reduce-motion .cm-tooltip-autocomplete { animation: none; }
+.cm-tooltip-autocomplete .ac-ko { display: none; }
+.cm-tooltip-autocomplete li[aria-selected] .ac-ko { display: block; max-width: 300px; white-space: normal; margin: 2px 0 2px 1.7em;
+  font: 12px/1.45 var(--font-ui); color: #cfe3ff; opacity: .9; }

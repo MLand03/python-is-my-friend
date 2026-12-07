@@ -4,6 +4,7 @@ import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
 import { keymap, Decoration, placeholder, hoverTooltip, type DecorationSet } from '@codemirror/view';
 import { LEXICON } from './lexicon';
+import { autocompletion } from '@codemirror/autocomplete';
 import { indentWithTab } from '@codemirror/commands';
 import { python } from '@codemirror/lang-python';
 import { oneDark } from '@codemirror/theme-one-dark';
@@ -155,6 +156,22 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
     errorLineField,
     indentRunes,
     lexiconTip,
+    // 자동완성 목록에서 고른 주문이 주문 사전에 있으면 그 뜻을 한 줄로 속삭인다
+    autocompletion({
+      addToOptions: [
+        {
+          position: 90,
+          render: (c) => {
+            const e = LEXICON[c.label];
+            if (!e) return null;
+            const span = document.createElement('span');
+            span.className = 'ac-ko';
+            span.textContent = e[1];
+            return span;
+          },
+        },
+      ],
+    }),
     EditorState.tabSize.of(4),
     indentUnit.of('    '), // 파이썬 표준대로 4칸 들여쓰기
     EditorView.contentAttributes.of({ autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }),

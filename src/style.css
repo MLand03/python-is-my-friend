@@ -2405,3 +2405,7 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 .hud-star.kindled i { opacity: 1; transform: scale(1.5) rotate(45deg); text-shadow: 0 0 12px #ffe7a8, 0 0 4px #fff; }
 .hud-star.kindled { color: #fff3cf; }
 @media (max-width: 640px) { .hud-star em { display: none; } }
+
+/* 두루마리 펼침: 편지·오답 노트 답도 해설 카드처럼 위에서부터 풀려 내려온다 */
+.f-letters[open] > :not(summary), .note-answer[open] > :not(summary) { animation: card-unfold 0.35s cubic-bezier(.2,.8,.2,1); transform-origin: top; }
+.reduce-motion .f-letters[open] > :not(summary), .reduce-motion .note-answer[open] > :not(summary) { animation: none; }

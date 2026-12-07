@@ -2577,3 +2577,19 @@ html.raining .drift-clouds i { background: radial-gradient(ellipse at 35% 55%, r
 .cm-tooltip-autocomplete .ac-ko { display: none; }
 .cm-tooltip-autocomplete li[aria-selected] .ac-ko { display: block; max-width: 300px; white-space: normal; margin: 2px 0 2px 1.7em;
   font: 12px/1.45 var(--font-ui); color: #cfe3ff; opacity: .9; }
+
+/* 갓 쓴 잉크: 방금 친 글자가 금빛으로 젖어 있다가 마른다 */
+.cm-content .cm-wet,
+.cm-content .cm-wet span {
+  animation: ink-dry 1.1s ease-out;
+}
+@keyframes ink-dry {
+  0% { text-shadow: 0 0 9px rgba(255, 220, 140, 0.95), 0 0 2px rgba(255, 240, 200, 0.9); filter: brightness(1.45); }
+  100% { text-shadow: 0 0 0 rgba(255, 220, 140, 0), 0 0 0 rgba(255, 240, 200, 0); filter: brightness(1); }
+}
+.lite .cm-content .cm-wet,
+.lite .cm-content .cm-wet span,
+.reduce-motion .cm-content .cm-wet,
+.reduce-motion .cm-content .cm-wet span {
+  animation: none;
+}

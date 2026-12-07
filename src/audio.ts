@@ -58,6 +58,7 @@ function ensure(): AudioContext | null {
 /** 첫 터치/클릭 때 오디오를 깨운다 (브라우저 자동재생 정책). */
 // ---------- 창밖 빗소리: 갈색 소음을 걸러 만든 빗줄기 + 가끔 창에 떨어지는 물방울 ----------
 let rain: { src: AudioBufferSourceNode; gain: GainNode; timer: number } | null = null;
+export const __thunder = () => thunder(); // 시험용
 const rainLevel = () => (settings.rain ? 0.55 * settings.bgm : 0);
 
 function syncRain() {
@@ -89,7 +90,10 @@ function syncRain() {
     src.start();
     gain.gain.setTargetAtTime(rainLevel(), c.currentTime, 1.5);
     const timer = window.setInterval(() => {
-      if (!rain || document.hidden || Math.random() > 0.35) return;
+      if (!rain || document.hidden) return;
+      // 아주 가끔(평균 3분에 한 번) 먼 데서 천둥이 우르릉 (긴박한 순간엔 참음)
+      if (Math.random() < 1 / 700 && !document.querySelector('.stage-screen.tension')) thunder();
+      if (Math.random() > 0.35) return;
       // 창에 톡 떨어지는 물방울
       const t = c.currentTime + Math.random() * 0.3;
       const o = c.createOscillator();
@@ -115,6 +119,44 @@ function syncRain() {
   } else if (rain) {
     rain.gain.gain.setTargetAtTime(rainLevel(), c.currentTime, 0.3);
   }
+}
+
+/** 먼 천둥: 낮게 깔리는 우르릉 + 하늘이 잠깐 번쩍 */
+function thunder() {
+  const c = ctx;
+  if (!c) return;
+  const lag = 0.8 + Math.random() * 1.6; // 번개를 본 뒤 소리가 늦게 도착
+  if (!settings.reduceMotion) {
+    const f = document.createElement('div');
+    f.className = 'lightning-flash';
+    f.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1300);
+  }
+  const dur = 3.5 + Math.random() * 2;
+  const t = c.currentTime + lag;
+  const len = Math.floor(c.sampleRate * dur);
+  const buf = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      last = (last + 0.03 * (Math.random() * 2 - 1)) / 1.03;
+      const k = i / len;
+      // 처음엔 짧게 부풀고 길게 꼬리를 끌며 사그라듦, 중간에 두어 번 다시 울림
+      const env = Math.min(1, k * 14) * Math.pow(1 - k, 1.6) * (1 + 0.5 * Math.sin(k * 17 + ch));
+      d[i] = last * 6 * env;
+    }
+  }
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 160;
+  const g = c.createGain();
+  g.gain.value = 0.9 * rainLevel();
+  src.connect(lp).connect(g).connect(bgmFilter);
+  src.start(t);
 }
 
 export function unlockAudioOnGesture() {

@@ -1054,6 +1054,12 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     }
     setSparkPalette(AURA[who.icon] ?? null);
     promptEl.innerHTML = `<div class="requester"><button class="rq-icon" type="button" data-silent="1" title="${escapeHtml(who.name)}" aria-label="${escapeHtml(who.name)} 친밀도 보기">${who.icon}</button><span class="rq-name">${escapeHtml(who.name)}의 의뢰</span><i class="wax-seal" aria-hidden="true"><b>✦</b></i></div>${md(p.prompt)}`;
+    // 의뢰인이 톡 뛰어 들어온다 (등장 동작이 끝나면 다른 반응 동작과 겹치지 않게 떼어 냄)
+    const arriving = promptEl.querySelector<HTMLElement>('.rq-icon');
+    if (arriving) {
+      arriving.classList.add('arrive');
+      arriving.addEventListener('animationend', () => arriving.classList.remove('arrive'), { once: true });
+    }
     log(`${requesterLine(p.id)}\n준비되면 시전하세요.`);
     // 처음 만나는 의뢰인이면 소개 말풍선
     if (!(stats().helped?.[who.name]) && !introduced.has(who.name)) {

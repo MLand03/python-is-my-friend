@@ -2232,3 +2232,9 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
   background: radial-gradient(ellipse at 30% 0%, rgba(220, 230, 255, .5), rgba(180, 190, 255, .12) 60%, transparent);
   animation: lightning 1.2s ease-out forwards; opacity: 0; }
 @keyframes lightning { 0% { opacity: 0; } 5% { opacity: .9; } 11% { opacity: .15; } 18% { opacity: .7; } 40% { opacity: .1; } 100% { opacity: 0; } }
+
+/* 견습생 이름 입력 */
+.name-input { width: 9.5em; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232, 196, 106, .35); background: rgba(11, 10, 31, .6);
+  color: var(--gold); font: inherit; font-size: 14px; text-align: center; outline: none; transition: border-color .2s, box-shadow .2s; }
+.name-input:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(232, 196, 106, .35); }
+.name-input::placeholder { color: rgba(232, 196, 106, .35); }

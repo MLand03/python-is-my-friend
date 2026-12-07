@@ -18,7 +18,7 @@ import { settings } from '../settings';
 import { sfx, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
 import { mount, $, setTitle } from './ui';
 import { showMap } from './map';
-import { LIBRARY_TIPS, requesterFor, requesterLine, requesterThanks } from '../lore';
+import { LIBRARY_TIPS, requesterFor, requesterLine, requesterThanks, starName } from '../lore';
 import { showResult, showRushResult, type StageOutcome } from './result';
 
 const CRYSTAL = `<span class="slot"><svg viewBox="0 0 40 48" aria-hidden="true">
@@ -87,6 +87,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         <div class="hud-title">
           <span class="badge">${rush ? '🌠 러시' : stage.id}</span>
           <span id="type-label">${TYPE_LABEL[stage.type]}</span>
+          ${rush || review || !starName(stage.id) ? '' : `<span class="hud-star" id="hud-star" title="이 의뢰로 밝힐 별" style="--lit:0"><i aria-hidden="true">✦</i><em>${starName(stage.id)}</em></span>`}
           ${review ? '<span class="badge practice">복습</span>' : practice ? '<span class="badge practice">연습</span>' : ''}
         </div>
         <div class="hud-stats">
@@ -1068,6 +1069,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   }
   function loadProblem() {
     stageTitle();
+    // 의뢰를 하나씩 풀 때마다 이 별이 조금씩 밝아진다
+    el.querySelector<HTMLElement>('#hud-star')?.style.setProperty('--lit', String(idx / stage.problems.length));
     const p = stage.problems[idx];
     statuses[idx] = 'current';
     remaining = stage.timeLimitSec;
@@ -1176,6 +1179,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     document.removeEventListener('keydown', onKey);
     let stars = 0;
     if (cleared) {
+      el.querySelector<HTMLElement>('#hud-star')?.classList.add('kindled');
       stars = 1;
       if (shadow <= MAX_SHADOW / 2) stars = 2;
       if (shadow === 0 && !usedHints) stars = 3;

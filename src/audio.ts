@@ -329,6 +329,13 @@ export const sfx = {
     bell(hz(PENTA[step], 523.25), 0, 0.09);
     bell(hz(PENTA[step + 2], 523.25), 0.05, 0.05);
   },
+  /** 정각마다 멀리 탑의 종: 낮고 긴 종소리를 n번 (최대 4번까지만 울리고 나머지는 생략) */
+  tower(n: number) {
+    for (let i = 0; i < Math.min(n, 4); i++) {
+      bell(hz(-12, 196), i * 1.4, 0.06);
+      bell(hz(-5, 196), i * 1.4 + 0.02, 0.025);
+    }
+  },
   /** 봉인된 별을 건드렸을 때: 낮은 사슬 소리 두 번 */
   sealed() {
     [0, 0.09].forEach((d, i) => {

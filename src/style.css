@@ -244,14 +244,18 @@ input.blank:focus { box-shadow: 0 4px 14px -6px var(--gold); }
 .title-content { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .title-ornament { color: var(--gold); letter-spacing: 0.3em; opacity: 0.8; font-size: 14px; }
 .game-title {
+  --lx: 50%; --ly: 50%; --la: 0;
   font-size: 72px;
-  background: linear-gradient(100deg, #e8c46a 0%, #fff6d8 20%, #e8c46a 40%, #c89bff 60%, #e8c46a 80%, #fff6d8 100%);
-  background-size: 250% 100%;
+  /* 위층: 마우스 근처 글자만 하얗게 밝히는 등불 / 아래층: 금빛 물결 */
+  background: radial-gradient(circle 110px at var(--lx) var(--ly), rgba(255, 255, 255, calc(var(--la) * .95)), rgba(255, 246, 216, calc(var(--la) * .35)) 55%, transparent 75%) no-repeat,
+    linear-gradient(100deg, #e8c46a 0%, #fff6d8 20%, #e8c46a 40%, #c89bff 60%, #e8c46a 80%, #fff6d8 100%);
+  background-size: 100% 100%, 250% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: shimmer 8s linear infinite;
+  animation: shimmer-title 8s linear infinite;
   filter: drop-shadow(0 0 18px rgba(232, 196, 106, 0.45));
 }
 @keyframes shimmer { to { background-position: -250% 0; } }
+@keyframes shimmer-title { from { background-position: 0 0, 0 0; } to { background-position: 0 0, -250% 0; } }
 .btn-large { padding: 14px 34px; font-size: 18px; position: relative; overflow: hidden; }
 .btn-large::after {
   content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
@@ -1093,7 +1097,7 @@ kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px s
   -webkit-mask-image: linear-gradient(100deg, #000 40%, transparent 60%); mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
   -webkit-mask-size: 260% 100%; mask-size: 260% 100%;
   padding: 30px 48px; margin: -30px -48px; /* 마스크가 빛 번짐(drop-shadow)을 네모나게 자르지 않도록 여유를 둔다 */
-  animation: shimmer 8s linear infinite, title-ink 1.6s ease-out 0.4s both; }
+  animation: shimmer-title 8s linear infinite, title-ink 1.6s ease-out 0.4s both; }
 @keyframes title-ink { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 .title-screen.intro .subtitle span { animation: sub-in 0.5s ease-out both; animation-delay: calc(1.3s + var(--d) * 45ms); }
 @keyframes sub-in { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } }
@@ -1809,7 +1813,7 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 
 /* 제목 두드리기: 종이 울리듯 살짝 튀고 빛이 번진다 */
 .game-title { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
-.game-title.ring { animation: shimmer 8s linear infinite, title-ring 0.7s ease-out; }
+.game-title.ring { animation: shimmer-title 8s linear infinite, title-ring 0.7s ease-out; }
 @keyframes title-ring {
   0% { transform: scale(1); }
   25% { transform: scale(1.04) rotate(-0.6deg); filter: drop-shadow(0 0 34px rgba(255, 236, 170, 0.9)); }
@@ -1818,7 +1822,7 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 }
 .greeting.tickled { animation: tickle 0.6s ease-out; }
 @keyframes tickle { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } }
-.reduce-motion .game-title.ring, .reduce-motion .greeting.tickled { animation: shimmer 8s linear infinite; }
+.reduce-motion .game-title.ring, .reduce-motion .greeting.tickled { animation: shimmer-title 8s linear infinite; }
 .reduce-motion .greeting.tickled { animation: none; }
 
 /* 빈 주문서의 흐릿한 안내: 깃펜이 살짝 흔들리고 글이 숨 쉬듯 빛난다 */
@@ -2071,3 +2075,4 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 .star-node.open.hum .core::after { border-color: rgba(160, 200, 255, .5); }
 @keyframes star-hum { from { transform: scale(.6); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
 .reduce-motion .star-node.hum .core::after, .lite .star-node.hum .core::after { display: none; }
+

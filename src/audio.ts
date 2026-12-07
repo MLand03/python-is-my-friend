@@ -304,15 +304,21 @@ export const sfx = {
   },
   /** 타자 소리: 아주 작은 유리 구슬 소리, 음높이가 조금씩 다르다 */
   /** 타자 소리: 글자는 맑은 틱, 지우기는 거꾸로 스치는 소리, 줄바꿈은 낮은 '톡', 기호는 살짝 높은 틱 */
-  type(kind: 'char' | 'delete' | 'enter' | 'symbol' = 'char') {
+  type(kind: 'char' | 'delete' | 'enter' | 'symbol' | 'comment' | 'string' = 'char') {
     const now = performance.now();
-    if (now - lastType < 35 && kind === 'char') return;
+    if (now - lastType < 35 && (kind === 'char' || kind === 'comment' || kind === 'string')) return;
     lastType = now;
     if (kind === 'enter') {
       tone({ freq: 520, slideTo: 380, dur: 0.08, gain: 0.04, type: 'sine' });
       tone({ freq: 1560, dur: 0.05, gain: 0.015, type: 'sine', delay: 0.02 });
     } else if (kind === 'delete') {
       tone({ freq: 1500, slideTo: 2600, dur: 0.05, gain: 0.016, type: 'sine' });
+    } else if (kind === 'comment') {
+      // 주석은 여백에 깃펜으로 끄적이는 소리: 사각, 짧은 종이 긁힘
+      noise(0.045 + Math.random() * 0.03, 0.05, 4200 + Math.random() * 1800);
+    } else if (kind === 'string') {
+      // 따옴표 안의 글자는 봉인된 말이라 한 톤 낮고 부드럽게
+      tone({ freq: 1500 + Math.random() * 400, dur: 0.045, gain: 0.014, type: 'sine' });
     } else if (kind === 'symbol') {
       tone({ freq: 3300 + Math.random() * 500, dur: 0.03, gain: 0.02, type: 'triangle' });
     } else {

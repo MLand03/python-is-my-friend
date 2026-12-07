@@ -105,6 +105,20 @@ const lexiconTip = hoverTooltip((view, pos) => {
   };
 }, { hoverTime: 450 });
 
+/** 커서 앞 줄을 읽어 지금 쓰는 곳이 주석(#)인지 문자열 안인지 가린다 */
+function inkKind(state: EditorState): 'char' | 'comment' | 'string' {
+  const head = state.selection.main.head;
+  const line = state.doc.lineAt(head);
+  const before = line.text.slice(0, head - line.from);
+  let q = '';
+  for (const ch of before) {
+    if (q) { if (ch === q) q = ''; }
+    else if (ch === '"' || ch === "'") q = ch;
+    else if (ch === '#') return 'comment';
+  }
+  return q ? 'string' : 'char';
+}
+
 export function markErrorLine(view: EditorView, line: number | null) {
   view.dispatch({ effects: setErrorLine.of(line) });
   if (line && line <= view.state.doc.lines) {
@@ -147,7 +161,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         if (c) sparkle(c.left, (c.top + c.bottom) / 2);
         let inserted = '';
         u.changes.iterChanges((_a, _b, _c, _d, text) => (inserted += text.toString()));
-        sfx.type(!inserted ? 'delete' : inserted.includes('\n') ? 'enter' : /^[^\w\s가-힣]+$/.test(inserted) ? 'symbol' : 'char');
+        sfx.type(!inserted ? 'delete' : inserted.includes('\n') ? 'enter' : /^[^\w\s가-힣]+$/.test(inserted) ? 'symbol' : inkKind(u.state));
         manaPulse();
         if (c && /^[ :(]$/.test(inserted)) {
           const head = u.state.selection.main.head;

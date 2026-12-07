@@ -40,6 +40,14 @@ document.addEventListener('pointerover', (e) => {
   const now = performance.now();
   if (!b || now - lastHover < 90) return;
   lastHover = now;
+  if (b.classList.contains('star-node')) {
+    // 별마다 제 음: 밝힌 별은 맑은 종소리, 아직 어두운 별은 희미한 숨소리
+    sfx.starNote(Number((b as HTMLElement).dataset.i ?? 0), b.classList.contains('cleared'));
+    b.classList.remove('hum');
+    void (b as HTMLElement).offsetWidth;
+    b.classList.add('hum');
+    return;
+  }
   sfx.hover();
 });
 

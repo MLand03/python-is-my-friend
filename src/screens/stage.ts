@@ -296,7 +296,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         const last = i === stage.problems.length - 1 && stage.problems.length > 1;
         return `<div class="scroll ${statuses[i]} ${urgent ? 'urgent' : ''} ${last ? 'last' : ''} ${clean.has(i) ? 'clean' : ''} ${i === freshClean ? 'fresh' : ''}">
           <span>${last && statuses[i] === 'current' ? '마지막 ✦' : `의뢰 ${i + 1}`}</span><em class="rail-who" aria-hidden="true">${requesterFor(q.id).icon}</em>
-          ${statuses[i] === 'current' && !practice ? `<div class="timebar"><i style="width:${pct}%"></i></div><small>${Math.ceil(remaining)}초</small>` : ''}
+          ${statuses[i] === 'current' && !practice ? `<div class="timebar"><i style="width:${pct}%"></i>${settings.lite || settings.reduceMotion ? '' : `<b class="sand" style="left:${pct}%;animation-delay:-${Math.round(performance.now() % 900)}ms" aria-hidden="true"></b>`}</div><small>${Math.ceil(remaining)}초</small>` : ''}
           ${statuses[i] === 'done' ? (clean.has(i) ? '<small class="clean-mark" title="힌트 없이 한 번에 성공">단번에 ✦</small>' : '<small>완료 ✦</small>') : ''}
           ${statuses[i] === 'fail' ? '<small>실패</small>' : ''}
         </div>`;

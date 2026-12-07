@@ -2442,3 +2442,16 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 @keyframes mist-drift { 0% { transform: translateX(0); } 50% { transform: translateX(20%); } 100% { transform: translateX(0); } }
 .lite .low-mist i { filter: none; animation: none; }
 .reduce-motion .low-mist i { animation: none; }
+
+/* 모래시계 막대 끝에서 반짝이는 모래 알갱이가 흘러내린다 */
+.scroll .timebar { position: relative; overflow: visible; }
+.scroll .timebar i { border-radius: 2px; }
+.timebar .sand { position: absolute; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+  background: #fff3cf; box-shadow: 0 0 6px 2px rgba(255, 220, 140, .8); animation: sand-glint 0.9s ease-in-out infinite; pointer-events: none; }
+.timebar .sand::before, .timebar .sand::after { content: ''; position: absolute; left: 2px; top: 4px; width: 2px; height: 2px; border-radius: 50%;
+  background: #ffe7a8; box-shadow: 0 0 3px #ffd98a; animation: sand-fall 0.9s ease-in infinite; animation-delay: inherit; }
+.timebar .sand::after { left: 0; animation-duration: 0.9s; animation-name: sand-fall2; }
+.scroll.urgent .timebar .sand { background: #ffd9ec; box-shadow: 0 0 6px 2px rgba(255, 111, 181, .85); }
+@keyframes sand-glint { 50% { transform: scale(.7); opacity: .75; } }
+@keyframes sand-fall { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(-2px, 12px); opacity: 0; } }
+@keyframes sand-fall2 { 0%, 40% { transform: translate(0, 0); opacity: 0; } 45% { opacity: 1; } 100% { transform: translate(-4px, 10px); opacity: 0; } }

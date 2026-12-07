@@ -2703,3 +2703,9 @@ pre.bad .orb-nib { background: linear-gradient(180deg, #ffd6ea, #ff6fb5); box-sh
 .rail .scroll.current::before, .rail .scroll.current::after { opacity: 0.95; box-shadow: 0 0 6px rgba(232, 196, 106, 0.6); }
 .rail .scroll.done::before, .rail .scroll.done::after { opacity: 0.8; }
 .rail .scroll.fail::before, .rail .scroll.fail::after { opacity: 0.3; filter: grayscale(1); }
+
+/* 몰입의 결: 쉬지 않고 써 내려가면 주문서 테두리에 빛이 감돈다 */
+.editor-host { transition: box-shadow 1.2s ease, border-color 1.2s ease; }
+.editor-host.in-zone { border-color: rgba(92, 225, 230, 0.55); box-shadow: 0 0 0 1px rgba(92, 225, 230, 0.25), 0 0 26px rgba(92, 225, 230, 0.22), inset 0 0 30px rgba(92, 225, 230, 0.06); animation: zone-breathe 3.2s ease-in-out infinite; }
+@keyframes zone-breathe { 50% { box-shadow: 0 0 0 1px rgba(155, 123, 255, 0.3), 0 0 34px rgba(155, 123, 255, 0.25), inset 0 0 34px rgba(155, 123, 255, 0.07); } }
+.reduce-motion .editor-host.in-zone, .lite .editor-host.in-zone { animation: none; }

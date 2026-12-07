@@ -181,6 +181,12 @@ export const sfx = {
     tone({ freq: hz(-12), dur: 2.4, gain: 0.12, type: 'triangle', delay: 0.5 });
     buzz([20, 60, 20, 60, 90]);
   },
+  /** 지도 별에 마우스를 올리면 별마다 제 음을 낸다: 차례로 훑으면 작은 선율이 됨 */
+  starNote(i: number, lit: boolean) {
+    const f = hz(PENTA[i % PENTA.length]) * 2;
+    if (lit) bell(f, 0, 0.05);
+    else tone({ freq: f, dur: 0.5, gain: 0.025, type: 'sine' });
+  },
   star(i: number) {
     bell(hz(PENTA[4 + i * 2]), 0, 0.2);
   },

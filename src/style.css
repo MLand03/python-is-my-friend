@@ -2727,3 +2727,13 @@ pre.bad .orb-nib { background: linear-gradient(180deg, #ffd6ea, #ff6fb5); box-sh
   mix-blend-mode: multiply;
 }
 .night-warmth.on { opacity: 1; }
+.rune-word.stray {
+  font-size: 12.5px; letter-spacing: 0.02em; padding: 4px 10px; border-radius: 999px;
+  background: rgba(30, 14, 40, 0.88); border: 1px solid rgba(255, 159, 200, 0.45); text-shadow: 0 0 6px rgba(255, 159, 200, 0.6);
+  animation: stray-say 2.6s ease-out forwards;
+}
+@keyframes stray-say {
+  0% { opacity: 0; translate: 0 6px; }
+  10%, 75% { opacity: 1; translate: 0 -6px; }
+  100% { opacity: 0; translate: 0 -14px; }
+}

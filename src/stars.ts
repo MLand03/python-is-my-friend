@@ -23,6 +23,12 @@ let t = 0;
 let mouseX = 0.5;
 let mouseY = 0.5;
 let nextMeteor = 200;
+/** 유성우가 내리는 밤엔 별똥별이 몇 배 자주, 한 복사점(오른쪽 위)에서 쏟아진다 */
+let meteorRate = 1;
+export function setMeteorRate(rate: number) {
+  meteorRate = Math.max(1, rate);
+  nextMeteor = Math.min(nextMeteor, 120);
+}
 let lastTrail = 0;
 // 마우스/기울기 시차: 목표값을 향해 부드럽게 따라간다
 let targetX = 0.5;
@@ -249,8 +255,8 @@ function frame() {
 
   // 유성
   if (--nextMeteor <= 0) {
-    nextMeteor = 300 + Math.random() * 500;
-    const fromLeft = Math.random() < 0.5;
+    nextMeteor = (300 + Math.random() * 500) / meteorRate;
+    const fromLeft = meteorRate > 1 ? false : Math.random() < 0.5;
     meteors.push({
       x: fromLeft ? Math.random() * w * 0.5 : w * 0.5 + Math.random() * w * 0.5,
       y: Math.random() * h * 0.4,

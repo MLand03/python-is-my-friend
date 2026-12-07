@@ -1,6 +1,6 @@
 // 실제 계절에 따라 서고의 하늘이 조금씩 달라진다. 겨울(12~2월)엔 별가루 눈이 내린다.
 import { settings } from '../settings';
-import { burst } from '../stars';
+import { burst, setMeteorRate } from '../stars';
 import { sfx } from '../audio';
 
 export function isWinter(d = new Date()) {
@@ -9,12 +9,34 @@ export function isWinter(d = new Date()) {
 }
 
 /** 특별한 날의 인사 한 줄 (없으면 빈 문자열) */
+/** 해마다 돌아오는 큰 유성우와 극대일(월, 일) */
+const SHOWERS: [string, number, number][] = [
+  ['사분의자리', 1, 3],
+  ['거문고자리', 4, 22],
+  ['물병자리 에타', 5, 6],
+  ['페르세우스자리', 8, 12],
+  ['오리온자리', 10, 21],
+  ['사자자리', 11, 17],
+  ['쌍둥이자리', 12, 14],
+];
+/** 오늘이 유성우 극대일 앞뒤 하루 안이면 그 유성우 이름 */
+export function meteorShower(d = new Date()): string | null {
+  const day0 = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  for (const [name, m, day] of SHOWERS) {
+    const peak = Date.UTC(d.getFullYear(), m - 1, day);
+    if (Math.abs(day0 - peak) <= 86400000) return name;
+  }
+  return null;
+}
+
 export function seasonLine(d = new Date()): string {
   const m = d.getMonth() + 1;
   const day = d.getDate();
   if (m === 12 && (day === 24 || day === 25)) return ' 오늘은 별이 가장 반짝이는 성탄의 밤이에요. 🎄';
   if (m === 12 && day === 31) return ' 한 해의 마지막 밤, 서고의 등불이 늦게까지 켜져 있어요.';
   if (m === 1 && day === 1) return ' 새해 첫 별이 떴어요! 올해의 첫 주문을 시전해 볼까요?';
+  const shower = meteorShower(d);
+  if (shower) return ` 오늘 밤은 ${shower} 유성우가 쏟아지는 밤! 별똥별을 눌러 소원을 빌어 봐요. 🌠`;
   if (settings.rain) return ' 창밖엔 비가 잔잔히 내리고 있어요. 공부하기 좋은 소리예요.';
   const season = seasonOf(d);
   if (season === 'winter') return ' 창밖엔 별가루 같은 눈이 내리고 있어요.';
@@ -125,7 +147,9 @@ export function lowMist(host: HTMLElement, force = false) {
  * 특별한 밤의 하늘: 새해 첫날과 섣달그믐 밤 11시 이후엔 타이틀 하늘에 축포가 오르고,
  * 성탄(12/24~25)엔 마법진 꼭대기에 금빛 별이 걸린다. force: 테스트용 ('newyear' | 'xmas').
  */
-export function festiveSky(host: HTMLElement, force?: 'newyear' | 'xmas', d = new Date()) {
+export function festiveSky(host: HTMLElement, force?: 'newyear' | 'xmas' | 'shower', d = new Date()) {
+  // 유성우 극대일 무렵엔 별똥별이 네 배 자주 떨어진다 (소원 빌기 기회도 늘어난다)
+  setMeteorRate(force === 'shower' || (!force && meteorShower(d)) ? 4 : 1);
   const m = d.getMonth() + 1;
   const day = d.getDate();
   const newYear = force === 'newyear' || (!force && ((m === 1 && day === 1) || (m === 12 && day === 31 && d.getHours() >= 23)));

@@ -111,6 +111,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
           <div class="orb-title">수정구슬</div>
           <pre id="console">파이썬 엔진을 깨우는 중…</pre>
           <div class="sr-only" id="sr-console" role="status" aria-live="polite"></div>
+          <div class="orb-dock" aria-hidden="true"><div class="orb-ball"><b></b><i></i></div></div>
         </div>
         <div class="panel gauge-panel">
           <div class="orb-title">그림자 결정</div>

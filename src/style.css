@@ -2719,3 +2719,11 @@ pre.bad .orb-nib { background: linear-gradient(180deg, #ffd6ea, #ff6fb5); box-sh
   padding: 5px 8px; font: inherit; font-size: 14px;
 }
 .setting-row select:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+/* 깊은 밤의 촛불빛: 23시~5시엔 화면이 아주 옅은 호박색으로 따뜻해진다 */
+.night-warmth {
+  position: fixed; inset: 0; pointer-events: none; z-index: 9990; opacity: 0; transition: opacity 4s ease;
+  background: radial-gradient(ellipse at 50% 110%, rgba(255, 170, 90, 0.34), rgba(255, 150, 80, 0.16) 60%, rgba(255, 140, 70, 0.12));
+  mix-blend-mode: multiply;
+}
+.night-warmth.on { opacity: 1; }

@@ -1,5 +1,6 @@
 import { driftLayers } from '../fx/tilt';
 import { RUNES, spellsIn } from '../lexicon';
+import { escapeHtml } from '../md';
 import { requesterFor, starName, apprentice } from '../lore';
 import { setSkyHue, hueForChapter, warp, burst, sparkle } from '../stars';
 import { sfx, setBgmFloor } from '../audio';
@@ -183,6 +184,7 @@ export function showMap(chapterIndex?: number) {
       </header>
       <nav class="floor-bar" aria-label="탑의 층">${floors}</nav>
       <div class="map-circle">${magicCircle()}</div>
+      <div class="floor-sigil" aria-hidden="true">${escapeHtml(SIGILS[chapter.chapter] ?? '✦')}</div>
       <div class="constellation">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>
         ${nodes}
@@ -314,10 +316,17 @@ function floorCard(host: HTMLElement, chapter: Chapter, withLore: boolean) {
   setTimeout(close, withLore ? 3200 : 1500);
 }
 
+/** 층마다 마법진 한가운데 희미하게 떠 있는 그 층의 문장(紋章): 그 층에서 다루는 파이썬의 상징 */
+const SIGILS = [
+  'print()', 'x = 42', '+ − × ÷', 'f"{ }"', 'if : else', 'for … in', '[ , , ]', '{ k: v }', 'def ()', '[x for x]',
+  'try / class', 'import', '⟳ step()', 'sorted ⇅', 'push ⇄ pop', 'dfs ↘ bfs', 'max ★ greedy', 'dp[i]', '∞ ✦ ∞',
+];
+
 // ---------- 시차 효과: 마우스(또는 휴대폰 기울기)를 따라 별자리와 마법진이 서로 다른 깊이로 움직인다 ----------
 function parallax(el: HTMLElement) {
   driftLayers(el, [
     [el.querySelector<HTMLElement>('.map-circle'), -10],
+    [el.querySelector<HTMLElement>('.floor-sigil'), -16],
     [el.querySelector<HTMLElement>('.constellation'), 7],
   ]);
 }

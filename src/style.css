@@ -2662,3 +2662,13 @@ pre.bad .orb-nib { background: linear-gradient(180deg, #ffd6ea, #ff6fb5); box-sh
 @keyframes sign-nib { 0% { left: 0; opacity: 1; } 90% { left: 100%; opacity: 1; } 100% { left: 100%; opacity: 0; } }
 .reduce-motion .greeting .sign, .reduce-motion .greeting .sign i { animation: none; }
 .reduce-motion .greeting .sign i { display: none; }
+
+/* 층의 문장: 마법진 한가운데 희미하게 떠 있는 그 층의 파이썬 상징 */
+.floor-sigil {
+  position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
+  font-family: 'D2Coding', 'JetBrains Mono', Consolas, monospace; font-size: clamp(34px, 7vw, 76px); letter-spacing: 0.06em;
+  color: rgba(232, 196, 106, 0.06); text-shadow: 0 0 30px rgba(232, 196, 106, 0.1);
+  animation: sigil-breathe 9s ease-in-out infinite;
+}
+@keyframes sigil-breathe { 0%, 100% { opacity: 0.75; filter: blur(0.4px); } 50% { opacity: 1; filter: blur(0); } }
+.reduce-motion .floor-sigil { animation: none; }

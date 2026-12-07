@@ -35,6 +35,10 @@ export function seasonLine(d = new Date()): string {
   if (m === 12 && (day === 24 || day === 25)) return ' 오늘은 별이 가장 반짝이는 성탄의 밤이에요. 🎄';
   if (m === 12 && day === 31) return ' 한 해의 마지막 밤, 서고의 등불이 늦게까지 켜져 있어요.';
   if (m === 1 && day === 1) return ' 새해 첫 별이 떴어요! 올해의 첫 주문을 시전해 볼까요?';
+  // 절기: 밤이 가장 긴 날과 짧은 날, 낮과 밤이 같은 날
+  if (m === 12 && (day === 21 || day === 22)) return ' 오늘은 동지, 일 년 중 밤이 가장 긴 날이에요. 별을 볼 시간이 가장 많아요.';
+  if (m === 6 && (day === 21 || day === 22)) return ' 오늘은 하지, 밤이 가장 짧은 날이에요. 짧은 밤이라 별빛이 더 귀해요.';
+  if ((m === 3 && (day === 20 || day === 21)) || (m === 9 && (day === 22 || day === 23))) return ` 오늘은 ${m === 3 ? '춘분' : '추분'}, 낮과 밤의 길이가 같아지는 날이에요.`;
   const shower = meteorShower(d);
   if (shower) return ` 오늘 밤은 ${shower} 유성우가 쏟아지는 밤! 별똥별을 눌러 소원을 빌어 봐요. 🌠`;
   if (settings.rain) return ' 창밖엔 비가 잔잔히 내리고 있어요. 공부하기 좋은 소리예요.';

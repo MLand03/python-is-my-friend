@@ -10,6 +10,8 @@ export interface Settings {
   vibrate: boolean;
   /** 가벼운 연출: 입자 수를 줄이고 무거운 배경 효과를 끈다 (저사양 기기용) */
   lite: boolean;
+  /** 창밖 빗소리 (배경음 크기를 따름) */
+  rain: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -19,6 +21,7 @@ const DEFAULTS: Settings = {
   reduceMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   vibrate: true,
   lite: false,
+  rain: false,
 };
 
 function load(): Settings {
@@ -51,5 +54,6 @@ export function applyDocumentSettings() {
     document.documentElement.style.setProperty('--font-scale', String(s.fontScale));
     document.documentElement.classList.toggle('reduce-motion', s.reduceMotion);
     document.documentElement.classList.toggle('lite', s.lite);
+    document.documentElement.classList.toggle('raining', s.rain);
   });
 }

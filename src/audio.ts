@@ -56,11 +56,74 @@ function ensure(): AudioContext | null {
 }
 
 /** 첫 터치/클릭 때 오디오를 깨운다 (브라우저 자동재생 정책). */
+// ---------- 창밖 빗소리: 갈색 소음을 걸러 만든 빗줄기 + 가끔 창에 떨어지는 물방울 ----------
+let rain: { src: AudioBufferSourceNode; gain: GainNode; timer: number } | null = null;
+const rainLevel = () => (settings.rain ? 0.55 * settings.bgm : 0);
+
+function syncRain() {
+  const c = ctx;
+  if (!c) return;
+  if (settings.rain && !rain) {
+    const len = c.sampleRate * 3;
+    const buf = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; // 갈색 소음
+        d[i] = last * 3.5 + (Math.random() * 2 - 1) * 0.05;
+      }
+    }
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const hp = c.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 350;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 4200;
+    const gain = c.createGain();
+    gain.gain.value = 0;
+    src.connect(hp).connect(lp).connect(gain).connect(bgmFilter);
+    src.start();
+    gain.gain.setTargetAtTime(rainLevel(), c.currentTime, 1.5);
+    const timer = window.setInterval(() => {
+      if (!rain || document.hidden || Math.random() > 0.35) return;
+      // 창에 톡 떨어지는 물방울
+      const t = c.currentTime + Math.random() * 0.3;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      const f0 = 1800 + Math.random() * 2400;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t + 0.05);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.02 * rainLevel() + 0.0001, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      o.connect(g).connect(bgmFilter);
+      o.start(t);
+      o.stop(t + 0.1);
+    }, 260);
+    rain = { src, gain, timer };
+  } else if (!settings.rain && rain) {
+    const r = rain;
+    rain = null;
+    clearInterval(r.timer);
+    r.gain.gain.setTargetAtTime(0, c.currentTime, 0.6);
+    setTimeout(() => r.src.stop(), 3000);
+  } else if (rain) {
+    rain.gain.gain.setTargetAtTime(rainLevel(), c.currentTime, 0.3);
+  }
+}
+
 export function unlockAudioOnGesture() {
+  onSettings(() => syncRain());
   const wake = () => {
     const c = ensure();
     if (c?.state === 'suspended') void c.resume();
     startBgm();
+    syncRain();
   };
   window.addEventListener('pointerdown', wake);
   window.addEventListener('keydown', wake);

@@ -13,13 +13,14 @@ export function seasonLine(d = new Date()): string {
   if (m === 12 && (day === 24 || day === 25)) return ' 오늘은 별이 가장 반짝이는 성탄의 밤이에요. 🎄';
   if (m === 12 && day === 31) return ' 한 해의 마지막 밤, 서고의 등불이 늦게까지 켜져 있어요.';
   if (m === 1 && day === 1) return ' 새해 첫 별이 떴어요! 올해의 첫 주문을 시전해 볼까요?';
+  if (settings.rain) return ' 창밖엔 비가 잔잔히 내리고 있어요. 공부하기 좋은 소리예요.';
   if (isWinter(d)) return ' 창밖엔 별가루 같은 눈이 내리고 있어요.';
   return '';
 }
 
 /** host에 천천히 내리는 별가루 눈을 깐다. host가 사라지면 저절로 멈춘다. */
 export function snowfall(host: HTMLElement, d = new Date()) {
-  if (!isWinter(d) || settings.reduceMotion) return;
+  if (!isWinter(d) || settings.reduceMotion || settings.rain) return; // 비가 오는 날엔 눈 대신 비
   const layer = document.createElement('div');
   layer.className = 'snowfall';
   layer.setAttribute('aria-hidden', 'true');

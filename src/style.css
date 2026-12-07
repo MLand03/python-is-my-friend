@@ -2549,3 +2549,11 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 .constellation line.touch:not(.current) { stroke: rgba(200, 220, 255, .75); stroke-width: 0.45; stroke-dasharray: none; }
 .constellation line.lit.touch:not(.current) { stroke: #fff0c2; stroke-width: 0.6; filter: drop-shadow(0 0 1.5px #ffd98a); }
 .trophy .t-date { display: block; margin-top: 6px; font-size: 10.5px; color: rgba(232, 196, 106, .75); letter-spacing: .08em; font-style: italic; }
+
+/* 지도 하늘을 가로지르는 얇은 구름 */
+.drift-clouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+.drift-clouds i { position: absolute; left: 0; width: 46%; height: 18%; transform: translateX(-110%) scale(var(--s));
+  background: radial-gradient(ellipse at 35% 55%, rgba(200, 205, 240, .14), transparent 60%), radial-gradient(ellipse at 65% 45%, rgba(220, 210, 245, .11), transparent 55%);
+  filter: blur(10px); animation: cloud-cross 80s linear infinite; }
+@keyframes cloud-cross { from { transform: translateX(-110%) scale(var(--s)); } to { transform: translateX(240%) scale(var(--s)); } }
+html.raining .drift-clouds i { background: radial-gradient(ellipse at 35% 55%, rgba(150, 165, 210, .16), transparent 60%), radial-gradient(ellipse at 65% 45%, rgba(140, 150, 200, .12), transparent 55%); }

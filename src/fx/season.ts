@@ -150,3 +150,15 @@ export function festiveSky(host: HTMLElement, force?: 'newyear' | 'xmas', d = ne
     setTimeout(fire, 1600);
   }
 }
+
+/** 지도 하늘을 가끔 얇은 구름이 천천히 가로지른다 (별빛이 잠깐 흐려진다) */
+export function driftClouds(host: HTMLElement) {
+  if (settings.lite || settings.reduceMotion) return;
+  const el = document.createElement('div');
+  el.className = 'drift-clouds';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = [0, 1, 2]
+    .map((k) => `<i style="top:${12 + k * 24 + Math.random() * 10}%;animation-duration:${70 + k * 25 + Math.random() * 20}s;animation-delay:-${Math.round(Math.random() * 60)}s;--s:${(0.7 + Math.random() * 0.6).toFixed(2)}"></i>`)
+    .join('');
+  host.appendChild(el);
+}

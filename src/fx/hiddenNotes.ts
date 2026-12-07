@@ -2,7 +2,7 @@
 import { progress, saveProgress } from '../progress';
 import { sfx } from '../audio';
 import { sparkle } from '../stars';
-import { showToast } from '../achievements';
+import { showToast, checkAchievements } from '../achievements';
 
 export const NOTES: string[] = [
   '파이썬이라는 이름은 뱀이 아니라 영국 코미디 「몬티 파이썬의 비행 서커스」에서 왔대요.',
@@ -77,6 +77,7 @@ export function placeNote(field: HTMLElement, chapter: number) {
       saveProgress();
       const r = b.getBoundingClientRect();
       for (let i = 0; i < 8; i++) sparkle(r.left + r.width / 2 + (Math.random() - 0.5) * 30, r.top + r.height / 2 + (Math.random() - 0.5) * 30);
+      checkAchievements();
       showToast('📜', '숨은 쪽지를 찾았어요', `${list.length} / ${NOTES.length}`, '업적 전시실에서 다시 읽을 수 있어요.', 'note-toast');
     }
   });

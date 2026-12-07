@@ -39,6 +39,7 @@ interface Achievement {
 const totalStars = () => chapters.reduce((s, c) => s + chapterStars(c), 0);
 const maxStars = () => chapters.reduce((s, c) => s + c.stages.length * 3, 0);
 const floorsCleared = () => chapters.filter((c) => c.stages.every((s) => (progress.stars[s.id] ?? 0) > 0)).length;
+const notes = () => (progress.notesFound ?? []).length;
 const perfectFloor = () => chapters.some((c) => c.stages.every((s) => (progress.stars[s.id] ?? 0) >= 3));
 
 export const ACHIEVEMENTS: Achievement[] = [
@@ -56,6 +57,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'friends-all', icon: '🤝', name: '모두의 친구', desc: '서고의 친구 8명을 모두 만나기', done: () => Object.values(stats().helped ?? {}).filter((n) => n > 0).length >= 8, prog: () => [Object.values(stats().helped ?? {}).filter((n) => n > 0).length, 8] },
   { id: 'friend-best', icon: '💞', name: '서고의 단짝', desc: '한 의뢰인을 30번 돕기', done: () => Object.values(stats().helped ?? {}).some((n) => n >= 30), prog: () => [Math.max(0, ...Object.values(stats().helped ?? {})), 30] },
   { id: 'wish', icon: '🌠', name: '별똥별에 소원을', desc: '하늘을 가르는 별똥별을 붙잡기', done: () => (stats().wishes ?? 0) > 0 },
+  { id: 'notes-5', icon: '🗒', name: '쪽지 탐정', desc: '지도에 숨은 쪽지 5장 찾기', done: () => notes() >= 5, prog: () => [notes(), 5] },
+  { id: 'notes-all', icon: '🧭', name: '서고의 탐험가', desc: '모든 층의 숨은 쪽지 찾기', done: () => notes() >= chapters.length, prog: () => [notes(), chapters.length] },
   { id: 'night-owl', icon: '🦉', name: '올빼미 견습생', desc: '새벽(0~5시)에 스테이지 클리어', done: () => stats().nightOwl > 0 },
   { id: 'floor-1', icon: '🏛', name: '첫 층 정복', desc: '한 층의 모든 별을 깨움', done: () => floorsCleared() >= 1 },
   { id: 'floor-4', icon: '🗼', name: '탑의 중턱', desc: '4개 층 정복', done: () => floorsCleared() >= 4, prog: () => [floorsCleared(), 4] },

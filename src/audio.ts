@@ -447,6 +447,12 @@ export const sfx = {
     bell(hz(PENTA[5], 523.25), 0.06, 0.04);
   },
   /** 정각마다 멀리 탑의 종: 낮고 긴 종소리를 n번 (최대 4번까지만 울리고 나머지는 생략) */
+  /** 밤 서고의 부엉이: 낮고 둥근 '부-엉' 두 번 */
+  hoot() {
+    tone({ freq: 400, slideTo: 350, dur: 0.32, gain: 0.05, type: 'sine', attack: 0.06 });
+    tone({ freq: 380, slideTo: 310, dur: 0.6, gain: 0.055, type: 'sine', attack: 0.08, delay: 0.5 });
+    tone({ freq: 760, slideTo: 620, dur: 0.5, gain: 0.008, type: 'triangle', attack: 0.08, delay: 0.5 });
+  },
   tower(n: number) {
     for (let i = 0; i < Math.min(n, 4); i++) {
       bell(hz(-12, 196), i * 1.4, 0.06);

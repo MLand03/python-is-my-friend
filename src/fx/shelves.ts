@@ -1,3 +1,4 @@
+import { sfx } from '../audio';
 // 서고다운 풍경: 화면 아래 양 구석에 희미한 책장 실루엣. 몇몇 책등은 금빛으로 깜빡인다.
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -30,4 +31,30 @@ export function bookshelves(host: HTMLElement) {
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = shelfSvg(false) + shelfSvg(true);
   host.prepend(el);
+  nightOwl(el);
+}
+
+const isNight = (h = new Date().getHours()) => h >= 22 || h < 5;
+let owlTimer = 0;
+
+/**
+ * 밤(22시~5시)에는 책장 꼭대기에 부엉이가 산다. 가끔 두 눈을 깜빡이며 낮게 운다.
+ * force: 테스트용으로 시간과 상관없이 바로 한 번 울게 한다.
+ */
+export function nightOwl(shelves: HTMLElement, force = false) {
+  clearTimeout(owlTimer);
+  if (!force && !isNight()) return;
+  const owl = document.createElement('div');
+  owl.className = 'owl-eyes';
+  owl.innerHTML = '<i></i><i></i>';
+  shelves.appendChild(owl);
+  const call = () => {
+    if (!owl.isConnected) return;
+    owl.classList.remove('awake');
+    void owl.offsetWidth;
+    owl.classList.add('awake');
+    if (!document.hidden) sfx.hoot();
+    owlTimer = window.setTimeout(call, 70000 + Math.random() * 80000);
+  };
+  owlTimer = window.setTimeout(call, force ? 50 : 12000 + Math.random() * 30000);
 }

@@ -2672,3 +2672,16 @@ pre.bad .orb-nib { background: linear-gradient(180deg, #ffd6ea, #ff6fb5); box-sh
 }
 @keyframes sigil-breathe { 0%, 100% { opacity: 0.75; filter: blur(0.4px); } 50% { opacity: 1; filter: blur(0); } }
 .reduce-motion .floor-sigil { animation: none; }
+
+/* 결과 예측: 주문서를 한 줄씩 읽어 내려가는 빛 띠 */
+.editor-host { position: relative; }
+.read-sweep {
+  --step: calc(var(--lines) * 0.32s);
+  position: absolute; left: 0; right: 0; top: 4px; height: var(--lh, 1.6em); pointer-events: none; z-index: 2;
+  font-size: calc(16px * var(--font-scale, 1));
+  background: linear-gradient(90deg, rgba(232, 196, 106, 0.22), rgba(232, 196, 106, 0.08) 60%, transparent);
+  border-left: 2px solid rgba(255, 230, 160, 0.85); box-shadow: -2px 0 10px rgba(232, 196, 106, 0.6);
+  animation: read-step var(--step) steps(var(--lines), jump-none) 0.5s both, read-fade 0.4s ease-out calc(var(--step) + 0.5s) both;
+}
+@keyframes read-step { from { translate: 0 0; } to { translate: 0 calc((var(--lines) - 1) * var(--lh, 1.6em)); } }
+@keyframes read-fade { from { opacity: 1; } to { opacity: 0; } }

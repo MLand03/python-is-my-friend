@@ -853,6 +853,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
           : `<div class="work-title">예측한 출력</div><textarea class="predict-input" rows="3" spellcheck="false" placeholder="출력될 내용을 그대로 적으세요" autocapitalize="off" autocorrect="off"></textarea>${castButtons(false)}`
       }`;
     createEditor($(workEl, '#ed'), { doc: p.code ?? '', readOnly: true });
+    readSweep($(workEl, '#ed'), (p.code ?? '').split('\n').length);
     let picked = '';
     if (p.choices) {
       workEl.querySelectorAll<HTMLButtonElement>('.choice').forEach((b) =>
@@ -1324,3 +1325,22 @@ function flyGlyph(from: HTMLElement, view: EditorView) {
 
 /** 의뢰인이 혼자 내는 작은 기척 */
 const EMOTE: Record<string, string> = { '🦉': '…?', '🧙': '✨', '🐈‍⬛': '♪', '📚': '💭', '🌙': '✧', '🕯️': '˚', '🐉': '💨', '🔭': '✦' };
+
+/** 결과 예측: 주문서가 펼쳐지면 한 줄씩 위에서 아래로 읽어 내려가는 빛 띠가 한 번 지나간다 (코드는 위에서부터 실행된다는 감각) */
+function readSweep(host: HTMLElement, lines: number) {
+  if (settings.reduceMotion || settings.lite) return;
+  const band = document.createElement('i');
+  band.className = 'read-sweep';
+  band.setAttribute('aria-hidden', 'true');
+  band.style.setProperty('--lines', String(Math.max(1, Math.min(lines, 30))));
+  // 줄 높이와 첫 줄 자리는 화면마다(글자 크기 설정, 휴대폰) 달라서 실제 줄을 재어 맞춘다
+  const ls = host.querySelectorAll<HTMLElement>('.cm-line');
+  if (ls.length) {
+    const h = host.getBoundingClientRect();
+    const a = ls[0].getBoundingClientRect();
+    band.style.top = `${a.top - h.top}px`;
+    band.style.setProperty('--lh', `${ls.length > 1 ? ls[1].getBoundingClientRect().top - a.top : a.height}px`);
+  }
+  host.appendChild(band);
+  band.addEventListener('animationend', () => band.remove(), { once: true });
+}

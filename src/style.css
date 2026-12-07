@@ -2002,3 +2002,25 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 @keyframes letter-open { from { opacity: 0; transform: translateY(-6px) scaleY(.85); transform-origin: top; } }
 .reduce-motion .f-letters p { animation: none; }
 .ach-toast.letter-toast { border-color: rgba(243, 217, 160, .7); }
+
+/* 지나가는 고양이 루나 */
+.wander-cat {
+  position: absolute; bottom: 6px; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer; font-size: 26px; line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(160, 140, 255, .45)); animation-timing-function: linear; animation-fill-mode: both;
+}
+.wander-cat.ltr { left: -40px; animation-name: cat-ltr; }
+.wander-cat.rtl { right: -40px; animation-name: cat-rtl; }
+.wander-cat.ltr span { display: inline-block; transform: scaleX(-1); }
+.wander-cat span { display: inline-block; animation: cat-step .45s ease-in-out infinite; }
+.wander-cat.ltr span { animation-name: cat-step-flip; }
+.wander-cat.petted { animation-play-state: paused; }
+.wander-cat.petted span { animation: none; }
+@keyframes cat-ltr { to { transform: translateX(calc(100vw + 80px)); } }
+@keyframes cat-rtl { to { transform: translateX(calc(-100vw - 80px)); } }
+@keyframes cat-step { 50% { translate: 0 -2px; } }
+@keyframes cat-step-flip { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) translateY(-2px); } }
+.wander-say {
+  position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 12px var(--font-ui); font-style: normal;
+  color: #e9e4ff; padding: 3px 9px; border-radius: 999px; background: rgba(20, 14, 44, .9); border: 1px solid rgba(180, 170, 240, .35);
+  animation: seal-say-in .25s ease-out;
+}

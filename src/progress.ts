@@ -30,6 +30,8 @@ export interface Progress {
   streak?: { last: string; days: number };
   /** 층마다 숨겨진 쪽지 중 찾은 층 번호 */
   notesFound?: number[];
+  /** 서고에 처음 온 날 (YYYY-MM-DD, 로컬). 기념일 인사용 */
+  firstDay?: string;
 }
 
 function load(): Progress {
@@ -43,6 +45,24 @@ function load(): Progress {
 }
 
 export const progress: Progress = load();
+if (!progress.firstDay) {
+  const d = new Date();
+  progress.firstDay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(progress));
+  } catch {
+    /* 저장 못 해도 게임은 계속 */
+  }
+}
+
+/** 서고에 온 지 며칠째인지 (첫날이 1일째) */
+export function daysInLibrary(at = new Date()): number {
+  const [y, m, d] = (progress.firstDay ?? '').split('-').map(Number);
+  if (!y) return 1;
+  const a = Date.UTC(y, m - 1, d);
+  const b = Date.UTC(at.getFullYear(), at.getMonth(), at.getDate());
+  return Math.max(1, Math.round((b - a) / 86400000) + 1);
+}
 
 export function saveProgress() {
   localStorage.setItem(KEY, JSON.stringify(progress));

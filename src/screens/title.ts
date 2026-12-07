@@ -69,6 +69,7 @@ export function showTitle() {
   moon?.addEventListener('click', moonTalk);
   moon?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moonTalk(); } });
   titleChime(el);
+  titleLantern(el);
   snowfall(el.querySelector<HTMLElement>('.title-screen') ?? el);
   wanderer(el.querySelector<HTMLElement>('.title-screen') ?? el);
   driftRunes(el.querySelector<HTMLElement>('.title-screen') ?? el, 3200);
@@ -122,6 +123,30 @@ function greeting(returning: boolean): string {
   const moon = moonName(moonPhase());
   const extra = moon === '보름달' ? ' 오늘은 보름달, 주문이 유난히 잘 듣는 밤이에요.' : moon === '삭' ? ' 달이 숨은 밤이라 별빛이 더 진하네요.' : '';
   return `<b>${who}</b> ${line}${extra || seasonLine()}`;
+}
+
+// ---------- 마우스가 제목 가까이 오면 그 자리 글자가 등불처럼 밝아진다 ----------
+function titleLantern(el: HTMLElement) {
+  const h = el.querySelector<HTMLElement>('.game-title');
+  if (!h || !matchMedia('(hover: hover)').matches) return;
+  let raf = 0;
+  el.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || settings.lite || settings.reduceMotion) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const r = h.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      // 제목 밖 160px까지는 빛이 서서히 약해짐
+      const dx = Math.max(0, -x, x - r.width);
+      const dy = Math.max(0, -y, y - r.height);
+      const near = Math.max(0, 1 - Math.hypot(dx, dy) / 160);
+      h.style.setProperty('--lx', `${x}px`);
+      h.style.setProperty('--ly', `${y}px`);
+      h.style.setProperty('--la', near.toFixed(2));
+    });
+  });
+  el.addEventListener('pointerleave', () => h.style.setProperty('--la', '0'));
 }
 
 // ---------- 제목을 누르면 글자가 종처럼 울리며 빛가루를 흩뿌린다 ----------

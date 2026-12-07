@@ -2648,3 +2648,17 @@ pre.bad .orb-nib { background: linear-gradient(180deg, #ffd6ea, #ff6fb5); box-sh
 .star-node.peeking .core { transform: scale(1.15); filter: brightness(1.4); transition: transform 0.2s, filter 0.2s; }
 .map-hint .touch-hint { display: none; }
 @media (hover: none) { .map-hint .touch-hint { display: inline; } }
+
+/* 타이틀 인사: 견습생 이름이 깃펜 서명처럼 써진다 */
+.greeting .sign { position: relative; display: inline-block; color: #ffe6a0; text-shadow: 0 0 8px rgba(232, 196, 106, 0.6); animation: sign-write 1.1s cubic-bezier(0.45, 0, 0.3, 1) 0.5s both; }
+.title-screen.intro .greeting .sign { animation-delay: 2.2s; }
+.greeting .sign i {
+  position: absolute; top: 15%; bottom: 15%; width: 3px; border-radius: 2px; left: 0; opacity: 0;
+  background: #fff3cf; box-shadow: 0 0 8px 2px rgba(232, 196, 106, 0.9);
+  animation: sign-nib 1.1s cubic-bezier(0.45, 0, 0.3, 1) 0.5s both;
+}
+.title-screen.intro .greeting .sign i { animation-delay: 2.2s; }
+@keyframes sign-write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -10% -20% 0); } }
+@keyframes sign-nib { 0% { left: 0; opacity: 1; } 90% { left: 100%; opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.reduce-motion .greeting .sign, .reduce-motion .greeting .sign i { animation: none; }
+.reduce-motion .greeting .sign i { display: none; }

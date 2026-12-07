@@ -69,6 +69,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   let shadow = 0;
   let usedHints = false;
   let hintLevel = 0;
+  const clean = new Set<number>(); // 힌트 없이 한 번에 맞힌 의뢰 (띠에 금빛 '단번에' 표시)
+  let freshClean = -1; // 띠는 매초 다시 그려지므로, 빛이 스치는 연출은 처음 한 번만
   let remaining = stage.timeLimitSec;
   let timer: number | undefined;
   let token = 0; // 문제가 바뀌면 증가: 늦게 도착한 채점 결과를 무시하기 위함
@@ -291,14 +293,15 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
         const pct = statuses[i] === 'current' && !practice ? (remaining / stage.timeLimitSec) * 100 : 0;
         const urgent = statuses[i] === 'current' && !practice && remaining <= 10;
         const last = i === stage.problems.length - 1 && stage.problems.length > 1;
-        return `<div class="scroll ${statuses[i]} ${urgent ? 'urgent' : ''} ${last ? 'last' : ''}">
+        return `<div class="scroll ${statuses[i]} ${urgent ? 'urgent' : ''} ${last ? 'last' : ''} ${clean.has(i) ? 'clean' : ''} ${i === freshClean ? 'fresh' : ''}">
           <span>${last && statuses[i] === 'current' ? '마지막 ✦' : `의뢰 ${i + 1}`}</span><em class="rail-who" aria-hidden="true">${requesterFor(q.id).icon}</em>
           ${statuses[i] === 'current' && !practice ? `<div class="timebar"><i style="width:${pct}%"></i></div><small>${Math.ceil(remaining)}초</small>` : ''}
-          ${statuses[i] === 'done' ? '<small>완료 ✦</small>' : ''}
+          ${statuses[i] === 'done' ? (clean.has(i) ? '<small class="clean-mark" title="힌트 없이 한 번에 성공">단번에 ✦</small>' : '<small>완료 ✦</small>') : ''}
           ${statuses[i] === 'fail' ? '<small>실패</small>' : ''}
         </div>`;
       })
       .join('');
+    freshClean = -1;
   }
 
   let flowLevel = 0;
@@ -652,6 +655,10 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       const gained = Math.max(10, Math.round((100 + bonus - HINT_PENALTY[hintLevel]) * mult));
       score += gained;
       statuses[idx] = 'done';
+      if (!wrongIds.has(p.id) && hintLevel === 0) {
+        clean.add(idx);
+        freshClean = idx;
+      }
       if (['block', 'full', 'debug'].includes(typeOf(p))) mySpells[p.id] = submitted;
       sfx.success(combo);
       if (review && progress.wrong.includes(p.id)) {

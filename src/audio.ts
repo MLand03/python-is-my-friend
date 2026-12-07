@@ -224,6 +224,45 @@ function tone({ freq, dur, type = 'sine', gain: g0 = 0.3, delay = 0, attack = 0.
   osc.stop(t + dur + 0.05);
 }
 
+/** 계절의 소리 (서고 창밖) */
+function seasonal(season: 'spring' | 'summer' | 'autumn' | 'winter') {
+  const c = ensure();
+  if (!c || settings.sfx <= 0) return;
+  if (season === 'winter') {
+    // 창틈으로 스미는 바람: 낮은 대역 소음이 부풀었다 가라앉는다
+    const t = c.currentTime;
+    const dur = 3.2;
+    const len = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin((Math.PI * i) / len), 2);
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 3;
+    f.frequency.setValueAtTime(380, t);
+    f.frequency.linearRampToValueAtTime(820, t + dur * 0.55);
+    f.frequency.linearRampToValueAtTime(450, t + dur);
+    const g = c.createGain();
+    g.gain.value = 0.05 * gScale;
+    out(c, src.connect(f).connect(g), sfxBus);
+    src.start(t);
+  } else if (season === 'summer') {
+    // 풀벌레: 높은 짧은 울음이 몇 번 이어진다
+    const base = 4200 + Math.random() * 600;
+    for (let k = 0; k < 6; k++) tone({ freq: base, dur: 0.045, gain: 0.006, delay: k * 0.09 + (k > 2 ? 0.25 : 0), type: 'triangle', attack: 0.005 });
+  } else if (season === 'autumn') {
+    // 마른 잎이 창틀을 스친다
+    for (let k = 0; k < 4; k++) noise(0.05 + Math.random() * 0.05, 0.012, 2600 + Math.random() * 2000, k * 0.11 + Math.random() * 0.05);
+  } else {
+    // 봄 낮엔 멀리 작은 새, 밤엔 조용히
+    const h = new Date().getHours();
+    if (h < 6 || h >= 19) return;
+    for (let k = 0; k < 2; k++) tone({ freq: 3000 + k * 400, slideTo: 3900 + k * 300, dur: 0.12, gain: 0.006, delay: k * 0.16, type: 'sine', attack: 0.01 });
+  }
+}
+
 /** 배경음 잠깐 낮추기: depth만큼 줄였다가 hold초 뒤 천천히 돌아온다 */
 function duck(depth = 0.45, hold = 0.6) {
   if (!ctx || !bgmDuck) return;
@@ -406,7 +445,9 @@ export const sfx = {
     tone({ freq: 1568, dur: 0.12, gain: 0.03, type: 'triangle', delay: 0.04 });
   },
   /** 서고의 먼 기척: 아주 작게, 멀리서 들리는 듯 (지도 화면 배경) */
-  ambient() {
+  ambient(season?: 'spring' | 'summer' | 'autumn' | 'winter') {
+    // 열에 셋쯤은 계절의 소리: 겨울 바람, 여름밤 풀벌레, 가을 낙엽, 봄 낮의 작은 새
+    if (season && Math.random() < 0.3) return seasonal(season);
     const k = Math.floor(Math.random() * 4);
     if (k === 0) {
       // 먼 부엉이

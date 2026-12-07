@@ -3,7 +3,7 @@ import { RUNES, spellsIn } from '../lexicon';
 import { escapeHtml } from '../md';
 import { requesterFor, starName, starFact, apprentice } from '../lore';
 import { setSkyHue, hueForChapter, warp, burst, sparkle } from '../stars';
-import { sfx, setBgmFloor } from '../audio';
+import { sfx, soundAt, setBgmFloor } from '../audio';
 import { startRush } from './result';
 import { chapters, TYPE_LABEL, TYPE_GUIDE, type Chapter, type Stage } from '../content';
 import { progress, saveProgress, chapterStars, isChapterUnlocked, isStageUnlocked, defaultChapterIndex } from '../progress';
@@ -23,7 +23,7 @@ import { maybeAurora } from '../fx/aurora';
 import { placeNote } from '../fx/hiddenNotes';
 import { wanderer } from '../fx/wanderer';
 import { bookshelves } from '../fx/shelves';
-import { lowMist, driftClouds } from '../fx/season';
+import { lowMist, driftClouds, seasonOf } from '../fx/season';
 
 // 별자리 모양: 챕터마다 다른 모양을 돌려 쓴다 (화면 비율 %). 스테이지가 5개보다 많으면 자동 배치.
 const LAYOUTS_WIDE = [
@@ -639,7 +639,8 @@ function ambience(el: HTMLElement) {
   clearTimeout(ambienceTimer);
   const tick = () => {
     if (!el.isConnected) return;
-    if (!document.hidden) sfx.ambient();
+    // 창밖 어딘가(왼쪽 또는 오른쪽)에서 들리는 서고의 숨결과 계절의 소리
+    if (!document.hidden) soundAt(Math.random() * innerWidth, () => sfx.ambient(settings.rain ? undefined : seasonOf()));
     ambienceTimer = window.setTimeout(tick, 8000 + Math.random() * 12000);
   };
   ambienceTimer = window.setTimeout(tick, 5000 + Math.random() * 6000);

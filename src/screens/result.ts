@@ -2,7 +2,7 @@ import type { Chapter, Stage } from '../content';
 import { TYPE_LABEL, nextStageOf, chapters, buildRush } from '../content';
 import { md, escapeHtml } from '../md';
 import { highlightPython } from '../highlight';
-import { LEXICON, RUNES } from '../lexicon';
+import { LEXICON, RUNES, spellsIn } from '../lexicon';
 import { luckyCat } from '../fx/wanderer';
 import { requesterFor, requesterLine, starName, hasBatchim } from '../lore';
 import { recordStage, progress, saveProgress, takeStreakNews } from '../progress';
@@ -322,14 +322,8 @@ function gist(prompt: string): string {
 
 /** 이 별의 모범 주문에 나온 내장 함수와 키워드를 처음 나온 순서대로 (최대 12개) */
 function learned(stage: Stage): string {
-  const seen = new Set<string>();
-  for (const p of stage.problems) {
-    for (const m of p.solution.matchAll(/\b[a-zA-Z_]\w*\b/g)) {
-      if (seen.size >= 12) break;
-      if (LEXICON[m[0]] || RUNES[m[0]]) seen.add(m[0]);
-    }
-  }
-  if (!seen.size) return '';
+  const seen = spellsIn(stage.problems.map((p) => p.solution));
+  if (!seen.length) return '';
   const chips = [...seen]
     .map((w) => {
       const say = LEXICON[w] ? `${LEXICON[w][0]} : ${LEXICON[w][1]}` : `${w} ${RUNES[w][0]}`;

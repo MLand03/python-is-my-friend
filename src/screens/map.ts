@@ -1,9 +1,10 @@
 import { driftLayers } from '../fx/tilt';
+import { RUNES, spellsIn } from '../lexicon';
 import { requesterFor, starName, apprentice } from '../lore';
 import { setSkyHue, hueForChapter, warp, burst, sparkle } from '../stars';
 import { sfx, setBgmFloor } from '../audio';
 import { startRush } from './result';
-import { chapters, TYPE_LABEL, TYPE_GUIDE, type Chapter } from '../content';
+import { chapters, TYPE_LABEL, TYPE_GUIDE, type Chapter, type Stage } from '../content';
 import { progress, saveProgress, chapterStars, isChapterUnlocked, isStageUnlocked, defaultChapterIndex } from '../progress';
 import { mount, $, setTitleSoon, starText } from './ui';
 import { showTitle } from './title';
@@ -343,6 +344,7 @@ function starPeek(el: HTMLElement, chapter: Chapter) {
       <p>${locked ? '앞의 별을 밝히면 깨어나요.' : TYPE_GUIDE[s.type]}</p>
       <div class="pk-meta"><span>의뢰 ${s.problems.length}개</span><span>⏳ ${s.timeLimitSec}초</span></div>
       ${locked ? '' : `<div class="pk-who" title="이 별의 의뢰인">${[...new Set(s.problems.map((q) => requesterFor(q.id).icon))].map((ic) => `<span>${ic}</span>`).join('')}</div>`}
+      ${locked ? '' : spellChips(s)}
       ${locked ? '' : `<div class="pk-best">${best ? `최고 ${best}점` : '아직 도전 전'} <span class="pk-stars">${'★'.repeat(stars)}<i>${'★'.repeat(3 - stars)}</i></span></div>`}`;
     const f = field.getBoundingClientRect();
     const r = (node.querySelector('.core') ?? node).getBoundingClientRect();
@@ -372,6 +374,12 @@ function starPeek(el: HTMLElement, chapter: Chapter) {
     if (node && node.matches(':focus-visible')) show(node);
   });
   field.addEventListener('focusout', hide);
+}
+
+/** 미리보기 카드: 이 별에서 다루게 될 주문 (최대 5개, 룬 빛깔) */
+function spellChips(s: Stage): string {
+  const w = spellsIn(s.problems.map((q) => q.solution), 5);
+  return w.length ? `<div class="pk-spells">${w.map((x) => `<code style="--c:${RUNES[x]?.[1] ?? '#7fe9ef'}">${x}</code>`).join('')}</div>` : '';
 }
 
 // ---------- 키보드: ←/→ 층 이동, 숫자 키로 별 고르기 ----------

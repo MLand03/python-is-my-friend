@@ -199,7 +199,7 @@ export function showMap(chapterIndex?: number) {
     saveProgress();
   });
   el.querySelectorAll<HTMLButtonElement>('.star-node').forEach((btn) =>
-    btn.addEventListener('click', () => (btn.classList.contains('locked') ? sealedTap(el, btn) : startStage(chapter, stages[Number(btn.dataset.i)]))),
+    btn.addEventListener('click', () => (btn.classList.contains('locked') ? sealedTap(el, btn) : journey(el, btn, () => startStage(chapter, stages[Number(btn.dataset.i)])))),
   );
   el.querySelectorAll<HTMLButtonElement>('.floor-btn').forEach((btn) =>
     btn.addEventListener('click', () =>
@@ -424,7 +424,7 @@ function mapKeys(el: HTMLElement, chapter: Chapter, prevOpen: boolean, nextOpen:
       if (node.classList.contains('locked')) return sealedTap(el, node);
       node.focus();
       node.classList.add('chosen');
-      setTimeout(() => node.isConnected && startStage(chapter, chapter.stages[Number(node.dataset.i)]), 220);
+      journey(el, node, () => node.isConnected && startStage(chapter, chapter.stages[Number(node.dataset.i)]));
     }
   };
   mapKeyHandler = handler;
@@ -467,6 +467,56 @@ function ambience(el: HTMLElement) {
 }
 
 // ---------- 봉인된 별: 건드리면 사슬 고리가 번쩍이고 이유를 속삭인다 ----------
+/**
+ * 별로 떠나는 길: 마지막으로 머문 별(책갈피, 없으면 가장 최근에 밝힌 별)에서
+ * 작은 빛 구슬이 별자리 선을 따라 고른 별까지 날아간 뒤 의뢰가 펼쳐진다.
+ */
+let journeying = false;
+function journey(el: HTMLElement, to: HTMLElement, go: () => void) {
+  if (journeying) return;
+  const field = el.querySelector<HTMLElement>('.constellation');
+  const nodes = [...el.querySelectorAll<HTMLElement>('.star-node')];
+  const from =
+    el.querySelector<HTMLElement>('.star-node:has(.bookmark)') ??
+    [...nodes].reverse().find((n) => n.classList.contains('cleared')) ??
+    null;
+  if (!field || settings.reduceMotion || settings.lite || !from || from === to) {
+    to.classList.add('chosen');
+    setTimeout(go, from === to ? 220 : 120);
+    return;
+  }
+  journeying = true;
+  const orb = document.createElement('span');
+  orb.className = 'journey-orb';
+  orb.setAttribute('aria-hidden', 'true');
+  orb.style.left = from.style.left;
+  orb.style.top = from.style.top;
+  field.appendChild(orb);
+  from.classList.add('departing');
+  sfx.starNote(Number(from.dataset.i), true);
+  // 거리에 비례해 280~520ms
+  const dx = parseFloat(to.style.left) - parseFloat(from.style.left);
+  const dy = parseFloat(to.style.top) - parseFloat(from.style.top);
+  const ms = Math.round(Math.min(520, 280 + Math.hypot(dx, dy) * 4));
+  orb.style.transitionDuration = `${ms}ms`;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      orb.style.left = to.style.left;
+      orb.style.top = to.style.top;
+      orb.classList.add('flying');
+    }),
+  );
+  setTimeout(() => {
+    to.classList.add('chosen', 'arrived');
+    sfx.starNote(Number(to.dataset.i), true);
+    orb.classList.add('land');
+  }, ms);
+  setTimeout(() => {
+    journeying = false;
+    if (el.isConnected) go();
+  }, ms + 200);
+}
+
 function sealedTap(el: HTMLElement, node: HTMLElement, text = '🔒 앞의 별을 밝히면 봉인이 풀려요') {
   node.classList.remove('shake');
   void node.offsetWidth;

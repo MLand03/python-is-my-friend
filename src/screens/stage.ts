@@ -1,3 +1,4 @@
+import { driftLayers } from '../fx/tilt';
 import type { EditorView } from 'codemirror';
 import type { Chapter, Problem, Stage, StageType } from '../content';
 import { TYPE_GUIDE, TYPE_LABEL, chapters } from '../content';
@@ -138,6 +139,11 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     circleEl.style.transform = `translate(-50%, -50%) rotate(${circleAngle.toFixed(2)}deg) scale(${(1 + m * 0.06).toFixed(3)})`;
     circleEl.style.opacity = String(0.07 + m * 0.16);
     requestAnimationFrame(spinCircle);
+  // 시차: 마우스(휴대폰은 기울기)를 따라 뒤의 마법진과 별빛 줄기가 서로 다른 깊이로 흔들린다. 글을 읽는 판은 그대로 둔다
+  driftLayers(el, [
+    [circleEl, -14],
+    [el.querySelector<HTMLElement>('.light-shaft'), 6],
+  ]);
   };
   requestAnimationFrame(spinCircle);
 

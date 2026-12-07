@@ -2424,3 +2424,8 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 .reduce-motion .sr-flow { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
 .sr-dup { display: contents; }
 .reduce-motion .sr-dup { display: none; }
+
+/* 같은 이름의 룬 공명 + 화면 글자 선택도 서고 빛깔로 */
+@keyframes rune-echo { 50% { background-color: rgba(232, 196, 106, 0.26); box-shadow: inset 0 -1px 0 rgba(255, 230, 160, 1), 0 0 12px rgba(232, 196, 106, 0.55); } }
+.reduce-motion .cm-selectionMatch { animation: none !important; }
+::selection { background: rgba(124, 92, 230, 0.45); color: #fff6dc; }

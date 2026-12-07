@@ -289,8 +289,8 @@ function nextTeaser(st: Stage, newFloor: boolean): string {
   const icons = [...new Set(st.problems.map((q) => requesterFor(q.id).icon))];
   const raw = requesterLine(first.id);
   const line = /^"[^"]*"$/.test(raw) ? raw.slice(1, -1) : raw;
-  return `<button class="next-teaser" type="button" aria-label="다음 의뢰 ${st.id} 시작">
-      <span class="nt-head">✦ ${newFloor ? '다음 층에서' : '다음 별에서'} 기다리는 의뢰 <b>${st.id} · ${TYPE_LABEL[st.type]}</b></span>
+  return `<button class="next-teaser" type="button" aria-label="다음 의뢰 ${st.id} ${starName(st.id)} 시작">
+      <span class="nt-head">✦ ${newFloor ? '다음 층에서' : '다음 별에서'} 기다리는 의뢰 <b>${st.id} · ${TYPE_LABEL[st.type]}</b> <em class="nt-star">✧ ${starName(st.id)}</em></span>
       <span class="nt-body"><span class="nt-icon">${who.icon}</span><span class="nt-line">${escapeHtml(line)}</span></span>
       <span class="nt-who">${icons.map((ic) => `<i>${ic}</i>`).join('')}<small>${st.problems.length}개의 의뢰 →</small></span>
     </button>`;

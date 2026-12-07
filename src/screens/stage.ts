@@ -19,7 +19,8 @@ import { settings } from '../settings';
 import { sfx, soundAt, setBgmFloor, setBgmTension, setBgmFlow } from '../audio';
 import { mount, $, setTitle } from './ui';
 import { showMap, notePlayed } from './map';
-import { LIBRARY_TIPS, requesterFor, requesterLine, requesterThanks, starName } from '../lore';
+import { LIBRARY_TIPS, requesterFor, requesterLine, requesterThanks, starName, apprentice } from '../lore';
+import { isBirthday } from '../fx/season';
 import { showResult, showRushResult, type StageOutcome } from './result';
 
 const CRYSTAL = `<span class="slot"><svg viewBox="0 0 40 48" aria-hidden="true">
@@ -48,6 +49,9 @@ export interface StageOptions {
   /** 별똥별 러시: 유형이 섞인 무작위 문제, 기록은 러시 최고 점수로만 남는다. */
   rush?: boolean;
 }
+
+/** 생일 축하를 이미 건넨 의뢰인 (하루 동안 한 번씩) */
+const birthdayWished = new Set<string>();
 
 export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = {}) {
   const review = !!opts.review;
@@ -1138,7 +1142,10 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       arriving.classList.add('arrive');
       arriving.addEventListener('animationend', () => arriving.classList.remove('arrive'), { once: true });
     }
-    log(`${requesterLine(p.id)}\n준비되면 시전하세요.`);
+    // 견습생 생일엔 그날 처음 만나는 의뢰인마다 먼저 축하 인사를 건넨다
+    const bday = isBirthday() && !birthdayWished.has(who.name);
+    if (bday) birthdayWished.add(who.name);
+    log(`${bday ? `${who.icon} "오늘 생일이라면서요? 축하해요, ${apprentice()}!"\n` : ''}${requesterLine(p.id)}\n준비되면 시전하세요.`);
     // 처음 만나는 의뢰인이면 소개 말풍선
     if (!(stats().helped?.[who.name]) && !introduced.has(who.name)) {
       introduced.add(who.name);

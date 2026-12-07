@@ -2,7 +2,7 @@ import { sparkle, manaPulse, runeWord } from './stars';
 import { sfx } from './audio';
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
-import { keymap, Decoration, placeholder, hoverTooltip, type DecorationSet } from '@codemirror/view';
+import { keymap, Decoration, placeholder, hoverTooltip, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { LEXICON } from './lexicon';
 import { autocompletion } from '@codemirror/autocomplete';
 import { indentWithTab } from '@codemirror/commands';
@@ -145,6 +145,51 @@ export interface EditorOptions {
   placeholder?: string;
 }
 
+// 갓 쓴 잉크: 방금 친 글자는 잠깐 금빛으로 젖어 있다가 천천히 마른다
+const WET_MS = 1100;
+const dryInk = StateEffect.define<number>();
+const wetInk = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(deco, tr) {
+    deco = deco.map(tr.changes);
+    for (const e of tr.effects) {
+      if (e.is(dryInk)) deco = deco.update({ filter: (_f, _t, d) => (d.spec.t as number) > e.value });
+    }
+    if (tr.docChanged && tr.isUserEvent('input')) {
+      const now = Date.now();
+      const add: ReturnType<Decoration['range']>[] = [];
+      tr.changes.iterChangedRanges((_fa, _ta, fb, tb) => {
+        // 줄바꿈과 들여쓰기 공백만 들어온 곳은 젖을 잉크가 없다
+        if (tb > fb && /\S/.test(tr.state.doc.sliceString(fb, tb))) add.push(Decoration.mark({ class: 'cm-wet', t: now }).range(fb, tb));
+      });
+      if (add.length) deco = deco.update({ add, sort: true });
+    }
+    return deco;
+  },
+  provide: (f) => EditorView.decorations.from(f),
+});
+const inkDrier = ViewPlugin.fromClass(
+  class {
+    timer = 0;
+    constructor(readonly view: EditorView) {}
+    update(u: ViewUpdate) {
+      if (u.docChanged && !this.timer && u.state.field(wetInk).size) this.tick();
+    }
+    tick() {
+      this.timer = window.setTimeout(() => {
+        this.timer = 0;
+        const v = this.view;
+        if (!v.state.field(wetInk, false)?.size) return;
+        v.dispatch({ effects: dryInk.of(Date.now() - WET_MS) });
+        if (v.state.field(wetInk).size) this.tick();
+      }, 300);
+    }
+    destroy() {
+      clearTimeout(this.timer);
+    }
+  },
+);
+
 export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorView {
   const extensions = [
     basicSetup,
@@ -177,6 +222,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
     EditorView.contentAttributes.of({ autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }),
   ];
   if (!opts.readOnly) {
+    extensions.push(wetInk, inkDrier);
     // 글자를 칠 때마다 커서에서 별가루가 피어나고 작은 소리가 난다
     extensions.push(
       EditorView.updateListener.of((u) => {

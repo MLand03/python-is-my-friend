@@ -45,12 +45,30 @@ export class Grader {
     return this.readyPromise;
   }
 
+  /** 엔진 준비 단계 (0: 시작, 1: 모듈 도착, 2: 파이썬 깨어남, 3: 준비 끝) — 로딩 화면의 촛불에 쓴다 */
+  step = 0;
+  private stepListeners = new Set<(n: number) => void>();
+  onStep(fn: (n: number) => void): () => void {
+    this.stepListeners.add(fn);
+    fn(this.step);
+    return () => this.stepListeners.delete(fn);
+  }
+  private setStep(n: number) {
+    this.step = n;
+    this.stepListeners.forEach((f) => f(n));
+  }
+
   private spawn() {
+    if (this.stepListeners) this.setStep(0);
     this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     this.readyPromise = new Promise((resolve, reject) => {
       this.worker.onmessage = (e: MessageEvent) => {
         const msg = e.data;
-        if (msg.type === 'ready') resolve();
+        if (msg.type === 'stage') this.setStep(msg.step);
+        else if (msg.type === 'ready') {
+          this.setStep(3);
+          resolve();
+        }
         else if (msg.type === 'init-error') reject(new Error(msg.message));
         else if (msg.type === 'result') {
           this.resolvers.get(msg.id)?.(msg);

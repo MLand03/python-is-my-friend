@@ -15,7 +15,9 @@ ctx.onmessage = async (e: MessageEvent) => {
   if (msg.type === 'init') {
     try {
       const mod = await import(/* @vite-ignore */ `${msg.indexURL}pyodide.mjs`);
+      ctx.postMessage({ type: 'stage', step: 1 });
       const pyodide = await mod.loadPyodide({ indexURL: msg.indexURL });
+      ctx.postMessage({ type: 'stage', step: 2 });
       pyodide.runPython(HARNESS);
       run = pyodide.globals.get('__pimf_run');
       ctx.postMessage({ type: 'ready' });

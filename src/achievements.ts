@@ -4,6 +4,7 @@ import { progress, saveProgress, chapterStars } from './progress';
 import { sfx } from './audio';
 import { escapeHtml } from './md';
 import { sparkle } from './stars';
+import { LETTER_AT } from './lore';
 
 export interface Stats {
   clears: number;
@@ -192,6 +193,7 @@ export function recordHelped(who: { icon: string; name: string; thanks: string }
   saveProgress();
   checkAchievements();
   if (n === 10) showToast(who.icon, '친밀도 ♥♥', `${who.name}${wa(who.name)} 더 가까워졌어요`, who.thanks, 'friend-toast');
+  if (n === LETTER_AT[0] || n === LETTER_AT[1]) setTimeout(() => showToast('📮', '편지가 도착했어요', `${who.name}의 편지`, '업적 전시실의 서고의 친구들에서 읽을 수 있어요.', 'letter-toast'), 1200);
   if (n === 30) showToast(who.icon, '친밀도 ♥♥♥ · 단짝', `${who.name}${wa(who.name)} 단짝이 되었어요`, '업적 전시실의 서고의 친구들에서 볼 수 있어요.', 'friend-toast');
 }
 

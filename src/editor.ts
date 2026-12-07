@@ -2,7 +2,8 @@ import { sparkle, manaPulse, runeWord } from './stars';
 import { sfx } from './audio';
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
-import { keymap, Decoration, placeholder, type DecorationSet } from '@codemirror/view';
+import { keymap, Decoration, placeholder, hoverTooltip, type DecorationSet } from '@codemirror/view';
+import { LEXICON } from './lexicon';
 import { indentWithTab } from '@codemirror/commands';
 import { python } from '@codemirror/lang-python';
 import { oneDark } from '@codemirror/theme-one-dark';
@@ -75,6 +76,35 @@ const indentRunes = StateField.define<DecorationSet>({
   provide: (f) => EditorView.decorations.from(f),
 });
 
+// 주문 사전: 내장 함수·메서드 이름에 마우스를 올리면 양피지 쪽지가 뜬다
+const lexiconTip = hoverTooltip((view, pos) => {
+  const line = view.state.doc.lineAt(pos);
+  const text = line.text;
+  let a = pos - line.from;
+  let b = a;
+  while (a > 0 && /\w/.test(text[a - 1])) a--;
+  while (b < text.length && /\w/.test(text[b])) b++;
+  const word = text.slice(a, b);
+  const entry = LEXICON[word];
+  // 이름 바로 뒤에 ( 가 와야 '부르는 주문'으로 본다 (변수 이름 count 등과 헷갈리지 않게)
+  if (!entry || !/^\s*\(/.test(text.slice(b))) return null;
+  return {
+    pos: line.from + a,
+    end: line.from + b,
+    above: true,
+    create: () => {
+      const dom = document.createElement('div');
+      dom.className = 'lexicon-tip';
+      const h = document.createElement('b');
+      h.textContent = entry[0];
+      const p = document.createElement('span');
+      p.textContent = entry[1];
+      dom.append(h, p);
+      return { dom };
+    },
+  };
+}, { hoverTime: 450 });
+
 export function markErrorLine(view: EditorView, line: number | null) {
   view.dispatch({ effects: setErrorLine.of(line) });
   if (line && line <= view.state.doc.lines) {
@@ -103,6 +133,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
     keymap.of([indentWithTab]),
     errorLineField,
     indentRunes,
+    lexiconTip,
     EditorState.tabSize.of(4),
     indentUnit.of('    '), // 파이썬 표준대로 4칸 들여쓰기
     EditorView.contentAttributes.of({ autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }),

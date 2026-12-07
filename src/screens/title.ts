@@ -14,7 +14,7 @@ import { driftRunes } from '../fx/runeDrift';
 import { wanderer } from '../fx/wanderer';
 import { bookshelves } from '../fx/shelves';
 import { mySky } from '../fx/mySky';
-import { snowfall, seasonLine, horizonClass, garland, lowMist, festiveSky, isBirthday, holiday } from '../fx/season';
+import { snowfall, windowFrost, seasonLine, horizonClass, garland, lowMist, festiveSky, isBirthday, holiday } from '../fx/season';
 import { moonBadge, moonPhase, moonName, daysToFull } from '../fx/moon';
 import { apprentice, starName } from '../lore';
 import { escapeHtml } from '../md';
@@ -75,6 +75,7 @@ export function showTitle() {
   titleChime(el);
   titleLantern(el);
   snowfall(el.querySelector<HTMLElement>('.title-screen') ?? el);
+  windowFrost(el.querySelector<HTMLElement>('.title-screen') ?? el);
   garland(el.querySelector<HTMLElement>('.title-screen') ?? el);
   bookshelves(el.querySelector<HTMLElement>('.title-screen') ?? el);
   mySky(el.querySelector<HTMLElement>('.title-screen') ?? el);

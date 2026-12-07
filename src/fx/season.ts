@@ -109,6 +109,15 @@ export function snowfall(host: HTMLElement, d = new Date()) {
   host.prepend(layer);
 }
 
+/** 겨울엔 서고 창 가장자리에 서리가 낀다 (네 귀퉁이에 얼음 결, 가운데는 맑게) */
+export function windowFrost(host: HTMLElement, d = new Date(), force = false) {
+  if (!force && seasonOf(d) !== 'winter') return;
+  const f = document.createElement('div');
+  f.className = 'window-frost';
+  f.setAttribute('aria-hidden', 'true');
+  host.appendChild(f);
+}
+
 /** 실제 시각에 따라 지평선에 번지는 빛 (밤이면 없음) */
 export function horizonClass(d = new Date()): string {
   const h = d.getHours();

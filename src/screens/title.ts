@@ -14,7 +14,7 @@ import { driftRunes } from '../fx/runeDrift';
 import { wanderer } from '../fx/wanderer';
 import { bookshelves } from '../fx/shelves';
 import { mySky } from '../fx/mySky';
-import { snowfall, seasonLine, horizonClass, garland, lowMist, festiveSky, isBirthday } from '../fx/season';
+import { snowfall, seasonLine, horizonClass, garland, lowMist, festiveSky, isBirthday, holiday } from '../fx/season';
 import { moonBadge, moonPhase, moonName, daysToFull } from '../fx/moon';
 import { apprentice, starName } from '../lore';
 import { escapeHtml } from '../md';
@@ -154,7 +154,7 @@ function greeting(returning: boolean): string {
   const anniv = [7, 30, 50, 100, 200].includes(n) || (n > 1 && (n - 1) % 365 === 0)
     ? (n - 1) % 365 === 0 ? ` 서고에 온 지 꼭 ${(n - 1) / 365}년이 되는 날이에요! 그동안 밝힌 별 ${totalStars()}개가 함께 반짝여요.` : ` 서고에 온 지 ${n}일째예요. 그동안 밝힌 별이 ${totalStars()}개나 돼요!`
     : '';
-  return `<b>${who}</b> ${line}${isBirthday() ? seasonLine() : anniv || extra || seasonLine()}`;
+  return `<b>${who}</b> ${line}${isBirthday() || holiday() ? seasonLine() : anniv || extra || seasonLine()}`;
 }
 
 // ---------- 마우스가 제목 가까이 오면 그 자리 글자가 등불처럼 밝아진다 ----------

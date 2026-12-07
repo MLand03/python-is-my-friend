@@ -9,6 +9,7 @@ import './grader/instance';
 import { showTitle } from './screens/title';
 import { initShortcutCard } from './screens/keys';
 import { applyDocumentSettings } from './settings';
+import { initNightWarmth } from './fx/nightWarmth';
 import { unlockAudioOnGesture, sfx, soundAt } from './audio';
 
 // 인앱 브라우저(카카오톡 등)는 툴바 때문에 100vh가 실제 보이는 높이보다 크다.
@@ -38,6 +39,7 @@ document.addEventListener(
   true,
 );
 initRestNote();
+initNightWarmth();
 // 타이틀·지도에서 별똥별이 지나가면 그 쪽 하늘에서 작은 바람 소리 (두 번에 한 번꼴, 의뢰 중엔 조용히)
 setOnMeteor((x) => {
   if (document.hidden || Math.random() < 0.5 || !document.querySelector('.title-screen, .map-screen')) return;

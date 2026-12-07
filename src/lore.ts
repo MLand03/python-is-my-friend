@@ -1,4 +1,5 @@
 // 층마다 처음 들어설 때 보여 주는 짧은 한 줄 이야기 (아스트라 서고 세계관).
+import { settings } from './settings';
 export const FLOOR_LORE: Record<number, string> = {
   0: '꺼진 등불 사이로 희미한 빛 하나. 첫 주문은 언제나 "안녕"이라는 인사로 시작된다.',
   1: '이름 없는 것은 부를 수 없다. 이 방의 상자들은 이름표를 기다리고 있다.',
@@ -90,10 +91,24 @@ const MORE_LINES: Record<string, string[]> = {
 };
 
 /** 의뢰마다 고정된(같은 문제면 늘 같은) 의뢰인의 첫마디 */
+/** 비 오는 날의 첫마디 */
+const RAIN_LINES: Record<string, string> = {
+  '🦉': '오르가 젖은 깃털을 털며 두루마리를 내밉니다. "부엉, 비 오는 밤엔 책 냄새가 짙어."',
+  '🧙': '"빗소리가 좋군. 이런 날엔 주문이 차분히 스며든다네."',
+  '🐈‍⬛': '루나가 창가에서 빗방울을 쫓다 말고 의뢰서를 물어 옵니다.',
+  '📚': '"우산을 두고 왔어… 그냥 여기서 같이 공부하자!"',
+  '🌙': '"구름에 달이 가렸어요. 오늘은 당신의 주문으로 밝혀 주세요."',
+  '🕯️': '"비가 들이쳐 등불이 흔들리네. 주문으로 바람막이를 쳐 주게."',
+  '🐉': '키키가 비에 젖어 꼬리 불씨가 피식거립니다. "퓨우…"',
+  '🔭': '"이런 날씨엔 별 관측이 안 되니, 계산이라도 마무리하세."',
+};
+
 export function requesterLine(id: string): string {
   const who = requesterFor(id);
   // 새벽(0~5시)엔 밤의 사서 오르가 가장 반긴다
   if (who.icon === '🦉' && new Date().getHours() < 5) return '오르가 동그란 눈을 반짝 뜹니다. "부엉! 밤은 내 시간이야. 같이 깨어 있어 줘서 고마워."';
+  // 창밖에 비가 오면 의뢰인들도 가끔 비 이야기를 꺼낸다 (같은 의뢰라도 날씨 따라 달라짐)
+  if (settings.rain && RAIN_LINES[who.icon] && Math.random() < 0.35) return RAIN_LINES[who.icon];
   const all = [who.line, ...(MORE_LINES[who.icon] ?? [])];
   // requesterFor와 다른 해시(FNV-1a)를 써야 의뢰인과 대사가 따로 섞인다
   let h = 2166136261;

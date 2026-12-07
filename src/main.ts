@@ -5,6 +5,7 @@ import { stats, checkAchievements } from './achievements';
 import { saveProgress } from './progress';
 import './grader/instance';
 import { showTitle } from './screens/title';
+import { initShortcutCard } from './screens/keys';
 import { applyDocumentSettings } from './settings';
 import { unlockAudioOnGesture, sfx } from './audio';
 
@@ -21,6 +22,7 @@ window.visualViewport?.addEventListener('resize', syncHeight);
 applyDocumentSettings();
 unlockAudioOnGesture();
 initCursorDust();
+initShortcutCard();
 // 모든 버튼에 가벼운 클릭음
 document.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button');

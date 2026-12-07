@@ -1,4 +1,4 @@
-import { requesterFor, starName } from '../lore';
+import { requesterFor, starName, apprentice } from '../lore';
 import { setSkyHue, hueForChapter, warp, burst, sparkle } from '../stars';
 import { sfx, setBgmFloor } from '../audio';
 import { startRush } from './result';
@@ -251,6 +251,7 @@ export function showMap(chapterIndex?: number) {
   starPeek(el, chapter);
   rollTotal(el, total);
   ambience(el);
+  questCall(el);
   wanderer(el.querySelector<HTMLElement>('.map-screen') ?? el, 40000);
   maybeAurora(el.querySelector<HTMLElement>('.map-screen') ?? el);
   bookshelves(el.querySelector<HTMLElement>('.map-screen') ?? el);
@@ -454,6 +455,45 @@ function rollTotal(el: HTMLElement, total: number) {
     else setTimeout(() => box.classList.remove('tick'), 400);
   };
   setTimeout(step, 700);
+}
+
+/** 지도에서 한참(16초) 머뭇거리면, 첫 열린 별 위의 의뢰인이 폴짝 뛰며 말을 건다 (지도 한 번에 한 번) */
+const CALLS = ['"{n}, 여기예요!"', '"이 별에서 기다리고 있어요…"', '"시간 괜찮으면 잠깐 도와줄래요?"', '"두루마리 펼쳐 놨어요!"'];
+let callTimer = 0;
+function questCall(el: HTMLElement) {
+  clearTimeout(callTimer);
+  const qg = el.querySelector<HTMLElement>('.quest-giver');
+  if (!qg) return;
+  const arm = () => {
+    clearTimeout(callTimer);
+    callTimer = window.setTimeout(fire, 16000);
+  };
+  const stop = () => {
+    clearTimeout(callTimer);
+    ['pointermove', 'keydown', 'wheel', 'touchstart'].forEach((t) => el.removeEventListener(t, arm));
+  };
+  const fire = () => {
+    stop();
+    if (!el.isConnected || document.hidden || document.querySelector('.modal-backdrop')) return;
+    const node = qg.closest<HTMLElement>('.star-node');
+    if (!node) return;
+    const icon = qg.textContent?.replace('!', '').trim() ?? '';
+    const say = document.createElement('span');
+    say.className = 'qg-call';
+    say.setAttribute('aria-hidden', 'true');
+    say.textContent = CALLS[Math.floor(Math.random() * CALLS.length)].replace('{n}', apprentice());
+    node.appendChild(say);
+    const r = say.getBoundingClientRect();
+    if (r.left < 8) say.style.marginLeft = `${8 - r.left}px`;
+    else if (r.right > innerWidth - 8) say.style.marginLeft = `${innerWidth - 8 - r.right}px`;
+    qg.classList.add('qg-hop');
+    sfx.voice(icon);
+    setTimeout(() => qg.classList.remove('qg-hop'), 900);
+    setTimeout(() => say.classList.add('out'), 3800);
+    setTimeout(() => say.remove(), 4300);
+  };
+  ['pointermove', 'keydown', 'wheel', 'touchstart'].forEach((t) => el.addEventListener(t, arm, { passive: true }));
+  arm();
 }
 
 /** 지도에 머무는 동안 8~20초마다 서고의 먼 기척이 들린다 */

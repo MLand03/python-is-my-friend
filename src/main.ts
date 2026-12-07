@@ -26,6 +26,17 @@ unlockAudioOnGesture();
 initCursorDust();
 initShortcutCard();
 initHourBell();
+// 접힌 두루마리(해설 카드·편지·오답 노트 답)를 펼치거나 말 때 종이 소리
+document.addEventListener(
+  'toggle',
+  (e) => {
+    const d = e.target as HTMLElement;
+    if (d.tagName !== 'DETAILS') return;
+    if ((d as HTMLDetailsElement).open) sfx.page();
+    else sfx.pageClose();
+  },
+  true,
+);
 initRestNote();
 // 모든 버튼에 가벼운 클릭음
 document.addEventListener('click', (e) => {

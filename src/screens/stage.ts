@@ -1065,7 +1065,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
 
   // ---------- 진행 ----------
   function stageTitle(prefix = '') {
-    setTitle(`${prefix}의뢰 ${idx + 1}/${stage.problems.length} · ${stage.id} ${TYPE_LABEL[typeOf(stage.problems[idx])]}`);
+    const nm = rush || review ? '' : starName(stage.id);
+    setTitle(`${prefix}의뢰 ${idx + 1}/${stage.problems.length} · ${stage.id} ${TYPE_LABEL[typeOf(stage.problems[idx])]}${nm ? ` · ✧ ${nm}` : ''}`);
   }
   function loadProblem() {
     stageTitle();

@@ -183,7 +183,7 @@ export function showMap(chapterIndex?: number) {
         <button class="floor-arrow next" id="next" ${nextOpen ? '' : 'disabled'} aria-label="위 층">›</button>
       </div>
       ${floorState ? `<div class="floor-seal" aria-hidden="true"><span>${allPerfect ? '✦ 완벽히 밝힌 층 ✦' : '✦ 모두 밝힌 층 ✦'}</span></div>` : ''}
-      <p class="map-hint">밝게 빛나는 별을 눌러 의뢰를 시작하세요. 별을 하나 이상 얻으면 다음 별이 깨어납니다.<span class="key-hint"> · 키보드: <kbd>←</kbd><kbd>→</kbd> 층 이동, <kbd>1</kbd>~<kbd>${Math.min(9, stages.length)}</kbd> 별 고르기</span></p>
+      <p class="map-hint">밝게 빛나는 별을 눌러 의뢰를 시작하세요. 별을 하나 이상 얻으면 다음 별이 깨어납니다.<span class="key-hint"> · 키보드: <kbd>←</kbd><kbd>→</kbd> 층 이동, <kbd>1</kbd>~<kbd>${Math.min(9, stages.length)}</kbd> 별 고르기, <kbd>?</kbd> 단축키</span></p>
     </div>`);
 
   $(el, '#back').addEventListener('click', showTitle);

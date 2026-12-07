@@ -118,7 +118,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       <div class="tension-glow" aria-hidden="true"></div>
       <div class="flow-aura" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
       <div class="fx-layer" id="fx" aria-hidden="true"></div>
-      <div class="loading" id="loading"><div class="loading-circle">${magicCircle()}</div><p class="ld-title">서고의 등불을 켜는 중<span class="ld-dots"><i>.</i><i>.</i><i>.</i></span><br /><small>파이썬 엔진을 불러오고 있어요</small></p><p class="ld-tip"></p></div>
+      <div class="loading" id="loading"><div class="loading-circle">${magicCircle()}</div><p class="ld-title">서고의 등불을 켜는 중<span class="ld-dots"><i>.</i><i>.</i><i>.</i></span><br /><small>파이썬 엔진을 불러오고 있어요</small></p><div class="ld-candles" aria-hidden="true"><span data-s="1"><i></i>두루마리 도착</span><span data-s="2"><i></i>파이썬 깨어남</span><span data-s="3"><i></i>등불 점화</span></div><p class="ld-tip"></p></div>
     </div>`);
 
   // 배경 마법진: 평소엔 아주 느리게, 타이핑으로 마나가 차오르면 빨라지고 밝아진다
@@ -1173,10 +1173,20 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     tipEl.classList.add('on');
   };
   showTip();
+  // 엔진이 실제로 한 단계씩 준비될 때마다 촛불이 하나씩 켜진다
+  const stepAtStart = grader.step;
+  const offStep = grader.onStep((n) => {
+    loadingEl.querySelectorAll<HTMLElement>('.ld-candles span').forEach((c) => {
+      const lit = Number(c.dataset.s) <= n;
+      if (lit && n > stepAtStart && !c.classList.contains('lit') && loadingEl.isConnected) sfx.chime(Number(c.dataset.s) * 2);
+      c.classList.toggle('lit', lit);
+    });
+  });
   const tipTimer = window.setInterval(() => (loadingEl.isConnected ? showTip() : clearInterval(tipTimer)), 3800);
   grader.ready
     .then(() => {
       clearInterval(tipTimer);
+      offStep();
       if (ended) return;
       loadingEl.remove();
       (rush ? Promise.resolve() : introduceType(stage.type))
@@ -1187,6 +1197,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     })
     .catch((err) => {
       clearInterval(tipTimer);
+      offStep();
       loadingEl.innerHTML = `<p>서고의 등불이 켜지지 않았어요.<br><small>파이썬 엔진을 불러오지 못했어요: ${escapeHtml(String(err))}</small></p>
         <button class="btn btn-primary" id="reload">다시 시도 ✦</button>`;
       loadingEl.querySelector('#reload')?.addEventListener('click', () => location.reload());

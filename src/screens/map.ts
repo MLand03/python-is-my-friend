@@ -97,7 +97,7 @@ export function showMap(chapterIndex?: number) {
       const current = lit && (progress.stars[stages[i + 1].id] ?? 0) > 0
         ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="current" style="animation-delay:${1 + i * 0.7}s" pathLength="1" />`
         : '';
-      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${lit ? 'lit' : ''}" style="animation-delay:${i * 0.25}s" pathLength="1" />${current}`;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${lit ? 'lit' : ''}" data-a="${i}" data-b="${i + 1}" style="animation-delay:${i * 0.25}s" pathLength="1" />${current}`;
     })
     .join('');
 
@@ -252,6 +252,7 @@ export function showMap(chapterIndex?: number) {
   rollTotal(el, total);
   ambience(el);
   questCall(el);
+  lineTouch(el);
   wanderer(el.querySelector<HTMLElement>('.map-screen') ?? el, 40000);
   maybeAurora(el.querySelector<HTMLElement>('.map-screen') ?? el);
   bookshelves(el.querySelector<HTMLElement>('.map-screen') ?? el);
@@ -455,6 +456,27 @@ function rollTotal(el: HTMLElement, total: number) {
     else setTimeout(() => box.classList.remove('tick'), 400);
   };
   setTimeout(step, 700);
+}
+
+/** 별에 머물면 그 별에 닿은 별자리 선이 함께 밝아진다 */
+function lineTouch(el: HTMLElement) {
+  const field = el.querySelector<HTMLElement>('.constellation');
+  if (!field) return;
+  let on = -1;
+  const set = (i: number) => {
+    if (i === on) return;
+    on = i;
+    field.querySelectorAll('line.touch').forEach((l) => l.classList.remove('touch'));
+    if (i >= 0) field.querySelectorAll(`line[data-a="${i}"], line[data-b="${i}"]`).forEach((l) => l.classList.add('touch'));
+  };
+  const pick = (e: Event) => {
+    const n = (e.target as HTMLElement).closest<HTMLElement>('.star-node:not(.locked)');
+    set(n ? Number(n.dataset.i) : -1);
+  };
+  field.addEventListener('pointerover', pick);
+  field.addEventListener('focusin', pick);
+  field.addEventListener('pointerleave', () => set(-1));
+  field.addEventListener('focusout', () => set(-1));
 }
 
 /** 지도에서 한참(16초) 머뭇거리면, 첫 열린 별 위의 의뢰인이 폴짝 뛰며 말을 건다 (지도 한 번에 한 번) */

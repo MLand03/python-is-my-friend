@@ -2205,3 +2205,12 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 @keyframes aurora-in { from { opacity: 0; } }
 @keyframes aurora-wave { 0% { transform: translateX(-4%) skewX(-8deg) scaleY(.9); } 50% { transform: translateX(3%) skewX(6deg) scaleY(1.1); } 100% { transform: translateX(-2%) skewX(-3deg) scaleY(.95); } }
 .reduce-motion .aurora i { animation: none; }
+
+/* 단번에: 힌트 없이 한 번에 맞힌 의뢰는 띠가 금빛으로 물들고 빛이 한 번 스쳐 감 */
+.scroll.done.clean { border-color: var(--gold); color: var(--gold); position: relative; overflow: hidden;
+  background: linear-gradient(160deg, rgba(232, 196, 106, .14), rgba(232, 196, 106, .03)); }
+.scroll.done.clean.fresh::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 246, 216, .55), transparent); animation: clean-sweep 1.1s ease-out .2s both; }
+.scroll .clean-mark { color: var(--gold); text-shadow: 0 0 6px rgba(232, 196, 106, .6); letter-spacing: .04em; }
+@keyframes clean-sweep { to { left: 120%; } }
+.reduce-motion .scroll.done.clean.fresh::after { display: none; }

@@ -132,7 +132,9 @@ export function showTitle() {
 /** 시간대에 따라 서고가 건네는 인사가 달라진다 */
 function greeting(returning: boolean): string {
   const h = new Date().getHours();
-  const who = returning ? `다시 오셨군요, ${escapeHtml(apprentice())}.` : `어서 오세요, ${escapeHtml(apprentice())}.`;
+  // 견습생 이름은 깃펜으로 서명하듯 왼쪽부터 써진다
+  const sign = `<span class="sign">${escapeHtml(apprentice())}<i aria-hidden="true"></i></span>`;
+  const who = returning ? `다시 오셨군요, ${sign}.` : `어서 오세요, ${sign}.`;
   const line =
     h < 5 ? '새벽 별이 가장 또렷한 시간이에요. 너무 늦지 않게 쉬어 가세요.'
     : h < 9 ? '아침 햇살에 서고의 별빛이 옅어지기 전에 한 주문 어때요?'

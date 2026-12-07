@@ -2103,3 +2103,17 @@ pre.my-spell { border-color: rgba(92, 225, 230, .35); box-shadow: inset 0 0 12px
 @keyframes bell-note { 0% { opacity: 0; filter: blur(6px); margin-top: -6px; } 12%, 80% { opacity: 1; filter: none; margin-top: 0; } 100% { opacity: 0; filter: blur(4px); margin-top: -10px; } }
 .reduce-motion .hour-bell { animation: bell-fade 6.2s linear forwards; }
 @keyframes bell-fade { 0%, 100% { opacity: 0; } 8%, 85% { opacity: 1; } }
+
+/* 연말 별빛 전구 줄 */
+.garland { position: absolute; top: 0; left: 0; right: 0; height: 100px; z-index: 2; pointer-events: none; }
+.garland svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.garland path { fill: none; stroke: rgba(40, 30, 20, .85); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.garland .bulb { position: absolute; width: 9px; height: 13px; margin-left: -4.5px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 40% 35%, #fff 0 18%, var(--c) 45%); pointer-events: auto; cursor: pointer;
+  box-shadow: 0 0 8px var(--c), 0 0 18px var(--c); animation: bulb-twinkle 2.4s ease-in-out infinite; }
+.garland .bulb::before { content: ''; position: absolute; top: -4px; left: 2.5px; width: 4px; height: 5px; border-radius: 1px; background: #4a3d2a; }
+.garland .bulb.pop { animation: bulb-pop .6s ease-out; }
+@keyframes bulb-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; box-shadow: 0 0 3px var(--c); } }
+@keyframes bulb-pop { 30% { transform: scale(1.6); box-shadow: 0 0 14px #fff, 0 0 34px var(--c); } }
+.reduce-motion .garland .bulb, .lite .garland .bulb { animation: none; }
+@media (max-width: 640px) { .garland .bulb:nth-child(odd) { display: none; } }

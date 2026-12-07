@@ -46,3 +46,45 @@ export function horizonClass(d = new Date()): string {
   if (h >= 17 && h < 20) return 'sky-dusk';
   return '';
 }
+
+/** 연말(12/18 ~ 1/2)이면 true */
+export function isHoliday(d = new Date()) {
+  const m = d.getMonth() + 1;
+  const day = d.getDate();
+  return (m === 12 && day >= 18) || (m === 1 && day <= 2);
+}
+
+/** 연말엔 타이틀 위쪽에 별빛 전구 줄이 두 번 늘어져 걸린다. 전구를 누르면 잠깐 환해진다. */
+export function garland(host: HTMLElement, d = new Date()) {
+  if (!isHoliday(d)) return;
+  const W = 1000;
+  const swags: [number, number, number][] = [[0, 500, 70], [500, 1000, 70]]; // 시작 x, 끝 x, 늘어진 깊이
+  const COLORS = ['#ffd77a', '#c9a2ff', '#7fe7ea', '#ff9cc2'];
+  let path = '';
+  const bulbs: string[] = [];
+  let k = 0;
+  for (const [x0, x1, sag] of swags) {
+    const cx = (x0 + x1) / 2;
+    path += `M${x0},6 Q${cx},${6 + sag * 2} ${x1},6 `;
+    for (let t = 0.08; t < 0.95; t += 0.105) {
+      // 2차 베지어 위의 점
+      const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+      const y = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * (6 + sag * 2) + t * t * 6;
+      const c = COLORS[k % COLORS.length];
+      bulbs.push(`<i class="bulb" style="--c:${c};left:${(x / 10).toFixed(2)}%;top:${y.toFixed(1)}px;animation-delay:${(-(k * 0.37) % 2.4).toFixed(2)}s"></i>`);
+      k++;
+    }
+  }
+  const el = document.createElement('div');
+  el.className = 'garland';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<svg viewBox="0 0 ${W} 100" preserveAspectRatio="none"><path d="${path}" /></svg>${bulbs.join('')}`;
+  el.addEventListener('pointerdown', (e) => {
+    const b = (e.target as Element).closest('.bulb');
+    if (!b) return;
+    b.classList.remove('pop');
+    void (b as HTMLElement).offsetWidth;
+    b.classList.add('pop');
+  });
+  host.appendChild(el);
+}

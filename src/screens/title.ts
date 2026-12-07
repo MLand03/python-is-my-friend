@@ -12,7 +12,7 @@ import { settings } from '../settings';
 import { startRush } from './result';
 import { driftRunes } from '../fx/runeDrift';
 import { wanderer } from '../fx/wanderer';
-import { snowfall, seasonLine, horizonClass } from '../fx/season';
+import { snowfall, seasonLine, horizonClass, garland } from '../fx/season';
 import { moonBadge, moonPhase, moonName, daysToFull } from '../fx/moon';
 
 let firstShow = true;
@@ -71,6 +71,7 @@ export function showTitle() {
   titleChime(el);
   titleLantern(el);
   snowfall(el.querySelector<HTMLElement>('.title-screen') ?? el);
+  garland(el.querySelector<HTMLElement>('.title-screen') ?? el);
   wanderer(el.querySelector<HTMLElement>('.title-screen') ?? el);
   driftRunes(el.querySelector<HTMLElement>('.title-screen') ?? el, 3200);
   let opening = false;

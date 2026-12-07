@@ -394,6 +394,24 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     setTimeout(() => b.classList.add('out'), 2800);
     setTimeout(() => b.remove(), 3300);
   }
+  /** 주문이 풀리는 순간: 주문서 한가운데서 금빛 파문 두 겹이 화면 끝까지 번진다 */
+  function castRipple(x: number, y: number) {
+    if (settings.reduceMotion) return;
+    const layer = $(el, '#fx');
+    const lr = layer.getBoundingClientRect();
+    const reach = Math.hypot(Math.max(x - lr.left, lr.right - x), Math.max(y - lr.top, lr.bottom - y)) * 2;
+    for (const [k, delay] of [[0, 420], [1, 600]] as const) {
+      if (settings.lite && k) break;
+      const ring = document.createElement('i');
+      ring.className = `cast-ripple${k ? ' late' : ''}`;
+      ring.style.left = `${x - lr.left}px`;
+      ring.style.top = `${y - lr.top}px`;
+      ring.style.setProperty('--reach', `${Math.round(reach)}px`);
+      ring.style.animationDelay = `${delay}ms`;
+      layer.appendChild(ring);
+      setTimeout(() => ring.remove(), delay + 1300);
+    }
+  }
   function log(text: string, cls = '') {
     cancelAnimationFrame(typingRaf);
     srConsole.textContent = text;
@@ -708,6 +726,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       workEl.appendChild(fx);
       const r = workEl.getBoundingClientRect();
       setTimeout(() => burst(r.left + r.width / 2, r.top + r.height / 2, 120), 450);
+      castRipple(r.left + r.width / 2, r.top + r.height / 2);
       // 주문의 빛이 구슬이 되어 의뢰 두루마리로 날아가 봉인한다
       const doneIdx = idx;
       const scrollEl = railEl.children[doneIdx] as HTMLElement | undefined;

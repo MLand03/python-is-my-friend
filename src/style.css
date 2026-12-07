@@ -2275,3 +2275,14 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 .explain-card .ec-gist { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
 .explain-card[open] .ec-gist { visibility: hidden; }
 .explain-card .ec-miss { flex: none; font-style: normal; font-size: 11px; color: #ff9ccf; border: 1px solid rgba(255, 111, 181, .5); border-radius: 999px; padding: 1px 8px; }
+
+/* 계절 입자: 봄 꽃잎 / 여름 반딧불 / 가을 낙엽 (겨울 눈은 기본 .snowfall i) */
+.snowfall.season-spring i { border-radius: 80% 0 80% 0; box-shadow: 0 0 6px rgba(255, 190, 220, .5);
+  background: linear-gradient(135deg, #ffe3f0, #ffb2d3 70%); animation: snow-fall linear infinite, petal-sway ease-in-out infinite alternate; }
+.snowfall.season-autumn i { border-radius: 70% 0 70% 0; box-shadow: 0 0 6px rgba(255, 200, 110, .45);
+  background: linear-gradient(135deg, #ffe08a, #e89a3c 75%); animation: snow-fall linear infinite, petal-sway ease-in-out infinite alternate; }
+@keyframes petal-sway { from { translate: calc(var(--sway) * -1) 0; rotate: 0deg; } to { translate: var(--sway) 0; rotate: var(--spin); } }
+.snowfall.season-summer i { background: radial-gradient(circle, #fbffc8, rgba(200, 255, 120, .7) 55%, transparent 72%);
+  box-shadow: 0 0 10px 3px rgba(200, 255, 120, .45); animation: firefly-drift ease-in-out infinite alternate, firefly-blink ease-in-out infinite; }
+@keyframes firefly-drift { from { translate: calc(var(--sway) * -1) 12px; } to { translate: var(--sway) -18px; } }
+@keyframes firefly-blink { 0%, 100% { opacity: .15; } 45%, 60% { opacity: 1; } }

@@ -14,26 +14,41 @@ export function seasonLine(d = new Date()): string {
   if (m === 12 && day === 31) return ' 한 해의 마지막 밤, 서고의 등불이 늦게까지 켜져 있어요.';
   if (m === 1 && day === 1) return ' 새해 첫 별이 떴어요! 올해의 첫 주문을 시전해 볼까요?';
   if (settings.rain) return ' 창밖엔 비가 잔잔히 내리고 있어요. 공부하기 좋은 소리예요.';
-  if (isWinter(d)) return ' 창밖엔 별가루 같은 눈이 내리고 있어요.';
-  return '';
+  const season = seasonOf(d);
+  if (season === 'winter') return ' 창밖엔 별가루 같은 눈이 내리고 있어요.';
+  if (season === 'spring') return ' 창틈으로 별빛 꽃잎이 날아들어요.';
+  if (season === 'summer') return ' 서가 사이로 반딧불이 느긋하게 떠다녀요.';
+  return ' 금빛 낙엽이 창밖으로 천천히 떨어져요.';
 }
 
-/** host에 천천히 내리는 별가루 눈을 깐다. host가 사라지면 저절로 멈춘다. */
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+export function seasonOf(d = new Date()): Season {
+  const m = d.getMonth() + 1;
+  return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+}
+
+/**
+ * host에 계절의 입자를 깐다: 봄엔 별빛 꽃잎, 여름엔 반딧불, 가을엔 금빛 낙엽, 겨울엔 별가루 눈.
+ * host가 사라지면 함께 사라진다. (함수 이름은 예전 그대로 둠)
+ */
 export function snowfall(host: HTMLElement, d = new Date()) {
-  if (!isWinter(d) || settings.reduceMotion || settings.rain) return; // 비가 오는 날엔 눈 대신 비
+  if (settings.reduceMotion || settings.rain) return; // 비가 오는 날엔 비만
+  const season = seasonOf(d);
   const layer = document.createElement('div');
-  layer.className = 'snowfall';
+  layer.className = `snowfall season-${season}`;
   layer.setAttribute('aria-hidden', 'true');
-  const n = settings.lite ? 16 : 40;
+  const n = Math.round((settings.lite ? 16 : 40) * (season === 'summer' ? 0.55 : season === 'winter' ? 1 : 0.6));
   for (let i = 0; i < n; i++) {
     const f = document.createElement('i');
-    const size = 3 + Math.random() * 5;
+    const size = season === 'winter' ? 3 + Math.random() * 5 : season === 'summer' ? 3 + Math.random() * 3 : 7 + Math.random() * 6;
     f.style.left = `${Math.random() * 100}%`;
     f.style.width = f.style.height = `${size}px`;
     f.style.opacity = `${0.5 + Math.random() * 0.45}`;
     f.style.animationDuration = `${9 + Math.random() * 10}s, ${3 + Math.random() * 3}s`;
     f.style.animationDelay = `${-Math.random() * 18}s, ${-Math.random() * 3}s`;
     f.style.setProperty('--sway', `${10 + Math.random() * 30}px`);
+    f.style.setProperty('--spin', `${(Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360)}deg`);
+    if (season === 'summer') f.style.top = `${30 + Math.random() * 65}%`;
     layer.appendChild(f);
   }
   host.prepend(layer);

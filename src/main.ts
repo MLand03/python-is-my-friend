@@ -1,7 +1,7 @@
 import { initRestNote } from './fx/restNote';
 import { initHourBell } from './fx/hourBell';
 import './style.css';
-import { startSky, initCursorDust, catchMeteor, burst, runeWord } from './stars';
+import { startSky, initCursorDust, catchMeteor, burst, runeWord, setOnMeteor } from './stars';
 import { WISHES } from './lore';
 import { stats, checkAchievements } from './achievements';
 import { saveProgress } from './progress';
@@ -38,6 +38,11 @@ document.addEventListener(
   true,
 );
 initRestNote();
+// 타이틀·지도에서 별똥별이 지나가면 그 쪽 하늘에서 작은 바람 소리 (두 번에 한 번꼴, 의뢰 중엔 조용히)
+setOnMeteor((x) => {
+  if (document.hidden || Math.random() < 0.5 || !document.querySelector('.title-screen, .map-screen')) return;
+  soundAt(x, () => sfx.meteor());
+});
 // 모든 버튼에 가벼운 클릭음
 document.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button');

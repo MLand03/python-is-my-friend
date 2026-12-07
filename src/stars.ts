@@ -25,6 +25,11 @@ let mouseY = 0.5;
 let nextMeteor = 200;
 /** 유성우가 내리는 밤엔 별똥별이 몇 배 자주, 한 복사점(오른쪽 위)에서 쏟아진다 */
 let meteorRate = 1;
+/** 별똥별이 생길 때 알려 줄 곳 (소리를 붙이는 쪽에서 등록. 하늘은 소리 모듈을 모른다) */
+let onMeteor: ((x: number) => void) | null = null;
+export function setOnMeteor(fn: ((x: number) => void) | null) {
+  onMeteor = fn;
+}
 export function setMeteorRate(rate: number) {
   meteorRate = Math.max(1, rate);
   nextMeteor = Math.min(nextMeteor, 120);
@@ -257,8 +262,10 @@ function frame() {
   if (--nextMeteor <= 0) {
     nextMeteor = (300 + Math.random() * 500) / meteorRate;
     const fromLeft = meteorRate > 1 ? false : Math.random() < 0.5;
+    const mx = fromLeft ? Math.random() * w * 0.5 : w * 0.5 + Math.random() * w * 0.5;
+    onMeteor?.(mx);
     meteors.push({
-      x: fromLeft ? Math.random() * w * 0.5 : w * 0.5 + Math.random() * w * 0.5,
+      x: mx,
       y: Math.random() * h * 0.4,
       vx: (fromLeft ? 1 : -1) * (7 + Math.random() * 5),
       vy: 3 + Math.random() * 3,

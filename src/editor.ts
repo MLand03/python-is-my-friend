@@ -217,6 +217,22 @@ function strayInk(inserted: string, state: EditorState, x: number, y: number) {
   runeWord(Math.max(150, Math.min(innerWidth - 150, x)), y - 6, hangul ? '한글은 "따옴표" 안이나 # 뒤에만 ✎' : '전각 기호예요. 영문 자판으로 바꿔 볼까요?', '#ff9fc8', 'stray', 2600);
 }
 
+// 잊은 콜론: if/for/def… 줄에서 Enter를 쳤는데 줄 끝에 ':'가 없으면 귀띔한다 (괄호가 아직 열려 있으면 여러 줄 쓰기라 넘어간다)
+let colonAt = -Infinity;
+function forgotColon(state: EditorState, x: number, y: number) {
+  const now = performance.now();
+  if (now - colonAt < 12000) return;
+  const cur = state.doc.lineAt(state.selection.main.head);
+  if (cur.number < 2) return;
+  const prev = state.doc.line(cur.number - 1).text.replace(/#.*$/, '').trimEnd();
+  const m = /^\s*(if|elif|else|for|while|def|class|try|except|finally|with)\b/.exec(prev);
+  if (!m || prev.endsWith(':') || prev.endsWith('\\')) return;
+  const open = (prev.match(/[([{]/g) ?? []).length - (prev.match(/[)\]}]/g) ?? []).length;
+  if (open > 0) return;
+  colonAt = now;
+  runeWord(Math.max(150, Math.min(innerWidth - 150, x)), y - 30, `${m[1]} 줄 끝에 : 를 잊었나요?`, '#ff9fc8', 'stray', 2600);
+}
+
 export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorView {
   const extensions = [
     basicSetup,
@@ -264,6 +280,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         manaPulse();
         typingZone(u.view);
         if (c && inserted) strayInk(inserted, u.state, c.left, c.top);
+        if (c && inserted.includes('\n')) forgotColon(u.state, c.left, c.top);
         if (c && /^[ :(]$/.test(inserted)) {
           const head = u.state.selection.main.head;
           const line = u.state.doc.lineAt(head);

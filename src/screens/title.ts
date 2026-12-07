@@ -4,7 +4,7 @@ import { magicCircle } from '../fx/magicCircle';
 import { openSettings } from './settings';
 import { showIntro, hasSeen } from './guide';
 import { chapters } from '../content';
-import { progress, chapterStars, defaultChapterIndex, starsToday, streakDays } from '../progress';
+import { progress, chapterStars, defaultChapterIndex, starsToday, streakDays, daysInLibrary } from '../progress';
 import { showEnding } from './ending';
 import { setSkyHue, sparkle } from '../stars';
 import { setBgmFloor, setBgmTension, sfx } from '../audio';
@@ -129,6 +129,10 @@ export function showTitle() {
   el.querySelector('#ending')?.addEventListener('click', () => showEnding(showTitle));
 }
 
+function totalStars(): number {
+  return chapters.reduce((s, c) => s + chapterStars(c), 0);
+}
+
 /** 시간대에 따라 서고가 건네는 인사가 달라진다 */
 function greeting(returning: boolean): string {
   const h = new Date().getHours();
@@ -145,7 +149,12 @@ function greeting(returning: boolean): string {
     : '밤이 깊었어요. 별이 가장 잘 보이는 시간이지요.';
   const moon = moonName(moonPhase());
   const extra = moon === '보름달' ? ' 오늘은 보름달, 주문이 유난히 잘 듣는 밤이에요.' : moon === '삭' ? ' 달이 숨은 밤이라 별빛이 더 진하네요.' : '';
-  return `<b>${who}</b> ${line}${isBirthday() ? seasonLine() : extra || seasonLine()}`;
+  // 서고에 온 지 7·30·50·100·200일째, 그리고 해마다 그날엔 기념 인사
+  const n = daysInLibrary();
+  const anniv = [7, 30, 50, 100, 200].includes(n) || (n > 1 && (n - 1) % 365 === 0)
+    ? (n - 1) % 365 === 0 ? ` 서고에 온 지 꼭 ${(n - 1) / 365}년이 되는 날이에요! 그동안 밝힌 별 ${totalStars()}개가 함께 반짝여요.` : ` 서고에 온 지 ${n}일째예요. 그동안 밝힌 별이 ${totalStars()}개나 돼요!`
+    : '';
+  return `<b>${who}</b> ${line}${isBirthday() ? seasonLine() : anniv || extra || seasonLine()}`;
 }
 
 // ---------- 마우스가 제목 가까이 오면 그 자리 글자가 등불처럼 밝아진다 ----------

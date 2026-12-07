@@ -233,6 +233,26 @@ function forgotColon(state: EditorState, x: number, y: number) {
   runeWord(Math.max(150, Math.min(innerWidth - 150, x)), y - 30, `${m[1]} 줄 끝에 : 를 잊었나요?`, '#ff9fc8', 'stray', 2600);
 }
 
+// 흔한 헛디딤: 괄호 없는 print, 조건문 속 = 하나 (따옴표·주석 밖에서만, 10초에 한 번)
+let slipAt = -Infinity;
+function commonSlip(inserted: string, state: EditorState, x: number, y: number) {
+  const now = performance.now();
+  if (now - slipAt < 10000) return;
+  const head = state.selection.main.head;
+  const line = state.doc.lineAt(head);
+  const before = line.text.slice(0, head - line.from);
+  let say = '';
+  if (/^["']{1,2}$/.test(inserted) && /(^|[^\w.])print\s+["']$/.test(before)) say = 'print 다음엔 괄호 ( ) 로 감싸요: print("…")';
+  else if (inserted === ':' && inkKind(state) === 'char') {
+    const cond = /^\s*(if|elif|while)\b(.*):$/.exec(before.replace(/#.*$/, ''));
+    // 문자열을 걷어 낸 조건에 =가 홀로 있으면 (==, !=, <=, >=, := 가 아닌)
+    if (cond && /(^|[^=!<>:])=([^=]|$)/.test(cond[2].replace(/(["']).*?\1/g, '""'))) say = '비교는 == 예요. = 는 값을 담을 때 써요';
+  }
+  if (!say) return;
+  slipAt = now;
+  runeWord(Math.max(160, Math.min(innerWidth - 160, x)), y - 6, say, '#ff9fc8', 'stray', 2800);
+}
+
 export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorView {
   const extensions = [
     basicSetup,
@@ -281,6 +301,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         typingZone(u.view);
         if (c && inserted) strayInk(inserted, u.state, c.left, c.top);
         if (c && inserted.includes('\n')) forgotColon(u.state, c.left, c.top);
+        if (c && inserted) commonSlip(inserted, u.state, c.left, c.top);
         if (c && /^[ :(]$/.test(inserted)) {
           const head = u.state.selection.main.head;
           const line = u.state.doc.lineAt(head);

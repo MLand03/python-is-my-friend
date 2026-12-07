@@ -2391,3 +2391,17 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 .star-peek .pk-name { float: right; margin-left: 10px; font-size: 12px; color: #cfe3ff; letter-spacing: 0.06em; text-shadow: 0 0 8px rgba(160, 200, 255, 0.6); }
 .first-clear b { color: #fff3cf; text-shadow: 0 0 10px rgba(255, 220, 140, 0.8); }
 .star-named { margin: -4px 0 6px; font-size: 13px; color: #cfe3ff; letter-spacing: 0.12em; opacity: 0.8; }
+
+/* 이 의뢰로 밝힐 별: 풀 때마다 조금씩 밝아진다 */
+.hud-star { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; font-size: 12px; color: rgba(207, 227, 255, calc(0.45 + var(--lit) * 0.55)); letter-spacing: 0.08em; }
+.hud-star em { font-style: normal; }
+.hud-star i {
+  font-style: normal; font-size: 15px; line-height: 1; color: #ffe7a8;
+  opacity: calc(0.3 + var(--lit) * 0.7);
+  text-shadow: 0 0 calc(2px + var(--lit) * 10px) rgba(255, 225, 150, calc(0.3 + var(--lit) * 0.7));
+  transform: scale(calc(0.8 + var(--lit) * 0.4));
+  transition: opacity 0.8s, transform 0.8s, text-shadow 0.8s;
+}
+.hud-star.kindled i { opacity: 1; transform: scale(1.5) rotate(45deg); text-shadow: 0 0 12px #ffe7a8, 0 0 4px #fff; }
+.hud-star.kindled { color: #fff3cf; }
+@media (max-width: 640px) { .hud-star em { display: none; } }

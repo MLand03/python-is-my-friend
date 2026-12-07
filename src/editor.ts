@@ -38,6 +38,13 @@ const astraTheme = EditorView.theme(
     },
     '.cm-cursor': { borderLeftColor: '#5ce1e6', borderLeftWidth: '2px', boxShadow: '0 0 8px 1px rgba(92,225,230,0.8)' },
     '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: 'rgba(124,92,230,0.35)' },
+    // 낱말을 고르면 주문서 속 같은 이름의 룬들이 금빛으로 함께 공명한다
+    '.cm-selectionMatch': {
+      backgroundColor: 'rgba(232,196,106,0.14)', borderRadius: '3px', color: '#ffe6a0',
+      boxShadow: 'inset 0 -1px 0 rgba(255,220,140,0.8), 0 0 8px rgba(232,196,106,0.35)',
+      textShadow: '0 0 6px rgba(232,196,106,0.8)', animation: 'rune-echo 1.6s ease-in-out infinite',
+    },
+    '.cm-selectionMatch-main': { animation: 'none', boxShadow: 'inset 0 -1px 0 rgba(255,220,140,0.8)' },
   },
   { dark: true },
 );

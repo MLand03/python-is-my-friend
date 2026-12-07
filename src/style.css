@@ -2493,3 +2493,11 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 @media (max-width: 640px) { .lucky-cat { right: 8px; font-size: 26px; } }
 .reduce-motion .lucky-cat, .reduce-motion .lucky-cat span { animation: none; }
 .lucky-cat .wander-say { left: auto; right: 0; transform: none; }
+
+/* 머뭇거리면 의뢰인이 폴짝 뛰며 부른다 */
+.quest-giver.qg-hop { animation: qg-hop .9s ease-out; }
+@keyframes qg-hop { 0%, 100% { margin-bottom: 0; } 20% { margin-bottom: 14px; } 40% { margin-bottom: 0; } 60% { margin-bottom: 7px; } 80% { margin-bottom: 0; } }
+.qg-call { position: absolute; left: 50%; bottom: calc(100% + 40px); transform: translateX(-50%); white-space: nowrap; pointer-events: none; z-index: 5;
+  font: 12px var(--font-ui); color: #fff3d6; padding: 4px 10px; border-radius: 999px; background: rgba(20, 14, 44, .92);
+  border: 1px solid rgba(232, 196, 106, .5); box-shadow: 0 0 12px rgba(232, 196, 106, .3); animation: seal-say-in .3s ease-out; transition: opacity .4s; }
+.qg-call.out { opacity: 0; }

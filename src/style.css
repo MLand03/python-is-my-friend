@@ -2333,3 +2333,23 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 @keyframes arrive-flare {
   50% { transform: scale(1.25); filter: brightness(1.8) drop-shadow(0 0 12px #ffe7a8); }
 }
+
+/* 나의 하늘: 끝까지 밝힌 층의 작은 별자리 */
+.my-sky { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.my-con {
+  position: absolute;
+  width: clamp(54px, 7vw, 86px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(var(--rot));
+  opacity: 0;
+  animation: my-con-in 2.4s ease-out forwards;
+}
+.my-con svg { width: 100%; height: 100%; overflow: visible; }
+.my-con path { fill: none; stroke: rgba(255, 224, 160, 0.28); stroke-width: 0.7; stroke-dasharray: 2 1.6; }
+.my-con circle { fill: #fff3d0; filter: drop-shadow(0 0 2px #ffd98a); animation: my-twinkle 4.5s ease-in-out infinite; }
+.my-con.perfect path { stroke: rgba(255, 246, 220, 0.45); stroke-dasharray: none; }
+.my-con.perfect circle { fill: #fff; filter: drop-shadow(0 0 3px #fff0c0) drop-shadow(0 0 6px rgba(255, 220, 140, 0.6)); }
+@keyframes my-con-in { to { opacity: 0.85; } }
+@keyframes my-twinkle { 50% { opacity: 0.45; } }
+.reduce-motion .my-con, .lite .my-con { animation: none; opacity: 0.85; }
+.reduce-motion .my-con circle, .lite .my-con circle { animation: none; }

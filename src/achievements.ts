@@ -111,6 +111,10 @@ export function checkAchievements(): Achievement[] {
   const fresh = ACHIEVEMENTS.filter((a) => !have.has(a.id) && a.done());
   if (!fresh.length) return [];
   progress.achievements = [...have, ...fresh.map((a) => a.id)];
+  const d = new Date();
+  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  progress.achievedAt = { ...(progress.achievedAt ?? {}) };
+  fresh.forEach((a) => (progress.achievedAt![a.id] = day));
   saveProgress();
   fresh.forEach((a, i) => setTimeout(() => toast(a), 900 + i * 1100));
   return fresh;

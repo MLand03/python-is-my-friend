@@ -409,8 +409,14 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
       const step = (t: number) => {
         const n = Math.ceil(text.length * Math.min(1, (t - t0) / dur));
         consoleEl.textContent = text.slice(0, n);
-        if (n < text.length) typingRaf = requestAnimationFrame(step);
-        else linkLines(text);
+        if (n < text.length) {
+          // 글자가 찍히는 자리에 작은 빛 펜촉이 따라다닌다
+          const nib = document.createElement('span');
+          nib.className = 'orb-nib';
+          nib.setAttribute('aria-hidden', 'true');
+          consoleEl.appendChild(nib);
+          typingRaf = requestAnimationFrame(step);
+        } else linkLines(text);
       };
       consoleEl.textContent = '';
       typingRaf = requestAnimationFrame(step);

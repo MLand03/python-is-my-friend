@@ -2286,3 +2286,14 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
   box-shadow: 0 0 10px 3px rgba(200, 255, 120, .45); animation: firefly-drift ease-in-out infinite alternate, firefly-blink ease-in-out infinite; }
 @keyframes firefly-drift { from { translate: calc(var(--sway) * -1) 12px; } to { translate: var(--sway) -18px; } }
 @keyframes firefly-blink { 0%, 100% { opacity: .15; } 45%, 60% { opacity: 1; } }
+
+/* 서고의 책장 실루엣 (화면 아래 양 구석) */
+.bookshelves { position: absolute; inset: auto 0 0 0; height: 0; pointer-events: none; z-index: 0; }
+.bookshelves svg { position: absolute; bottom: 0; width: min(24vw, 260px); height: auto; fill: rgba(8, 6, 22, .55);
+  -webkit-mask-image: linear-gradient(0deg, #000 30%, transparent); mask-image: linear-gradient(0deg, #000 30%, transparent); }
+.bookshelves svg:first-child { left: 0; }
+.bookshelves svg.flip { right: 0; transform: scaleX(-1); }
+.bookshelves .glint { fill: rgba(232, 196, 106, .55); animation: glint 6s ease-in-out infinite; }
+@keyframes glint { 0%, 70%, 100% { fill: rgba(232, 196, 106, .25); } 80% { fill: rgba(255, 232, 170, .9); } }
+@media (max-width: 640px) { .bookshelves svg { width: 34vw; opacity: .7; } }
+.lite .bookshelves .glint, .reduce-motion .bookshelves .glint { animation: none; }

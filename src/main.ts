@@ -1,3 +1,4 @@
+import { initHourBell } from './fx/hourBell';
 import './style.css';
 import { startSky, initCursorDust, catchMeteor, burst, runeWord } from './stars';
 import { WISHES } from './lore';
@@ -23,6 +24,7 @@ applyDocumentSettings();
 unlockAudioOnGesture();
 initCursorDust();
 initShortcutCard();
+initHourBell();
 // 모든 버튼에 가벼운 클릭음
 document.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button');

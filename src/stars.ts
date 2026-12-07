@@ -580,6 +580,29 @@ export function runeWord(x: number, y: number, label: string, color: string, cls
   setTimeout(() => d.remove(), ms);
 }
 
+/** 지운 글자는 그냥 사라지지 않고 재가 되어 한 글자씩 아래로 흩어진다 (한 번에 14자까지, 동시에 40조각까지). */
+let ashLive = 0;
+export function inkAsh(x: number, y: number, text: string, charW = 9) {
+  if (settings.reduceMotion || settings.lite) return;
+  const chars = [...text].slice(-14);
+  const host = layer();
+  chars.forEach((ch, i) => {
+    if (!ch.trim() || ashLive > 40) return;
+    ashLive++;
+    const d = document.createElement('i');
+    d.className = 'ink-ash';
+    d.textContent = ch;
+    d.style.left = `${x + i * charW}px`;
+    d.style.top = `${y}px`;
+    d.style.setProperty('--dx', `${(Math.random() - 0.5) * 26}px`);
+    d.style.setProperty('--dy', `${18 + Math.random() * 22}px`);
+    d.style.setProperty('--r', `${(Math.random() - 0.5) * 70}deg`);
+    d.style.animationDelay = `${Math.min(i, 8) * 18}ms`;
+    host.appendChild(d);
+    setTimeout(() => (d.remove(), ashLive--), 1000 + Math.min(i, 8) * 18);
+  });
+}
+
 /** 그 자리를 지나가는 별똥별이 있으면 붙잡는다(꼬리 근처 48px 안). 붙잡으면 그 별똥별은 사라진다. */
 export function catchMeteor(x: number, y: number): boolean {
   for (let i = meteors.length - 1; i >= 0; i--) {

@@ -2752,3 +2752,19 @@ pre.bad .orb-nib { background: linear-gradient(180deg, #ffd6ea, #ff6fb5); box-sh
 }
 @keyframes frost-in { to { opacity: 0.85; } }
 .reduce-motion .window-frost { animation: none; opacity: 0.85; }
+
+/* 지운 글자의 재: 잉크가 식어 잿빛이 되며 아래로 떨어진다 */
+.ink-ash {
+  position: absolute;
+  font: normal calc(16px * var(--font-scale, 1)) / 1.6 'D2Coding', 'JetBrains Mono', Consolas, monospace;
+  color: #d8c9a6;
+  pointer-events: none;
+  z-index: 60;
+  text-shadow: 0 0 6px rgba(232, 196, 106, 0.5);
+  animation: ink-ash 0.95s cubic-bezier(0.4, 0, 0.8, 0.6) both;
+}
+@keyframes ink-ash {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0.9; filter: blur(0); }
+  35% { color: #8d8578; text-shadow: 0 0 3px rgba(255, 160, 90, 0.45); }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.6); opacity: 0; color: #5e5868; filter: blur(1.5px); }
+}

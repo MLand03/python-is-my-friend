@@ -1,4 +1,4 @@
-import { sparkle, manaPulse, runeWord } from './stars';
+import { sparkle, manaPulse, runeWord, inkAsh } from './stars';
 import { sfx, soundAt } from './audio';
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
@@ -299,6 +299,13 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         soundAt(c ? c.left : innerWidth / 2, () => sfx.type(kind));
         manaPulse();
         typingZone(u.view);
+        if (c && !inserted && u.transactions.some((tr) => tr.isUserEvent('delete'))) {
+          let gone = '';
+          u.changes.iterChanges((fa, ta) => (gone += u.startState.doc.sliceString(fa, ta)));
+          // 줄바꿈을 넘는 큰 지우기는 마지막 줄 조각만 재로 날린다
+          const tail = gone.split('\n').pop() ?? '';
+          if (tail.trim()) inkAsh(c.left, c.top, tail, u.view.defaultCharacterWidth);
+        }
         if (c && inserted) strayInk(inserted, u.state, c.left, c.top);
         if (c && inserted.includes('\n')) forgotColon(u.state, c.left, c.top);
         if (c && inserted) commonSlip(inserted, u.state, c.left, c.top);

@@ -258,6 +258,7 @@ export function showMap(chapterIndex?: number) {
   questCall(el);
   lineTouch(el);
   starPull(el);
+  returnZoom(el, chapter);
   wanderer(el.querySelector<HTMLElement>('.map-screen') ?? el, 40000);
   maybeAurora(el.querySelector<HTMLElement>('.map-screen') ?? el);
   bookshelves(el.querySelector<HTMLElement>('.map-screen') ?? el);
@@ -510,6 +511,33 @@ function lineTouch(el: HTMLElement) {
   field.addEventListener('focusin', pick);
   field.addEventListener('pointerleave', () => set(-1));
   field.addEventListener('focusout', () => set(-1));
+}
+
+/** 방금 다녀온 의뢰의 별 (의뢰 화면이 시작될 때 적어 둔다) */
+let playedStage: string | null = null;
+export function notePlayed(stageId: string) {
+  playedStage = stageId;
+}
+/** 의뢰에서 돌아오면 그 별에서 카메라가 뒤로 물러나듯 지도가 펼쳐진다 */
+function returnZoom(el: HTMLElement, chapter: Chapter) {
+  const id = playedStage;
+  playedStage = null;
+  if (!id || settings.reduceMotion) return;
+  const i = chapter.stages.findIndex((s) => s.id === id);
+  const field = el.querySelector<HTMLElement>('.constellation');
+  const node = field?.querySelector<HTMLElement>(`.star-node[data-i="${i}"]`);
+  if (!field || !node) return;
+  const f = field.getBoundingClientRect();
+  const r = (node.querySelector('.core') ?? node).getBoundingClientRect();
+  field.style.transformOrigin = `${r.left + r.width / 2 - f.left}px ${r.top + r.height / 2 - f.top}px`;
+  field.classList.add('return-zoom');
+  node.classList.add('returned');
+  field.addEventListener('animationend', (e) => {
+    if (e.target !== field) return;
+    field.classList.remove('return-zoom');
+    field.style.transformOrigin = '';
+  });
+  setTimeout(() => node.classList.remove('returned'), 2200);
 }
 
 /** 별의 인력: 마우스가 다가가면 근처의 열린 별이 그쪽으로 살짝 기울며 밝아진다 (마우스가 있는 PC만) */

@@ -2543,3 +2543,8 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 @media (max-width: 760px) { .orb-ball { transform: scale(.75); transform-origin: 100% 100%; right: -4px; bottom: -4px; } .orb pre { padding-right: 52px; } }
 .lite .orb-ball b::before, .reduce-motion .orb-ball b::before { animation: none; }
 .next-star-name { display: block; margin-top: 3px; font-size: 12px; color: #cfe3ff; letter-spacing: .1em; text-shadow: 0 0 8px rgba(160, 200, 255, .55); }
+
+/* 별에 머물면 닿은 별자리 선이 함께 밝아진다 */
+.constellation line { transition: stroke .3s, stroke-width .3s; }
+.constellation line.touch:not(.current) { stroke: rgba(200, 220, 255, .75); stroke-width: 0.45; stroke-dasharray: none; }
+.constellation line.lit.touch:not(.current) { stroke: #fff0c2; stroke-width: 0.6; filter: drop-shadow(0 0 1.5px #ffd98a); }

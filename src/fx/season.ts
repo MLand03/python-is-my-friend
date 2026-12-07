@@ -104,3 +104,17 @@ export function garland(host: HTMLElement, d = new Date()) {
   });
   host.appendChild(el);
 }
+
+/**
+ * 새벽(5~8시)이나 비 오는 날엔 서고 바닥에 옅은 안개가 느릿느릿 흐른다.
+ * force: 테스트용으로 시간과 상관없이 안개를 깐다.
+ */
+export function lowMist(host: HTMLElement, force = false) {
+  const raining = document.documentElement.classList.contains('raining');
+  if (!force && horizonClass() !== 'sky-dawn' && !raining) return;
+  const el = document.createElement('div');
+  el.className = `low-mist ${raining ? 'rainy' : ''}`;
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<i></i><i></i><i></i>';
+  host.appendChild(el);
+}

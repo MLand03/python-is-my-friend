@@ -2429,3 +2429,16 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 @keyframes rune-echo { 50% { background-color: rgba(232, 196, 106, 0.26); box-shadow: inset 0 -1px 0 rgba(255, 230, 160, 1), 0 0 12px rgba(232, 196, 106, 0.55); } }
 .reduce-motion .cm-selectionMatch { animation: none !important; }
 ::selection { background: rgba(124, 92, 230, 0.45); color: #fff6dc; }
+
+/* 새벽·비 오는 날 바닥에 깔리는 안개 */
+.low-mist { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; z-index: 1; overflow: hidden;
+  -webkit-mask-image: linear-gradient(0deg, #000 35%, transparent); mask-image: linear-gradient(0deg, #000 35%, transparent); }
+.low-mist i { position: absolute; bottom: -20%; left: -50%; width: 200%; height: 90%; border-radius: 50%;
+  background: radial-gradient(ellipse at 30% 60%, rgba(220, 225, 255, .16), transparent 60%), radial-gradient(ellipse at 75% 50%, rgba(255, 220, 230, .12), transparent 55%);
+  filter: blur(18px); animation: mist-drift 48s linear infinite; }
+.low-mist i:nth-child(2) { bottom: -5%; height: 70%; opacity: .8; animation-duration: 66s; animation-direction: reverse; }
+.low-mist i:nth-child(3) { bottom: -30%; opacity: .6; animation-duration: 90s; animation-delay: -30s; }
+.low-mist.rainy i { background: radial-gradient(ellipse at 30% 60%, rgba(170, 190, 230, .18), transparent 60%), radial-gradient(ellipse at 75% 50%, rgba(150, 170, 220, .14), transparent 55%); }
+@keyframes mist-drift { 0% { transform: translateX(0); } 50% { transform: translateX(20%); } 100% { transform: translateX(0); } }
+.lite .low-mist i { filter: none; animation: none; }
+.reduce-motion .low-mist i { animation: none; }

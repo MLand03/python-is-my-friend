@@ -3,6 +3,8 @@ import { settings, onSettings } from './settings';
 
 let ctx: AudioContext | null = null;
 let sfxBus: GainNode;
+/** 중요한 순간(정답·실패·업적)에 배경음을 잠깐 낮춰 효과음이 또렷하게 들리게 하는 마디 */
+let bgmDuck: GainNode | null = null;
 let bgmBus: GainNode;
 let bgmFilter: BiquadFilterNode;
 let reverb: ConvolverNode;
@@ -44,7 +46,8 @@ function ensure(): AudioContext | null {
   bgmFilter.type = 'lowpass';
   bgmFilter.frequency.value = 12000;
   bgmFilter.Q.value = 0.7;
-  bgmBus.connect(bgmFilter);
+  bgmDuck = ctx.createGain();
+  bgmBus.connect(bgmDuck).connect(bgmFilter);
   bgmFilter.connect(master);
   bgmFilter.connect(reverb);
   onSettings((s) => {
@@ -221,6 +224,16 @@ function tone({ freq, dur, type = 'sine', gain: g0 = 0.3, delay = 0, attack = 0.
   osc.stop(t + dur + 0.05);
 }
 
+/** 배경음 잠깐 낮추기: depth만큼 줄였다가 hold초 뒤 천천히 돌아온다 */
+function duck(depth = 0.45, hold = 0.6) {
+  if (!ctx || !bgmDuck) return;
+  const t = ctx.currentTime;
+  const g = bgmDuck.gain;
+  g.cancelScheduledValues(t);
+  g.setTargetAtTime(1 - depth, t, 0.04);
+  g.setTargetAtTime(1, t + hold, 0.35);
+}
+
 /** 맑은 종소리: 기본음 + 비정수배 배음 */
 function bell(freq: number, delay = 0, gain = 0.25) {
   tone({ freq, dur: 1.6, gain, delay, type: 'sine' });
@@ -269,6 +282,7 @@ export const sfx = {
   },
   /** 정답: 콤보가 쌓일수록 음이 한 칸씩 올라간다 */
   success(combo: number) {
+    duck(0.4, 0.5);
     const step = Math.min(PENTA.length - 3, Math.max(0, combo - 1));
     bell(hz(PENTA[step]), 0, 0.22);
     bell(hz(PENTA[step + 2]), 0.09, 0.18);
@@ -276,6 +290,7 @@ export const sfx = {
     buzz(combo >= 4 ? [12, 30, 12, 30, 20] : [14]);
   },
   fail() {
+    duck(0.35, 0.5);
     tone({ freq: 196, dur: 0.45, gain: 0.25, type: 'sawtooth', slideTo: 140 });
     tone({ freq: 207.65, dur: 0.45, gain: 0.18, type: 'sawtooth', slideTo: 146 });
     buzz([40, 50, 40]);
@@ -300,6 +315,7 @@ export const sfx = {
     else sfx.fail();
   },
   clear() {
+    duck(0.55, 1.4);
     [0, 4, 7, 12, 16].forEach((s, i) => bell(hz(s), i * 0.12, 0.18));
     tone({ freq: hz(-12), dur: 2.4, gain: 0.12, type: 'triangle', delay: 0.5 });
     buzz([20, 60, 20, 60, 90]);
@@ -405,6 +421,7 @@ export const sfx = {
   },
   /** 의뢰가 끝나는 순간: 성공은 쓸어 올리는 바람 + 종, 실패는 낮게 꺼지는 바람 */
   finale(won: boolean) {
+    duck(0.5, 1.2);
     if (won) {
       noise(0.6, 0.07, 3000);
       tone({ freq: 330, slideTo: 990, dur: 0.5, gain: 0.05, type: 'sine', attack: 0.05 });
@@ -416,6 +433,7 @@ export const sfx = {
   },
   /** 업적 달성: 반짝이며 올라가는 아르페지오 + 맑은 종 */
   achieve() {
+    duck(0.4, 0.8);
     [0, 4, 7, 11, 14, 19].forEach((s, i) => tone({ freq: hz(s, 783.99), dur: 0.35, gain: 0.05, type: 'triangle', delay: i * 0.055 }));
     bell(hz(24, 523.25), 0.36, 0.1);
     buzz([15, 40, 15]);

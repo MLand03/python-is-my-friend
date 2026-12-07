@@ -253,6 +253,47 @@ function commonSlip(inserted: string, state: EditorState, x: number, y: number) 
   runeWord(Math.max(160, Math.min(innerWidth - 160, x)), y - 6, say, '#ff9fc8', 'stray', 2800);
 }
 
+// 헛짚은 주문 이름: pritn( · Print( · retrun · true 처럼 아는 주문과 한 글자 어긋나면 "혹시 ○○?" 하고 귀띔한다
+const KEYWORDS = ['True', 'False', 'None', 'and', 'or', 'not', 'in', 'is', 'elif', 'else', 'import', 'from', 'class', 'try', 'except', 'finally', 'with', 'pass', 'break', 'continue', 'lambda', 'global'];
+let known: string[] | null = null;
+let calls: string[] | null = null;
+let words: string[] | null = null;
+function near(a: string, b: string): boolean {
+  if (a === b) return false;
+  if (a.toLowerCase() === b.toLowerCase()) return true;
+  if (b.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+  // 한 글자 바뀜·빠짐·더함·이웃 두 글자 뒤바뀜
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  const ra = a.slice(i);
+  const rb = b.slice(i);
+  return ra.slice(1) === rb.slice(1) || ra === rb.slice(1) || ra.slice(1) === rb || (ra.length >= 2 && ra[0] === rb[1] && ra[1] === rb[0] && ra.slice(2) === rb.slice(2));
+}
+let typoAt = -Infinity;
+function typoWhisper(inserted: string, state: EditorState, x: number, y: number) {
+  const now = performance.now();
+  if (inserted === '()') inserted = '('; // 괄호 자동 닫기로 한 쌍이 함께 들어온 경우
+  if (now - typoAt < 10000 || !/^[ :(]$/.test(inserted) || inkKind(state) !== 'char') return;
+  const head = state.selection.main.head;
+  const line = state.doc.lineAt(head);
+  const m = /(?:^|[^\w.])([A-Za-z_]\w*)[ :(]$/.exec(line.text.slice(0, head - line.from));
+  if (!m) return;
+  const word = m[1];
+  known ??= [...new Set([...Object.keys(LEXICON), ...Object.keys(RUNES), ...KEYWORDS])];
+  if (known.includes(word)) return;
+  // ( 앞이면 함수 이름과, 띄어쓰기·: 앞이면 문장 첫머리 낱말과만 견준다 (lst = … 를 list 로 오해하지 않게)
+  calls ??= Object.keys(LEXICON);
+  words ??= [...new Set([...Object.keys(RUNES), ...KEYWORDS])];
+  const pool = inserted === '(' ? calls : words;
+  // 견습생이 직접 지은 이름이면 넘어간다 (= 로 담았거나 def·for·import·as 로 만든 이름)
+  const doc = state.doc.toString();
+  if (new RegExp(`(^|[^\\w.])${word}\\s*(=[^=]|,)|\\b(def|class|for|import|as)\\s+${word}\\b|,\\s*${word}\\s*(=|in\\b)`, 'm').test(doc)) return;
+  const hit = pool.find((k) => near(word, k));
+  if (!hit) return;
+  typoAt = now;
+  runeWord(Math.max(130, Math.min(innerWidth - 130, x)), y - 6, `혹시 ${hit} 인가요?`, '#ff9fc8', 'stray', 2400);
+}
+
 export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorView {
   const extensions = [
     basicSetup,
@@ -309,6 +350,7 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
         if (c && inserted) strayInk(inserted, u.state, c.left, c.top);
         if (c && inserted.includes('\n')) forgotColon(u.state, c.left, c.top);
         if (c && inserted) commonSlip(inserted, u.state, c.left, c.top);
+        if (c && inserted) typoWhisper(inserted, u.state, c.left, c.top);
         if (c && /^[ :(]$/.test(inserted)) {
           const head = u.state.selection.main.head;
           const line = u.state.doc.lineAt(head);

@@ -14,6 +14,8 @@ export interface Progress {
   seen?: string[];
   /** 달성한 업적 id */
   achievements?: string[];
+  /** 업적을 얻은 날 (id → 'YYYY-MM-DD') */
+  achievedAt?: Record<string, string>;
   /** 업적용 누적 통계 (achievements.ts) */
   stats?: import('./achievements').Stats;
   /** 별똥별 러시 최고 점수 */

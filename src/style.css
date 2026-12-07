@@ -2548,3 +2548,4 @@ html.raining.lite body::after, html.raining.reduce-motion body::after { display:
 .constellation line { transition: stroke .3s, stroke-width .3s; }
 .constellation line.touch:not(.current) { stroke: rgba(200, 220, 255, .75); stroke-width: 0.45; stroke-dasharray: none; }
 .constellation line.lit.touch:not(.current) { stroke: #fff0c2; stroke-width: 0.6; filter: drop-shadow(0 0 1.5px #ffd98a); }
+.trophy .t-date { display: block; margin-top: 6px; font-size: 10.5px; color: rgba(232, 196, 106, .75); letter-spacing: .08em; font-style: italic; }

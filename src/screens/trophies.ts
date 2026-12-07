@@ -21,6 +21,7 @@ export function showTrophies() {
       <b>${a.name}</b>
       <small>${a.desc}</small>
       ${!on && a.prog ? progBar(a.prog()) : ''}
+      ${on && progress.achievedAt?.[a.id] ? `<time class="t-date" datetime="${progress.achievedAt[a.id]}">${kDate(progress.achievedAt[a.id])} 각인</time>` : ''}
     </div>`;
   }).join('');
 
@@ -120,4 +121,11 @@ function foundNotes(): string {
   const head = `<h3 class="friends-title">숨은 쪽지 <small>${got.length} / ${NOTES.length}</small></h3>`;
   if (!got.length) return `${head}<p class="tiny notes-hint">별자리 지도 어딘가에 층마다 접힌 쪽지가 하나씩 숨어 있대요.</p>`;
   return `${head}<details class="f-letters found-notes"><summary>📜 펼쳐 읽기</summary>${got.map((c) => `<p><b>${c}층</b> ${escapeHtml(NOTES[c] ?? '')}</p>`).join('')}</details>`;
+}
+
+/** '2026-12-07' → '12월 7일' (올해가 아니면 '2025년 12월 7일') */
+function kDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const yy = y !== new Date().getFullYear() ? `${y}년 ` : '';
+  return `${yy}${m}월 ${d}일`;
 }

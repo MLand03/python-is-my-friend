@@ -851,12 +851,17 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
 
   function buildEditor(doc: string, title: string): WorkArea {
     resetEggs();
-    const keys = ['⇥', '(', ')', ':', '"', "'", '[', ']', '=', '+', '-', '*', '_', ',', '.', '{', '}'];
+    const keys = ['⇥', '(', ')', ':', '"', "'", '[', ']', '=', '+', '-', '*', '/', '%', '<', '>', '!', '#', '_', ',', '.', '{', '}'];
     workEl.innerHTML = `<div class="work-title">${title}</div><div class="editor-host" id="ed"></div>
       <div class="keybar">${keys.map((k) => `<button class="key" data-k="${escapeHtml(k)}">${escapeHtml(k)}</button>`).join('')}</div>
       ${castButtons(true)}`;
     const view: EditorView = createEditor($(workEl, '#ed'), { doc, placeholder: doc.trim() ? undefined : '첫 줄부터 주문을 적어 보세요', onChange: () => requestAnimationFrame(() => { resonate(); pythonEggs(view.state.doc.toString()); workEl.querySelector('[data-act="cast"]')?.classList.remove('ready'); }) });
     // 휴대폰 키보드에서 찾기 힘든 기호를 한 번에 입력하는 막대
+    // 오른쪽 끝이 흐려져 '더 밀면 기호가 더 있다'는 걸 알려 주고, 끝까지 밀면 흐림을 걷는다
+    const bar = workEl.querySelector<HTMLElement>('.keybar');
+    const edge = () => bar && (bar.classList.toggle('at-end', bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 4), bar.classList.toggle('at-start', bar.scrollLeft <= 4));
+    bar?.addEventListener('scroll', edge, { passive: true });
+    requestAnimationFrame(edge);
     workEl.querySelectorAll<HTMLButtonElement>('.key').forEach((b) => {
       b.addEventListener('pointerdown', (e) => e.preventDefault());
       b.addEventListener('click', () => {

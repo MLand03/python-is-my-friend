@@ -6,7 +6,7 @@ import { keymap, Decoration, placeholder, type DecorationSet } from '@codemirror
 import { indentWithTab } from '@codemirror/commands';
 import { python } from '@codemirror/lang-python';
 import { oneDark } from '@codemirror/theme-one-dark';
-import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { HighlightStyle, syntaxHighlighting, indentUnit } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 
 // 주문서의 '룬': 키워드와 함수 이름이 은은하게 빛난다 (색은 oneDark를 그대로 쓰고 빛만 더한다)
@@ -56,6 +56,23 @@ const errorLineField = StateField.define<DecorationSet>({
   provide: (f) => EditorView.decorations.from(f),
 });
 
+// 들여쓰기 룬 선: 4칸마다 아주 옅은 세로 실선을 그어 블럭의 깊이를 보여 준다 (깊이마다 다른 빛깔)
+function indentDecos(state: EditorState): DecorationSet {
+  const marks = [];
+  for (let n = 1; n <= state.doc.lines; n++) {
+    const line = state.doc.line(n);
+    const lead = /^ */.exec(line.text)![0].length;
+    if (lead === line.text.length) continue; // 빈 줄은 건너뜀
+    for (let k = 0; k + 4 <= lead; k += 4) marks.push(Decoration.mark({ class: `cm-indent-rune r${(k / 4) % 3}` }).range(line.from + k, line.from + k + 1));
+  }
+  return Decoration.set(marks);
+}
+const indentRunes = StateField.define<DecorationSet>({
+  create: (s) => indentDecos(s),
+  update: (deco, tr) => (tr.docChanged ? indentDecos(tr.state) : deco),
+  provide: (f) => EditorView.decorations.from(f),
+});
+
 export function markErrorLine(view: EditorView, line: number | null) {
   view.dispatch({ effects: setErrorLine.of(line) });
   if (line && line <= view.state.doc.lines) {
@@ -83,7 +100,9 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
     astraTheme,
     keymap.of([indentWithTab]),
     errorLineField,
+    indentRunes,
     EditorState.tabSize.of(4),
+    indentUnit.of('    '), // 파이썬 표준대로 4칸 들여쓰기
     EditorView.contentAttributes.of({ autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' }),
   ];
   if (!opts.readOnly) {

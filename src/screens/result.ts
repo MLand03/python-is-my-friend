@@ -2,6 +2,7 @@ import type { Chapter, Stage } from '../content';
 import { TYPE_LABEL, nextStageOf, chapters, buildRush } from '../content';
 import { md, escapeHtml } from '../md';
 import { highlightPython } from '../highlight';
+import { LEXICON, RUNES } from '../lexicon';
 import { luckyCat } from '../fx/wanderer';
 import { requesterFor, requesterLine, starName, hasBatchim } from '../lore';
 import { recordStage, progress, saveProgress, takeStreakNews } from '../progress';
@@ -99,9 +100,24 @@ export function showResult(o: StageOutcome) {
       <div class="panel cards-panel">
         <div class="orb-title">해설 카드</div>
         ${cards}
+        ${learned(o.stage)}
         ${next && !endingNow ? nextTeaser(next.stage, !!nextIsNewFloor) : ''}
       </div>
     </div>`);
+  // 이번 별에서 다룬 주문: 누르면 주문 사전의 뜻이 아래에 한 줄로 떠오른다
+  el.querySelectorAll<HTMLButtonElement>('.lr-chip').forEach((c, i) =>
+    c.addEventListener('click', () => {
+      const say = el.querySelector<HTMLElement>('.lr-say');
+      if (!say) return;
+      el.querySelectorAll('.lr-chip.on').forEach((x) => x.classList.remove('on'));
+      c.classList.add('on');
+      say.textContent = c.dataset.say ?? '';
+      say.classList.remove('show');
+      void say.offsetWidth;
+      say.classList.add('show');
+      sfx.rune(i);
+    }),
+  );
   if (o.stars === 3) { const em = el.querySelector<HTMLElement>('.result-emblem'); if (em) setTimeout(() => em.isConnected && luckyCat(em), 2600); }
 
   $(el, '#map').addEventListener('click', () => showMap(chapters.indexOf(o.chapter)));
@@ -302,4 +318,24 @@ function nextTeaser(st: Stage, newFloor: boolean): string {
 function gist(prompt: string): string {
   const plain = prompt.replace(/```[\s\S]*?```/g, ' ').replace(/[`*_#>]/g, '').replace(/\s+/g, ' ').trim();
   return plain.length > 34 ? `${plain.slice(0, 33)}…` : plain;
+}
+
+/** 이 별의 모범 주문에 나온 내장 함수와 키워드를 처음 나온 순서대로 (최대 12개) */
+function learned(stage: Stage): string {
+  const seen = new Set<string>();
+  for (const p of stage.problems) {
+    for (const m of p.solution.matchAll(/\b[a-zA-Z_]\w*\b/g)) {
+      if (seen.size >= 12) break;
+      if (LEXICON[m[0]] || RUNES[m[0]]) seen.add(m[0]);
+    }
+  }
+  if (!seen.size) return '';
+  const chips = [...seen]
+    .map((w) => {
+      const say = LEXICON[w] ? `${LEXICON[w][0]} : ${LEXICON[w][1]}` : `${w} ${RUNES[w][0]}`;
+      const color = RUNES[w]?.[1] ?? '#7fe9ef';
+      return `<button class="lr-chip" style="--c:${color}" data-say="${escapeHtml(say)}" data-silent="1">${w}</button>`;
+    })
+    .join('');
+  return `<div class="learned"><div class="orb-title">이번 별에서 다룬 주문</div><div class="lr-chips">${chips}</div><p class="lr-say" aria-live="polite">주문을 누르면 뜻이 떠올라요</p></div>`;
 }

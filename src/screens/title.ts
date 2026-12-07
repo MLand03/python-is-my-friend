@@ -11,6 +11,7 @@ import { setBgmFloor, setBgmTension, sfx } from '../audio';
 import { settings } from '../settings';
 import { startRush } from './result';
 import { driftRunes } from '../fx/runeDrift';
+import { wanderer } from '../fx/wanderer';
 import { snowfall, seasonLine, horizonClass } from '../fx/season';
 import { moonBadge, moonPhase, moonName, daysToFull } from '../fx/moon';
 
@@ -69,6 +70,7 @@ export function showTitle() {
   moon?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moonTalk(); } });
   titleChime(el);
   snowfall(el.querySelector<HTMLElement>('.title-screen') ?? el);
+  wanderer(el.querySelector<HTMLElement>('.title-screen') ?? el);
   driftRunes(el.querySelector<HTMLElement>('.title-screen') ?? el, 3200);
   let opening = false;
   $(el, '#start').addEventListener('click', async () => {

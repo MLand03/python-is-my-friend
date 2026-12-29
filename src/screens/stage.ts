@@ -586,7 +586,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     breakCombo();
     addShadow(2);
     log('시간이 다 되어 의뢰 두루마리가 사라졌어요. 그림자 결정 2개가 쌓였습니다.', 'bad');
-    if (!ended) setTimeout(nextProblem, 1400);
+    advance(1400);
   }
 
   // ---------- 판정 ----------
@@ -665,7 +665,8 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   }
 
   async function cast() {
-    if (busy || ended || !work) return;
+    // 이미 풀었거나 시간이 다 된 의뢰는 다음 의뢰로 넘어가기 전까지 다시 시전할 수 없다 (연타로 다음 의뢰까지 맞은 처리되던 버그)
+    if (busy || ended || !work || statuses[idx] !== 'current') return;
     const myToken = token;
     busy = true;
     log('주문 시전 중…');
@@ -749,7 +750,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
           sEl.classList.add('bump');
         });
       }
-      setTimeout(nextProblem, 1300);
+      advance(1300);
     } else {
       breakCombo();
       wrongIds.add(p.id);
@@ -766,7 +767,7 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
   }
 
   async function trialRun() {
-    if (busy || !work) return;
+    if (busy || ended || !work || statuses[idx] !== 'current') return;
     const p = stage.problems[idx];
     const t = p.tests[0];
     busy = true;
@@ -1206,6 +1207,16 @@ export function startStage(chapter: Chapter, stage: Stage, opts: StageOptions = 
     sfx.unfurl();
     const cur = stage.problems[idx];
     if (cur) sfx.voice(requesterFor(cur.id).icon);
+  }
+
+  /** 지금 의뢰에서 다음 의뢰로 한 번만 넘어간다 (같은 의뢰에서 두 번 예약되어도 한 칸만) */
+  let advancingFrom = -1;
+  function advance(ms: number) {
+    if (ended || advancingFrom === idx) return;
+    const from = (advancingFrom = idx);
+    setTimeout(() => {
+      if (idx === from) nextProblem();
+    }, ms);
   }
 
   function nextProblem() {
